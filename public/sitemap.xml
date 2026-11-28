@@ -2,45 +2,51 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://web3.netdev.be/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/about/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/aboutme/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/garage/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/search/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/blog/2026-11-28-single-thread-vs-swarm-agent-economics/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/2026-11-26-agent-harness-ablation-playbook/</loc>
@@ -410,55 +416,97 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/jerome-paquay/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/software-engineering/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/cloud-computing/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/tech-governance/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/2020s/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/brussels/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/belgium/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/europe/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/ai-agents/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/multi-agent-systems/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/antigravity/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/orchestrator/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/agent-swarm/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/cost-per-task/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/finops/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/ligne-claire/</loc>
+    <lastmod>2026-11-28T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -482,12 +530,6 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/multi-model-routing/</loc>
-    <lastmod>2026-11-26T22:50:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/ligne-claire/</loc>
     <lastmod>2026-11-26T22:50:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
