@@ -1,221 +1,113 @@
 /**
- * netdev.be Unified Estate Analytics Loader (nd-analytics.js v3.1)
+ * Netdev / Tailnet / Paquay Unified Estate Analytics Loader (nd-analytics.js v4.0)
  * -----------------------------------------------------------------------------
- * Account: jerome@netdev.be (220831999)
- * Primary Property: "http://netdev.be - GA4" (properties/351416548)
- * Section Rollup  : "netdev-firebase"        (properties/197085209)
+ * Account : Netdev.be (5386301)
+ * Property: "http://netdev.be - GA4" (properties/351416548)
+ * BigQuery: netdev-edge.analytics_351416548 (europe-west1, Daily + Streaming)
  *
- * Hybrid Multi-Stream + Two-Section Rollup Architecture:
- *   A. Two-Section Executive Rollup (netdev-firebase, Prop 197085209):
- *      - "netdev"  Section -> G-4XW5WFHVZT (Personal brand, blog, showcases, public apps)
- *      - "argolis" Section -> G-VMWPB248HQ (Enterprise Cloud Run / IAP demos on *.netdev.be)
+ * Single-Stream-Per-Estate Routing (Zero Double-Counting):
+ *   1. *.netdev.be                -> Stream 4459211697  | G-YQNYQKCE0D | estate_domain="netdev"
+ *   2. *.gannet-justitia.ts.net   -> Stream 15849921596 | G-LJ8W0KHLCF | estate_domain="tailnet"
+ *   3. *.paquay.org               -> Stream 16572950273 | G-S6LZX88H8G | estate_domain="paquay"
  *
- *   B. 8 Live Web Data Streams in "http://netdev.be - GA4" (Prop 351416548):
- *      1. 4459211697  | http://netdev.be - GA4 | https://netdev.be        | G-YQNYQKCE0D (GT-MB6DNFB / G-ENNFYHFXG0)
- *      2. 15342627077 | Big bike counter       | https://fb.netdev.be     | G-PB2Q34BJ5G (GT-KT54ZT3P)
- *      3. 15342651731 | beyond netdev          | https://beyond.netdev.be | G-F8KE9SGHF2 (GT-WKX6T969)
- *      4. 15849872283 | MyTotum                | https://totum.netdev.be  | G-D8ZGD0LCXZ (GT-P826BJ8B)
- *      5. 15849921596 | Aether Flow designer   | https://flow.netdev.be   | G-LJ8W0KHLCF (GT-M393XTH2)
- *      6. 15849962877 | Barogroove             | https://bg.netdev.be     | G-EY37DYP623 (GT-WP4R9FFV)
- *      7. 15849967791 | Antigravity Argolis    | https://agy.netdev.be    | G-8DZBPTGD3F (GT-PLHS88XW)
- *      8. 15849975708 | Web3 blog              | https://web3.netdev.be   | G-NM072RB1WB (GT-NS9RF7QK) + G-2D66L4N90C
- *
- * Security & Privacy Guarantees (Belgian DPA / GDPR / SecureCoder Compliant):
- *   - Basic Consent Mode v2: Zero requests to Google until user clicks Accept
- *     (shared across all *.netdev.be subdomains via 180-day .netdev.be cookie).
- *   - Host Allow-List: Suppresses *.web.app, *.firebaseapp.com, *.github.io, localhost.
- *   - Self-Exclusion: Visit ?nd_internal=1 once per browser to set 400-day internal flag.
- *   - DebugView: Visit ?nd_debug=1 to enable GA4 DebugView mode.
- *   - DOM Safety: Built exclusively with document.createElement & textContent (zero innerHTML).
- *   - Zero PII: Strict allow-list on event names & param keys; values sanitized to [a-z0-9_./:-].
- *   - TODO(security): gtag.js cannot use SRI because Google serves it dynamically per ID;
- *     mitigated by strict CSP script-src pinning to https://*.googletagmanager.com.
+ * Security & Privacy Guarantees:
+ *   - Strictly 1 Measurement ID per hostname (eliminates duplicate property hits).
+ *   - Host Allow-List: suppresses *.web.app, *.firebaseapp.com, *.github.io, localhost.
+ *   - Tailnet Hardening: strips all query strings & fragments from page_location
+ *     before sending to GA4; disables Google Signals & ad personalization.
+ *   - Zero Ads: ad_storage, ad_user_data, ad_personalization permanently denied.
+ *   - Opt-Out & Purge: [data-nd-consent] opens consent controls; Decline sets 180-day
+ *     nd_consent=denied cookie and purges _ga* cookies.
+ *   - Self-Exclusion: visit ?nd_internal=1 once per browser (400-day cookie).
+ *   - DebugView: visit ?nd_debug=1 to enable GA4 DebugView mode.
+ *   - DOM Safety: document.createElement & textContent only (zero innerHTML).
+ *   - Zero PII: allow-listed event names & param keys; values sanitized to [a-z0-9_./:-].
  */
 (function () {
   'use strict';
 
-  var SECTION_STREAM_NETDEV = 'G-4XW5WFHVZT';
-  var SECTION_STREAM_ARGOLIS = 'G-VMWPB248HQ';
-  var PRIMARY_GA4_ROLLUP = 'G-YQNYQKCE0D';
+  var ESTATES = {
+    netdev: {
+      measurementId: 'G-YQNYQKCE0D',
+      ga4StreamId: '4459211697',
+      ga4StreamLabel: 'netdev-ga4',
+      cookieDomain: 'netdev.be',
+      stripQuery: false,
+      allowConsentBanner: true
+    },
+    tailnet: {
+      measurementId: 'G-LJ8W0KHLCF',
+      ga4StreamId: '15849921596',
+      ga4StreamLabel: 'aether-flow-ts',
+      cookieDomain: 'auto',
+      stripQuery: true,
+      allowConsentBanner: false
+    },
+    paquay: {
+      measurementId: 'G-S6LZX88H8G',
+      ga4StreamId: '16572950273',
+      ga4StreamLabel: 'paquay-org',
+      cookieDomain: 'paquay.org',
+      stripQuery: false,
+      allowConsentBanner: true
+    }
+  };
 
-  var COOKIE_DOMAIN = 'netdev.be';
   var CONSENT_COOKIE = 'nd_consent';
   var INTERNAL_COOKIE = 'nd_internal';
 
-  // Live G-XXXXXXXXXX Measurement IDs synced from properties/351416548 via sync-ga4-streams.mjs
-  var STREAM_OVERRIDES = {
-    'netdev.be': 'G-YQNYQKCE0D',
-    'www.netdev.be': 'G-YQNYQKCE0D',
-    'blog.netdev.be': 'G-YQNYQKCE0D',
-    'v3.netdev.be': 'G-YQNYQKCE0D',
-    'fb.netdev.be': 'G-PB2Q34BJ5G',
-    'bike.netdev.be': 'G-PB2Q34BJ5G',
-    'beyond.netdev.be': 'G-F8KE9SGHF2',
-    'totum.netdev.be': 'G-D8ZGD0LCXZ',
-    'flow.netdev.be': 'G-LJ8W0KHLCF',
-    'bg.netdev.be': 'G-EY37DYP623',
-    'barogroove.netdev.be': 'G-EY37DYP623',
-    'agy.netdev.be': 'G-8DZBPTGD3F',
-    'aether.netdev.be': 'G-8DZBPTGD3F',
-    'cih.netdev.be': 'G-8DZBPTGD3F',
-    'ehds.netdev.be': 'G-8DZBPTGD3F',
-    'ecdh.netdev.be': 'G-8DZBPTGD3F',
-    'raise.netdev.be': 'G-8DZBPTGD3F',
-    'ted.netdev.be': 'G-8DZBPTGD3F',
-    'tow.netdev.be': 'G-8DZBPTGD3F',
-    'aicafe.netdev.be': 'G-8DZBPTGD3F',
-    'web3.netdev.be': 'G-NM072RB1WB'
+  // Logical classification of *.netdev.be hosts (all routed to single G-YQNYQKCE0D stream)
+  var NETDEV_HOST_CATALOG = {
+    'netdev.be':            { section: 'netdev',  surface: 'apex' },
+    'www.netdev.be':        { section: 'netdev',  surface: 'apex' },
+    'blog.netdev.be':       { section: 'netdev',  surface: 'blog' },
+    'v3.netdev.be':         { section: 'netdev',  surface: 'v3' },
+    'web3.netdev.be':       { section: 'netdev',  surface: 'web3' },
+    'fb.netdev.be':         { section: 'netdev',  surface: 'bbbc' },
+    'bike.netdev.be':       { section: 'netdev',  surface: 'bbbc' },
+    'beyond.netdev.be':     { section: 'netdev',  surface: 'beyond' },
+    'bg.netdev.be':         { section: 'netdev',  surface: 'barogroove' },
+    'barogroove.netdev.be': { section: 'netdev',  surface: 'barogroove' },
+    'quiz.netdev.be':       { section: 'netdev',  surface: 'sheetquiz' },
+    '24dec.quizz.netdev.be':      { section: 'netdev',  surface: 'sheetquiz' },
+    'host.24dec.quizz.netdev.be': { section: 'netdev',  surface: 'sheetquiz' },
+    'triple6.netdev.be':    { section: 'netdev',  surface: 'triple6' },
+    'totum.netdev.be':      { section: 'argolis', surface: 'totum' },
+    'flow.netdev.be':       { section: 'argolis', surface: 'flow' },
+    'agy.netdev.be':        { section: 'argolis', surface: 'agy' },
+    'aether.netdev.be':     { section: 'argolis', surface: 'agy' },
+    'cih.netdev.be':        { section: 'argolis', surface: 'cih' },
+    'ehds.netdev.be':       { section: 'argolis', surface: 'ehds' },
+    'ecdh.netdev.be':       { section: 'argolis', surface: 'ecdh' },
+    'raise.netdev.be':      { section: 'argolis', surface: 'raise' },
+    'ted.netdev.be':        { section: 'argolis', surface: 'ted' },
+    'tow.netdev.be':        { section: 'argolis', surface: 'tow' },
+    'aicafe.netdev.be':     { section: 'argolis', surface: 'aicafe' }
   };
 
-  // Exact mapping of *.netdev.be hosts to the 8 GA4 Web Data Streams + 2 Sections
-  var HOST_CATALOG = {
-    'netdev.be': {
-      section: 'netdev',
-      surface: 'apex',
-      ga4StreamId: '4459211697',
-      ga4StreamLabel: 'netdev-ga4',
-      measurementId: 'G-YQNYQKCE0D'
-    },
-    'www.netdev.be': {
-      section: 'netdev',
-      surface: 'apex',
-      ga4StreamId: '4459211697',
-      ga4StreamLabel: 'netdev-ga4',
-      measurementId: 'G-YQNYQKCE0D'
-    },
-    'blog.netdev.be': {
-      section: 'netdev',
-      surface: 'blog',
-      ga4StreamId: '4459211697',
-      ga4StreamLabel: 'netdev-ga4',
-      measurementId: 'G-YQNYQKCE0D'
-    },
-    'v3.netdev.be': {
-      section: 'netdev',
-      surface: 'v3',
-      ga4StreamId: '4459211697',
-      ga4StreamLabel: 'netdev-ga4',
-      measurementId: 'G-YQNYQKCE0D'
-    },
-    'web3.netdev.be': {
-      section: 'netdev',
-      surface: 'web3',
-      ga4StreamId: '15849975708',
-      ga4StreamLabel: 'web3-blog',
-      measurementId: 'G-NM072RB1WB'
-    },
-    'fb.netdev.be': {
-      section: 'netdev',
-      surface: 'bbbc',
-      ga4StreamId: '15342627077',
-      ga4StreamLabel: 'big-bike-counter',
-      measurementId: 'G-PB2Q34BJ5G'
-    },
-    'bike.netdev.be': {
-      section: 'netdev',
-      surface: 'bbbc',
-      ga4StreamId: '15342627077',
-      ga4StreamLabel: 'big-bike-counter',
-      measurementId: 'G-PB2Q34BJ5G'
-    },
-    'beyond.netdev.be': {
-      section: 'netdev',
-      surface: 'beyond',
-      ga4StreamId: '15342651731',
-      ga4StreamLabel: 'beyond-netdev',
-      measurementId: 'G-F8KE9SGHF2'
-    },
-    'bg.netdev.be': {
-      section: 'netdev',
-      surface: 'barogroove',
-      ga4StreamId: '15849962877',
-      ga4StreamLabel: 'barogroove',
-      measurementId: 'G-EY37DYP623'
-    },
-    'barogroove.netdev.be': {
-      section: 'netdev',
-      surface: 'barogroove',
-      ga4StreamId: '15849962877',
-      ga4StreamLabel: 'barogroove',
-      measurementId: 'G-EY37DYP623'
-    },
-    'totum.netdev.be': {
-      section: 'argolis',
-      surface: 'totum',
-      ga4StreamId: '15849872283',
-      ga4StreamLabel: 'mytotum',
-      measurementId: 'G-D8ZGD0LCXZ'
-    },
-    'flow.netdev.be': {
-      section: 'argolis',
-      surface: 'flow',
-      ga4StreamId: '15849921596',
-      ga4StreamLabel: 'aether-flow-designer',
-      measurementId: 'G-LJ8W0KHLCF'
-    },
-    'agy.netdev.be': {
-      section: 'argolis',
-      surface: 'agy',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'aether.netdev.be': {
-      section: 'argolis',
-      surface: 'agy',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'cih.netdev.be': {
-      section: 'argolis',
-      surface: 'cih',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'ehds.netdev.be': {
-      section: 'argolis',
-      surface: 'ehds',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'ecdh.netdev.be': {
-      section: 'argolis',
-      surface: 'ecdh',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'raise.netdev.be': {
-      section: 'argolis',
-      surface: 'raise',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'ted.netdev.be': {
-      section: 'argolis',
-      surface: 'ted',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'tow.netdev.be': {
-      section: 'argolis',
-      surface: 'tow',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    },
-    'aicafe.netdev.be': {
-      section: 'argolis',
-      surface: 'aicafe',
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      measurementId: 'G-8DZBPTGD3F'
-    }
+  var TAILNET_PATH_MAP = {
+    'control-tower': 'control-tower',
+    'sre':           'sre-console',
+    'network':       'network-cockpit',
+    'energy':        'energy-cockpit',
+    'home':          'home-assistant',
+    'music':         'music-studio',
+    'microbit':      'microbit-studio',
+    'arxiv':         'web-gallery',
+    'grafana':       'grafana',
+    'prometheus':    'prometheus',
+    'argocd':        'argocd',
+    'tekton':        'tekton',
+    'headlamp':      'headlamp',
+    'hermes':        'hermes',
+    'platform':      'aether-platform',
+    'docs':          'workstation-docs',
+    'local-docs':    'local-md-docs',
+    'shelfbox':      'shelfbox',
+    'arthur':        'arthur-paquay',
+    'cast':          'aether-cast',
+    'flipper':       'flipper-agent',
+    'bio':           'jerome-bio'
   };
 
   var ALLOWED_EVENTS = {
@@ -243,8 +135,10 @@
     cta_id: 1,
     station_id: 1,
     content_pillar: 1,
+    estate_domain: 1,
     estate_section: 1,
     site_surface: 1,
+    tailnet_app: 1,
     stream_id: 1,
     stream_label: 1,
     page_context: 1
@@ -259,95 +153,107 @@
       .slice(0, 64);
   }
 
-  function validMeasurementId(id) {
-    if (!id || typeof id !== 'string') return '';
-    var trimmed = id.trim().toUpperCase();
-    return /^G-[A-Z0-9]{6,14}$/.test(trimmed) ? trimmed : '';
-  }
-
-  function getMetaMeasurementId() {
-    try {
-      if (window.ND_GA_MEASUREMENT_ID) {
-        var wId = validMeasurementId(window.ND_GA_MEASUREMENT_ID);
-        if (wId) return wId;
-      }
-      if (document.querySelector) {
-        var m = document.querySelector('meta[name="nd-ga-id"]');
-        if (m && m.getAttribute) {
-          var mId = validMeasurementId(m.getAttribute('content'));
-          if (mId) return mId;
-        }
-      }
-    } catch (_) {}
-    return '';
-  }
-
-  function buildTargetIds(sectionStreamId, host, defaultMeasurementId) {
-    var list = [sectionStreamId, PRIMARY_GA4_ROLLUP];
-    var overrideId =
-      validMeasurementId(STREAM_OVERRIDES[host]) ||
-      validMeasurementId(defaultMeasurementId) ||
-      getMetaMeasurementId();
-    if (overrideId) list.push(overrideId);
-    if (host === 'web3.netdev.be') list.push('G-2D66L4N90C');
-    var unique = [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i] && unique.indexOf(list[i]) === -1) {
-        unique.push(list[i]);
-      }
-    }
-    return unique;
-  }
-
   function resolveHost(hostname) {
     var h = String(hostname || '').toLowerCase().replace(/\.$/, '');
-    if (!h || (h !== 'netdev.be' && !h.endsWith('.netdev.be'))) {
-      return null;
-    }
-    var entry = HOST_CATALOG[h];
-    if (entry) {
-      var secStream = entry.section === 'netdev' ? SECTION_STREAM_NETDEV : SECTION_STREAM_ARGOLIS;
+    if (!h) return null;
+
+    if (h === 'netdev.be' || h.endsWith('.netdev.be')) {
+      var nd = ESTATES.netdev;
+      var entry = NETDEV_HOST_CATALOG[h];
+      var section = entry ? entry.section : (h.endsWith('.tow.netdev.be') ? 'argolis' : 'argolis');
+      var surface = entry
+        ? entry.surface
+        : (h.endsWith('.tow.netdev.be') ? 'tow' : cleanVal(h.slice(0, -'.netdev.be'.length)) || 'spoke');
       return {
-        section: entry.section,
-        streamId: secStream,
-        targetIds: buildTargetIds(secStream, h, entry.measurementId),
-        ga4StreamId: entry.ga4StreamId,
-        ga4StreamLabel: entry.ga4StreamLabel,
-        surface: entry.surface,
+        estateDomain: 'netdev',
+        section: section,
+        surface: surface,
+        measurementId: nd.measurementId,
+        ga4StreamId: nd.ga4StreamId,
+        ga4StreamLabel: nd.ga4StreamLabel,
+        cookieDomain: nd.cookieDomain,
+        stripQuery: nd.stripQuery,
+        allowConsentBanner: nd.allowConsentBanner,
         host: h
       };
     }
-    if (h.endsWith('.tow.netdev.be')) {
+
+    if (h === 'gannet-justitia.ts.net' || h.endsWith('.gannet-justitia.ts.net')) {
+      var ts = ESTATES.tailnet;
+      var nodeSlug = h === 'gannet-justitia.ts.net'
+        ? 'tailnet'
+        : cleanVal(h.slice(0, -'.gannet-justitia.ts.net'.length)) || 'node';
       return {
-        section: 'argolis',
-        streamId: SECTION_STREAM_ARGOLIS,
-        targetIds: buildTargetIds(SECTION_STREAM_ARGOLIS, h, 'G-8DZBPTGD3F'),
-        ga4StreamId: '15849967791',
-        ga4StreamLabel: 'antigravity-argolis',
-        surface: 'tow',
+        estateDomain: 'tailnet',
+        section: 'tailnet',
+        surface: nodeSlug,
+        measurementId: ts.measurementId,
+        ga4StreamId: ts.ga4StreamId,
+        ga4StreamLabel: ts.ga4StreamLabel,
+        cookieDomain: ts.cookieDomain,
+        stripQuery: ts.stripQuery,
+        allowConsentBanner: ts.allowConsentBanner,
         host: h
       };
     }
-    var sub = h.slice(0, -'.netdev.be'.length);
-    return {
-      section: 'argolis',
-      streamId: SECTION_STREAM_ARGOLIS,
-      targetIds: buildTargetIds(SECTION_STREAM_ARGOLIS, h, 'G-8DZBPTGD3F'),
-      ga4StreamId: '15849967791',
-      ga4StreamLabel: 'antigravity-argolis',
-      surface: cleanVal(sub) || 'spoke',
-      host: h
-    };
+
+    if (h === 'paquay.org' || h.endsWith('.paquay.org')) {
+      var pq = ESTATES.paquay;
+      var pqSurface = h === 'paquay.org' || h === 'www.paquay.org'
+        ? 'apex'
+        : cleanVal(h.slice(0, -'.paquay.org'.length)) || 'site';
+      return {
+        estateDomain: 'paquay',
+        section: 'paquay',
+        surface: pqSurface,
+        measurementId: pq.measurementId,
+        ga4StreamId: pq.ga4StreamId,
+        ga4StreamLabel: pq.ga4StreamLabel,
+        cookieDomain: pq.cookieDomain,
+        stripQuery: pq.stripQuery,
+        allowConsentBanner: pq.allowConsentBanner,
+        host: h
+      };
+    }
+
+    return null;
+  }
+
+  function resolveTailnetApp(hostInfo, pathname) {
+    var seg = String(pathname || '/').split('/').filter(Boolean)[0] || '';
+    var key = seg.toLowerCase();
+    if (TAILNET_PATH_MAP[key]) return TAILNET_PATH_MAP[key];
+    if (key) return cleanVal(key);
+    return hostInfo.surface === 'sweetsixty6' ? 'aether-hub' : (hostInfo.surface + '-welcome');
   }
 
   function resolveContext(info, pathname) {
     var p = String(pathname || '/');
     var s = p.toLowerCase();
-    var pageContext = 'page';
 
+    if (info.estateDomain === 'tailnet') {
+      var app = resolveTailnetApp(info, p);
+      return {
+        pageContext: 'tailnet-app',
+        pillar: 'homelab-sre',
+        tailnetApp: app,
+        contentGroup: 'tailnet/' + app
+      };
+    }
+
+    if (info.estateDomain === 'paquay') {
+      return {
+        pageContext: info.surface === 'jerome' ? 'portfolio' : 'site',
+        pillar: 'personal',
+        tailnetApp: '',
+        contentGroup: 'paquay/' + info.surface
+      };
+    }
+
+    var pageContext = 'page';
     if (info.section === 'argolis') {
       pageContext = 'cockpit';
-    } else if (info.surface === 'barogroove' || info.surface === 'bbbc') {
+    } else if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz') {
       pageContext = 'app';
     } else if (info.surface === 'v3' || info.surface === 'beyond') {
       pageContext = 'showcase';
@@ -395,13 +301,14 @@
     var subGroup =
       info.section === 'argolis'
         ? info.surface
-        : info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'v3' || info.surface === 'beyond'
+        : info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'v3' || info.surface === 'beyond'
         ? info.surface
         : pageContext;
 
     return {
       pageContext: pageContext,
       pillar: pillar,
+      tailnetApp: '',
       contentGroup: info.section + '/' + subGroup
     };
   }
@@ -411,27 +318,29 @@
     return m ? decodeURIComponent(m[1]) : null;
   }
 
-  function setCookie(name, value, days) {
+  function setCookie(name, value, days, domain) {
     var maxAge = Math.round(days * 86400);
+    var domainAttr = domain && domain !== 'auto' ? '; Domain=' + domain : '';
     document.cookie =
       name +
       '=' +
       encodeURIComponent(value) +
-      '; Domain=' +
-      COOKIE_DOMAIN +
+      domainAttr +
       '; Path=/; Max-Age=' +
       maxAge +
       '; SameSite=Lax; Secure';
   }
 
-  function purgeGaCookies() {
+  function purgeGaCookies(domain) {
     var parts = document.cookie ? document.cookie.split(';') : [];
     for (var i = 0; i < parts.length; i++) {
       var eq = parts[i].indexOf('=');
       var cname = (eq > -1 ? parts[i].slice(0, eq) : parts[i]).trim();
       if (cname === '_ga' || cname.indexOf('_ga_') === 0 || cname === '_gid' || cname === '_gat') {
-        document.cookie = cname + '=; Domain=' + COOKIE_DOMAIN + '; Path=/; Max-Age=0; SameSite=Lax; Secure';
-        document.cookie = cname + '=; Domain=.' + COOKIE_DOMAIN + '; Path=/; Max-Age=0; SameSite=Lax; Secure';
+        if (domain && domain !== 'auto') {
+          document.cookie = cname + '=; Domain=' + domain + '; Path=/; Max-Age=0; SameSite=Lax; Secure';
+          document.cookie = cname + '=; Domain=.' + domain + '; Path=/; Max-Age=0; SameSite=Lax; Secure';
+        }
         document.cookie = cname + '=; Path=/; Max-Age=0; SameSite=Lax; Secure';
       }
     }
@@ -451,8 +360,8 @@
     var changedUrl = false;
     if (urlObj.searchParams.has('nd_internal')) {
       var iv = urlObj.searchParams.get('nd_internal');
-      if (iv === '1') setCookie(INTERNAL_COOKIE, '1', 400);
-      else if (iv === '0') setCookie(INTERNAL_COOKIE, '', -1);
+      if (iv === '1') setCookie(INTERNAL_COOKIE, '1', 400, hostInfo.cookieDomain);
+      else if (iv === '0') setCookie(INTERNAL_COOKIE, '', -1, hostInfo.cookieDomain);
       urlObj.searchParams.delete('nd_internal');
       changedUrl = true;
     }
@@ -473,16 +382,26 @@
   }
   window.gtag = gtag;
 
+  function safePageLocation() {
+    if (hostInfo.stripQuery) {
+      return window.location.origin + window.location.pathname;
+    }
+    return window.location.href;
+  }
+
   function buildBaseParams() {
     var p = {
       content_group: ctx.contentGroup,
+      estate_domain: hostInfo.estateDomain,
       estate_section: hostInfo.section,
       site_surface: hostInfo.surface,
       stream_id: hostInfo.ga4StreamId,
       stream_label: hostInfo.ga4StreamLabel,
       page_context: ctx.pageContext,
-      content_pillar: ctx.pillar
+      content_pillar: ctx.pillar,
+      page_location: safePageLocation()
     };
+    if (ctx.tailnetApp) p.tailnet_app = ctx.tailnetApp;
     if (isInternal) p.traffic_type = 'internal';
     if (debugMode) p.debug_mode = true;
     return p;
@@ -504,17 +423,18 @@
     gtag('js', new Date());
 
     var cfg = buildBaseParams();
-    cfg.cookie_domain = COOKIE_DOMAIN;
+    cfg.cookie_domain = hostInfo.cookieDomain;
     cfg.cookie_flags = 'SameSite=Lax;Secure';
-
-    var targets = hostInfo.targetIds;
-    for (var i = 0; i < targets.length; i++) {
-      gtag('config', targets[i], cfg);
+    if (hostInfo.estateDomain === 'tailnet') {
+      cfg.allow_google_signals = false;
+      cfg.allow_ad_personalization_signals = false;
     }
+
+    gtag('config', hostInfo.measurementId, cfg);
 
     var s = document.createElement('script');
     s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(hostInfo.streamId);
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(hostInfo.measurementId);
     (document.head || document.documentElement).appendChild(s);
   }
 
@@ -548,7 +468,7 @@
   }
 
   function showBanner() {
-    if (bannerEl || !document.body) return;
+    if (!hostInfo.allowConsentBanner || bannerEl || !document.body) return;
     var bar = document.createElement('div');
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Cookie consent');
@@ -561,7 +481,10 @@
 
     var msg = document.createElement('span');
     msg.style.cssText = 'flex:1 1 260px;color:#e2e8f0;';
-    msg.textContent = 'Analytics cookies help measure what resonates across *.netdev.be (zero ads, zero cross-site tracking).';
+    msg.textContent =
+      'Analytics cookies help measure what resonates across *.' +
+      hostInfo.cookieDomain +
+      ' (zero ads, zero cross-site tracking).';
 
     var actions = document.createElement('div');
     actions.style.cssText = 'display:flex;gap:8px;flex-shrink:0;';
@@ -582,16 +505,16 @@
     acceptBtn.textContent = 'Accept';
 
     declineBtn.addEventListener('click', function () {
-      setCookie(CONSENT_COOKIE, 'denied', 180);
+      setCookie(CONSENT_COOKIE, 'denied', 180, hostInfo.cookieDomain);
       if (gtagLoaded) {
         gtag('consent', 'update', { analytics_storage: 'denied' });
       }
-      purgeGaCookies();
+      purgeGaCookies(hostInfo.cookieDomain);
       hideBanner();
     });
 
     acceptBtn.addEventListener('click', function () {
-      setCookie(CONSENT_COOKIE, 'granted', 180);
+      setCookie(CONSENT_COOKIE, 'granted', 180, hostInfo.cookieDomain);
       if (gtagLoaded) {
         gtag('consent', 'update', { analytics_storage: 'granted' });
       }
@@ -608,10 +531,14 @@
   }
 
   function initConsent() {
+    if (hostInfo.estateDomain === 'tailnet') {
+      bootGtag();
+      return;
+    }
     var stored = getCookie(CONSENT_COOKIE);
     if (stored !== 'denied') {
       if (stored !== 'granted') {
-        setCookie(CONSENT_COOKIE, 'granted', 180);
+        setCookie(CONSENT_COOKIE, 'granted', 180, hostInfo.cookieDomain);
       }
       bootGtag();
     }
@@ -626,11 +553,8 @@
       var consentTrigger = target.closest('[data-nd-consent]');
       if (consentTrigger) {
         e.preventDefault();
-        if (bannerEl) {
-          hideBanner();
-        } else {
-          showBanner();
-        }
+        if (bannerEl) hideBanner();
+        else showBanner();
         return;
       }
 
@@ -698,20 +622,27 @@
     window.addEventListener('scroll', checkReadComplete, { passive: true });
   }
 
+  function trackVirtualPageView() {
+    ctx = resolveContext(hostInfo, window.location.pathname);
+    readCompleted = false;
+    pageEnteredAt = Date.now ? Date.now() : 0;
+    if (gtagLoaded && (hostInfo.estateDomain === 'tailnet' || getCookie(CONSENT_COOKIE) !== 'denied')) {
+      var pv = buildBaseParams();
+      pv.page_path = window.location.pathname;
+      gtag('event', 'page_view', pv);
+    }
+  }
+
   if (window.history && window.history.pushState) {
     var origPush = window.history.pushState;
     window.history.pushState = function () {
       var ret = origPush.apply(this, arguments);
-      ctx = resolveContext(hostInfo, window.location.pathname);
-      readCompleted = false;
-      pageEnteredAt = Date.now ? Date.now() : 0;
-      if (gtagLoaded && getCookie(CONSENT_COOKIE) !== 'denied') {
-        var pv = buildBaseParams();
-        pv.page_path = window.location.pathname;
-        gtag('event', 'page_view', pv);
-      }
+      trackVirtualPageView();
       return ret;
     };
+  }
+  if (window.addEventListener) {
+    window.addEventListener('popstate', trackVirtualPageView);
   }
 
   initConsent();
