@@ -35,34 +35,27 @@ Yet spend six weeks running real local and cloud agents against active productio
 ![Belgian Ligne Claire editorial illustration of a dark-steel Brussels European Quarter loading-dock gatehouse in cool winter mist with Jerome CG Paquay holding a steaming espresso doppio beside his parked chalk-white Ahooga e-bike; overhead, a brass mechanical date-stamper suspends a green tag FRESH beside yellowed STALE and red BLOCK tags, while a striped EGRESS barrier halts a rolling ENV crate on a steel conveyor](/assets/img/posts/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress-hero.webp)
 *Early-December morning behind Rue de la Loi: parked beside the Ahooga with an espresso doppio, the loading-dock gatehouse enforces both runtime checks—a brass date-stamper marks valid manifests `FRESH` while stamping drifted ones `STALE` and `BLOCK`, and a striped `EGRESS` barrier halts an unguarded `ENV` crate before it ever reaches the alley.*
 
-**Atelier Note:** This guide follows the *How-To* Diátaxis mode for **The Builder** (DevSecOps, AppSec, and platform engineers shipping local and cloud coding agents). It is the direct runtime follow-up to [Never curl | bash a Stranger's Repo: Shipping mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) and pairs naturally with [Tear Down the Scaffolding](/2026-11-26-agent-harness-ablation-playbook/), [Single-Thread vs. /swarm](/2026-11-28-single-thread-vs-swarm-agent-economics/), and [IAP Proxy Guard & Cloud Security Baselining](/2026-09-20-cloud-security-baselining-gcp-waf-iap-proxy-guard-codemender/). All runnable examples target our fictional EU repo `cymbal-payments-service` deployed in `europe-west1`.
+**Atelier Note:** This *How-To* for **The Builder** (DevSecOps, AppSec, and platform engineers) is the runtime follow-up to [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) and Part 2 of our **MCP Hygiene Trilogy** alongside [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/). All examples target `cymbal-payments-service` in `europe-west1`.
 {: .box-note}
 
 ---
 
-## Why Runtime Confinement Became Unavoidable This Month
+## Why Runtime Confinement Became Unavoidable
 
-Look at the operational signals converging across production engineering teams over the past three weeks:
+Four operational signals converged across production engineering teams in early December:
 
-- **Non-human agent identities exploded before runtime guardrails caught up:** Infisical reported on 3 December that [active AI agents grew 174× in a single year](https://infisical.com/blog/ai-agent-identity-growth-2026) on their cloud, while GitGuardian mapped the [OWASP Top 10 for Agentic Applications 2026](https://blog.gitguardian.com/owasp-top-10-agentic-applications/) directly back to over-privileged credential inheritance and ambient token risk.
-- **Developers are getting burned by invisible egress and provider incidents:** Viral Hacker News disclosures over the past month—unexpected outbound telemetry from coding tools ([`1,616` pts](https://news.ycombinator.com/item?id=50385272)), silent plugin auto-installs ([`1,533` pts](https://news.ycombinator.com/item?id=50354960)), and inference provider data-handling incidents ([`297` pts](https://news.ycombinator.com/item?id=50595554) and [`49` pts](https://news.ycombinator.com/item?id=50595816))—all boil down to one architectural sin: **giving probabilistic models ambient credentials and unrestricted network reach.**
-- **Production teams are wrapping agents in deterministic gates:** As WorkOS documented in [Why Workato wraps agents in deterministic workflows](https://workos.com/blog/workato-deterministic-workflows-for-agents) (2 Dec 2026), reliable systems never ask an LLM to police its own freshness, permissions, or network perimeter.
-- **Google Cloud shipped two runtime layers built specifically for this gap:** On 23 November, Google Developers Blog detailed [Semantic governance policies](https://developers.googleblog.com/did-the-user-ask-for-this-securing-ai-agents-against-intent-hijacking-with-semantic-governance-policies/)—checking proposed tool calls against user intent before execution, cutting AgentDojo indirect prompt-injection attack success from **`48.7%` down to `0.9%`** on Gemini 2.5 Flash. Then on 3 December, Google added a [Token Misuse detector to Agent Anomaly Detection](https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/) to catch runaway loops, recursive meta-summaries, and token spikes without breaking legitimate power users.
+- **Agent identities outpaced runtime guardrails:** Infisical reported [active AI agents grew 174× in a single year](https://infisical.com/blog/ai-agent-identity-growth-2026), while GitGuardian mapped the [OWASP Top 10 for Agentic Applications 2026](https://blog.gitguardian.com/owasp-top-10-agentic-applications/) directly back to ambient credential inheritance.
+- **Invisible egress kept burning developers:** Viral disclosures around unexpected coding-tool telemetry ([`1,616` pts](https://news.ycombinator.com/item?id=50385272)), silent plugin auto-installs ([`1,533` pts](https://news.ycombinator.com/item?id=50354960)), and inference provider data incidents ([`297` pts](https://news.ycombinator.com/item?id=50595554)) all share one root cause: **giving probabilistic models ambient secrets and unrestricted network reach.**
+- **Deterministic gates beat LLM self-policing:** As WorkOS noted in [Why Workato wraps agents in deterministic workflows](https://workos.com/blog/workato-deterministic-workflows-for-agents), reliable systems never ask a model to verify its own freshness or network perimeter.
+- **Google Cloud shipped two runtime layers for the cloud perimeter:** [Semantic governance policies](https://developers.googleblog.com/did-the-user-ask-for-this-securing-ai-agents-against-intent-hijacking-with-semantic-governance-policies/) cut AgentDojo indirect prompt-injection success from **`48.7%` to `0.9%`** on Gemini 2.5 Flash, while [Agent Anomaly Detection's Token Misuse detector](https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/) catches runaway loops and token spikes.
 
-Notice the missing link on your workstation and in CI: **before** a tool call ever reaches a cloud gateway, nothing deterministically asks two boring questions:
+Before a tool call ever reaches a cloud gateway, nothing locally asks two boring questions: *has the code this skill describes changed since sign-off, and is the runner handing this MCP server ambient secrets and an open `TCP 443` pipe?*
 
-1. *Has the production code this skill describes changed since a human last verified the skill?*
-2. *Is the local or cloud runner handing this MCP server ambient secrets and an open `TCP 443` pipe?*
-
----
-
-## The Two Runtime Blind Spots Side by Side
-
-| Blind Spot | What Static Scanners (`mcp-skill-guard`) Check | What Still Breaks Six Weeks Later | Deterministic Runtime Fix (`agent-fence-mcp`) |
+| Blind Spot | Static Scan (`mcp-skill-guard`) | Six Weeks Later | Deterministic Runtime Fix (`agent-fence-mcp`) |
 | :--- | :--- | :--- | :--- |
-| **Skill & Runbook Rot** | File `SHA-256` matches the lockfile committed on day one | `src/payments/api.py` ships a breaking signature change while `SKILL.md` stays untouched and hash-valid | Require `last_verified`, `max_age_days`, and `tracks` + `verified_commit` frontmatter; run `git rev-list --count <sha>..HEAD -- <tracks>` and fail closed (`BLOCK`) on TTL expiry or code drift |
-| **Ambient Secret Inheritance** | No hardcoded `Bearer ...` token committed inside `mcp_config.json` | Child `stdio` MCP server inherits `os.environ` (`GITHUB_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `SSH_AUTH_SOCK`, API keys) from your shell | Audit exposed secret names (never printing values) and launch every child server through `build_fenced_env()` with an explicit minimal key allowlist |
-| **Unrestricted `TCP 443` Egress** | No `curl \| bash` literal inside Markdown text | A prompt-injected tool call posts workspace contents to an arbitrary external domain or queries `169.254.169.254` | Default-deny host evaluation blocking cloud metadata IPs, raw IP literals, and unallowlisted domains locally—paired with Cloud Run + `VPC Service Controls` in production |
+| **Skill & Runbook Rot** | Day-one `SHA-256` matches lockfile | `src/payments/api.py` changes; untouched `SKILL.md` stays hash-valid | Check `last_verified`/`max_age_days` + `git rev-list --count <sha>..HEAD -- <tracks>`; fail closed (`BLOCK`) |
+| **Ambient Secrets** | No hardcoded token in `mcp_config.json` | Child `stdio` server inherits shell `os.environ` (`GITHUB_TOKEN`, GCP/AWS keys) | Flag exposed secret **names only** (never values) and launch children via `build_fenced_env()` |
+| **Open `TCP 443` Egress** | No `curl \| bash` in Markdown | Prompt-injected call posts data externally or hits `169.254.169.254` | Default-deny local host check (blocking metadata & raw IPs) + Cloud Run `VPC-SC` in production |
 
 ---
 
@@ -71,20 +64,18 @@ Notice the missing link on your workstation and in CI: **before** a tool call ev
 Keep deterministic checks in **Tier-0 code** (fast, zero-LLM-cost, fail-closed) and delegate high-risk execution to an isolated, keyless perimeter in Belgium (`europe-west1`):
 
 ![Google Cloud Dendrite architecture diagram of the Runtime Skill Freshness and Egress Fence showing four zones: 1. Developer and Cloud Agent Entry, 2. agent-fence-mcp Gate with TTL Check, Git Drift, Env Scrubber, and Host Allowlist, 3. Isolated Cloud Runtime in europe-west1 with Agent Gateway, Model Armor, Semantic Governance, Cloud Run gVisor Sandbox, VPC-SC, and Agent Anomaly Detection, and 4. CI, Trust and Telemetry backed by Cloud Build, Secret Manager, Cloud KMS, and Cloud Audit Logs](/assets/img/posts/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress-arch.webp)
-*The 4-zone runtime fence architecture (`europe-west1` Belgium): local and cloud agents pass through `agent-fence-mcp` (TTL freshness, Git commit drift on tracked paths, `build_fenced_env()` secret scrubbing, and default-deny host checks) before invoking remote tools via **Agent Gateway**, **Model Armor**, and **Semantic Governance**. Approved actions execute inside a non-root gVisor **Cloud Run** sandbox locked inside **VPC Service Controls**, watched by **Agent Anomaly Detection**, with **Cloud Build**, **Secret Manager**, **Cloud KMS**, and **Cloud Audit Logs** anchoring CI and auditability.*
+*The 4-zone runtime fence (`europe-west1` Belgium): `agent-fence-mcp` enforces TTL freshness, Git drift, env scrubbing, and host allowlists before remote tools cross **Agent Gateway**, **Model Armor**, and **Semantic Governance** into a gVisor **Cloud Run** sandbox locked inside **VPC Service Controls**.*
 
-How responsibilities split cleanly without overlap:
-
-1. **Zone 1 (Developer & Cloud Agent Entry):** Local `stdio` coding harnesses and remote CI runners load `SKILL.md` / `AGENTS.md` alongside repository code.
-2. **Zone 2 (`agent-fence-mcp` Tier-0 Gate):** Runs locally over `stdio` or inside `Cloud Build`. Rejects any skill missing freshness metadata, past its TTL, or behind tracked Git commits (`CODE_DRIFT`), flags inherited secret env vars by name only, and denies unallowlisted endpoints or metadata SSRF targets.
-3. **Zone 3 (Isolated Cloud Runtime in `europe-west1`):** Remote tool traffic enters through **Agent Gateway** (Apigee policy + IAM), crosses **Model Armor** and **Semantic Governance** intent verification, and runs inside a non-root gVisor **Cloud Run** revision locked inside a **`VPC Service Controls`** egress perimeter—monitored by **Agent Anomaly Detection** for token misuse and behavioral anomalies.
-4. **Zone 4 (CI, Trust Anchor & Telemetry):** **Cloud Build** blocks PRs that alter tracked code without re-verifying coupled skills (`exit 2`), **Secret Manager** injects scoped runtime secrets directly into Cloud Run (never into developer `.env` files), **Cloud KMS** attests pinned artifacts, and **Cloud Audit Logs** streams immutable trails to your SIEM.
+1. **Zone 1 (Agent Entry):** Local `stdio` harnesses and CI runners load `SKILL.md` / `AGENTS.md` alongside repository code.
+2. **Zone 2 (`agent-fence-mcp` Tier-0 Gate):** Rejects missing metadata, expired TTLs, or tracked Git drift (`CODE_DRIFT`), flags inherited secret names without echoing values, and denies unallowlisted or metadata SSRF hosts.
+3. **Zone 3 (Cloud Runtime in `europe-west1`):** **Agent Gateway**, **Model Armor**, and **Semantic Governance** guard a non-root gVisor **Cloud Run** sandbox inside **VPC Service Controls**, watched by **Agent Anomaly Detection**.
+4. **Zone 4 (CI & Trust Anchor):** **Cloud Build** blocks drifted PRs (`exit 2`), **Secret Manager** injects scoped runtime secrets into Cloud Run, and **Cloud KMS** + **Cloud Audit Logs** anchor provenance.
 
 ---
 
-## Why Before What: Shipping `agent_fence_mcp.py` (Zero Dependencies)
+## The Runtime Fence Contract: How `agent-fence-mcp` Works
 
-First, annotate your repository skills with four lines of YAML frontmatter so **freshness becomes a verifiable contract** rather than a hope:
+First, annotate high-risk repository skills with four lines of YAML frontmatter so **freshness becomes a verifiable contract** rather than a hope:
 
 ```markdown
 ---
@@ -92,335 +83,39 @@ name: payments-triage
 last_verified: 2026-12-05
 max_age_days: 30
 verified_commit: 8a1f3c9b2e4d
-tracks:
-  - src/payments/api.py
-  - deploy/cloudrun.yaml
+tracks: [src/payments/api.py, deploy/cloudrun.yaml]
 ---
-# Payments Triage Skill
 ```
 
-Now drop `agent_fence_mcp.py` into `./cymbal-payments-service/tools/`. It has **zero third-party imports** (pure Python 3.11+ stdlib), speaks **MCP JSON-RPC 2.0 over `stdio`** (`--stdio`) for local coding agents, and runs directly as a **blocking Cloud Build CLI** (`exit 0` on `PASS`, `exit 2` on `BLOCK`):
+Instead of asking an LLM to police its own staleness or shell environment, `agent_fence_mcp.py` (zero third-party dependencies, Python 3.11+ stdlib over MCP JSON-RPC 2.0 `--stdio` and blocking Cloud Build CLI) enforces one fail-closed **Tier-0 contract**:
 
 ```python
-#!/usr/bin/env python3
-"""agent_fence_mcp.py: deterministic skill-freshness & runtime-egress MCP server.
-
-WHY: Static scanners catch day-one tampering at git clone time, but miss
-runbook/SKILL.md rot after production code changes and ambient credential/TCP 443
-inheritance at runtime. Zero third-party dependencies (Python 3.11+ stdlib).
-"""
-
-from __future__ import annotations
-
-import datetime as dt
-import ipaddress
-import json
-import os
-import re
-import subprocess
-import sys
-from dataclasses import asdict, dataclass
-from pathlib import Path
-from typing import Any
-from urllib.parse import urlparse
-
-SAFE_BASE_ENV = frozenset({"PATH", "HOME", "LANG", "LC_ALL", "TERM", "TZ", "TMPDIR"})
-
-SECRET_ENV_RE = re.compile(
-    r"(^|_)(TOKEN|SECRET|KEY|PASSWORD|PASSWD|CREDENTIAL|CREDENTIALS|AUTH|COOKIE|PRIVATE)$"
-    r"|^(GOOGLE_APPLICATION_CREDENTIALS|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|"
-    r"AWS_SESSION_TOKEN|GITHUB_TOKEN|GH_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY|"
-    r"GEMINI_API_KEY|NPM_TOKEN|PYPI_TOKEN|SSH_AUTH_SOCK|DATABASE_URL)$",
-    re.I,
-)
-
-BLOCKED_METADATA_HOSTS = frozenset({
-    "169.254.169.254",
-    "metadata.google.internal",
-    "metadata",
-    "169.254.170.2",
-    "fd00:ec2::254",
-})
-
-SKIP_DIRS = frozenset({".git", "node_modules", ".venv", "dist", "build", "__pycache__"})
-SKILL_FILE_NAMES = frozenset({"SKILL.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md"})
-URL_RE = re.compile(r"https?://[^\s\"'<>`)\]]+", re.I)
-
-
-@dataclass(frozen=True)
-class FenceFinding:
-    code: str
-    severity: str
-    subject: str
-    detail: str
-
-
-def parse_frontmatter(text: str) -> dict[str, Any]:
-    """Minimal stdlib YAML frontmatter parser for simple scalars and lists."""
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {}
-    meta: dict[str, Any] = {}
-    current_list_key: str | None = None
-    for line in lines[1:]:
-        stripped = line.strip()
-        if stripped == "---":
-            break
-        if not stripped or stripped.startswith("#"):
-            continue
-        if current_list_key and stripped.startswith("- "):
-            meta[current_list_key].append(stripped[2:].strip().strip("\"'"))
-            continue
-        current_list_key = None
-        if ":" not in line:
-            continue
-        key, raw_val = line.split(":", 1)
-        key, val = key.strip(), raw_val.strip()
-        if not val:
-            meta[key] = []
-            current_list_key = key
-        elif val.startswith("[") and val.endswith("]"):
-            meta[key] = [x.strip().strip("\"'") for x in val[1:-1].split(",") if x.strip()]
-        else:
-            meta[key] = val.strip("\"'")
-    return meta
-
-
-def git_commits_since(repo_root: Path, since_sha: str, tracked_paths: list[str]) -> int | None:
-    """Count commits touching tracked_paths after since_sha; None if ref is invalid."""
-    if not tracked_paths:
-        return 0
-    cmd = ["git", "-C", str(repo_root), "rev-list", "--count", f"{since_sha}..HEAD", "--", *tracked_paths]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if proc.returncode != 0:
-        return None
-    try:
-        return int(proc.stdout.strip())
-    except ValueError:
-        return None
-
-
-def check_skill_freshness(
-    repo_path: Path,
-    default_max_age_days: int = 30,
-    today: dt.date | None = None,
-    require_metadata: bool = True,
-) -> dict[str, Any]:
-    """Deterministically detect stale TTLs and Git code drift across agent skills."""
-    today = today or dt.date.today()
-    findings: list[FenceFinding] = []
-    skills_checked: list[dict[str, Any]] = []
-
-    for p in sorted(repo_path.rglob("*")):
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file():
-            continue
-        if p.name not in SKILL_FILE_NAMES and not (p.suffix == ".md" and "skill" in p.name.lower()):
-            continue
-
-        rel = p.relative_to(repo_path).as_posix()
-        meta = parse_frontmatter(p.read_text(encoding="utf-8", errors="replace"))
-        last_verified = meta.get("last_verified")
-        max_age = int(meta.get("max_age_days", default_max_age_days))
-        verified_commit = meta.get("verified_commit")
-        tracks = [meta["tracks"]] if isinstance(meta.get("tracks"), str) else list(meta.get("tracks", []))
-
-        record: dict[str, Any] = {
-            "file": rel, "last_verified": last_verified, "max_age_days": max_age,
-            "verified_commit": verified_commit, "tracks": tracks, "status": "FRESH",
-        }
-
-        if not last_verified and require_metadata:
-            record["status"] = "UNTRACKED"
-            findings.append(FenceFinding("UNTRACKED_SKILL", "HIGH", rel, "Missing last_verified date"))
-        elif last_verified:
-            try:
-                age_days = (today - dt.date.fromisoformat(str(last_verified))).days
-                record["age_days"] = age_days
-                if age_days > max_age:
-                    record["status"] = "STALE_TTL"
-                    findings.append(FenceFinding("STALE_TTL", "HIGH", rel, f"Verified {age_days}d ago (limit {max_age}d)"))
-            except ValueError:
-                record["status"] = "INVALID_DATE"
-                findings.append(FenceFinding("INVALID_DATE", "HIGH", rel, f"Bad ISO date: {last_verified}"))
-
-        if tracks and verified_commit:
-            delta = git_commits_since(repo_path, str(verified_commit), tracks)
-            record["commits_behind"] = delta
-            if delta is None:
-                record["status"] = "UNKNOWN_COMMIT"
-                findings.append(FenceFinding("UNKNOWN_COMMIT", "HIGH", rel, f"Commit {verified_commit} not found"))
-            elif delta > 0:
-                record["status"] = "CODE_DRIFT"
-                findings.append(FenceFinding("CODE_DRIFT", "HIGH", rel, f"{delta} commit(s) modified {tracks}"))
-
-        skills_checked.append(record)
-
-    verdict = "BLOCK" if any(f.severity == "HIGH" for f in findings) else "PASS"
-    return {"verdict": verdict, "skills_scanned": len(skills_checked), "skills": skills_checked, "findings": [asdict(f) for f in findings]}
-
+# WHY: Fail closed (exit 2 / BLOCK) on skill TTL expiry, Git ancestry drift,
+# ambient secret inheritance, or unallowlisted outbound hosts before tool dispatch.
+def check_skill_freshness(repo: Path, max_age_days: int = 30) -> dict:
+    """Verify last_verified <= max_age_days AND git rev-list --count
+    <verified_commit>..HEAD -- <tracks> == 0 (never trust filesystem mtimes)."""
+    ...
 
 def build_fenced_env(raw_env: dict[str, str], allow_extra: set[str] | None = None) -> dict[str, str]:
-    """Scrub ambient credentials before spawning a child stdio MCP server."""
+    """Scrub child stdio MCP environments down to SAFE_BASE_ENV + explicit allowlist."""
     allowed = set(SAFE_BASE_ENV) | (allow_extra or set())
     return {k: v for k, v in raw_env.items() if k in allowed}
 
-
 def evaluate_egress_host(host: str, allowlist: set[str]) -> tuple[bool, str]:
-    """Default-deny egress check: blocks metadata IPs, raw IPs, and unallowlisted domains."""
-    normalized = host.strip().lower().rstrip(".")
-    if not normalized:
-        return False, "EMPTY_HOST"
-    if normalized in BLOCKED_METADATA_HOSTS:
-        return False, "METADATA_SSRF_BLOCKED"
-    try:
-        ip = ipaddress.ip_address(normalized)
-        return (True, "ALLOWLISTED_LOOPBACK") if (ip.is_loopback and normalized in allowlist) else (False, "RAW_IP_BLOCKED")
-    except ValueError:
-        pass
-    for pattern in allowlist:
-        p = pattern.strip().lower().rstrip(".")
-        if normalized == p or (p.startswith("*.") and normalized.endswith(p[1:])):
-            return True, f"MATCHED:{p}"
-    return False, "HOST_NOT_ALLOWLISTED"
+    """Default-deny egress: block cloud metadata IPs (169.254.169.254),
+    raw IP literals, and any host outside regional allow_hosts."""
+    ...
 
-
-def audit_sandbox_egress(
-    env_vars: dict[str, str],
-    allow_hosts: list[str],
-    candidate_urls: list[str] | None = None,
-    repo_path: Path | None = None,
-) -> dict[str, Any]:
-    """Audit ambient secret env names (never values!) and egress allowlist."""
-    findings: list[FenceFinding] = []
-    exposed = sorted(k for k in env_vars if SECRET_ENV_RE.search(k))
-    for name in exposed:
-        findings.append(FenceFinding("AMBIENT_SECRET_EXPOSED", "HIGH", name, "Scrub via build_fenced_env()"))
-
-    urls = list(candidate_urls or [])
-    if repo_path and repo_path.exists():
-        for cfg_name in ("mcp_config.json", ".mcp.json"):
-            for cfg in repo_path.rglob(cfg_name):
-                if not any(part in SKIP_DIRS for part in cfg.parts):
-                    urls.extend(URL_RE.findall(cfg.read_text(encoding="utf-8", errors="replace")))
-
-    allowset = {h.strip().lower() for h in allow_hosts if h.strip()}
-    checked_urls = []
-    for raw_url in sorted(set(urls)):
-        host = urlparse(raw_url).hostname or ""
-        ok, reason = evaluate_egress_host(host, allowset)
-        checked_urls.append({"url": raw_url, "host": host, "allowed": ok, "reason": reason})
-        if not ok:
-            findings.append(FenceFinding("EGRESS_DENIED", "HIGH", host or raw_url, f"{reason} ({raw_url})"))
-
-    running_as_root = hasattr(os, "geteuid") and os.geteuid() == 0
-    if running_as_root:
-        findings.append(FenceFinding("RUNNING_AS_ROOT", "HIGH", "uid=0", "Run agent sandboxes as non-root"))
-
-    verdict = "BLOCK" if any(f.severity == "HIGH" for f in findings) else "PASS"
-    return {
-        "verdict": verdict,
-        "running_as_root": running_as_root,
-        "ambient_secret_count": len(exposed),
-        "ambient_secret_names": exposed,
-        "fenced_env_keys": sorted(build_fenced_env(env_vars).keys()),
-        "checked_urls": checked_urls,
-        "findings": [asdict(f) for f in findings],
-    }
-
-
-def audit_runtime_posture(
-    repo_path: Path,
-    allow_hosts: list[str],
-    candidate_urls: list[str] | None = None,
-    default_max_age_days: int = 30,
-) -> dict[str, Any]:
-    freshness = check_skill_freshness(repo_path, default_max_age_days=default_max_age_days)
-    egress = audit_sandbox_egress(dict(os.environ), allow_hosts, candidate_urls, repo_path)
-    verdict = "PASS" if (freshness["verdict"] == "PASS" and egress["verdict"] == "PASS") else "BLOCK"
-    return {"verdict": verdict, "repo": str(repo_path), "freshness": freshness, "egress": egress}
-
-
-MCP_TOOLS = [
-    {
-        "name": "audit_runtime_posture",
-        "description": "Fail-closed runtime gate: checks SKILL.md TTL + Git code drift, ambient secret env exposure (names only), and outbound host allowlists.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "repo_path": {"type": "string"},
-                "allow_hosts": {"type": "array", "items": {"type": "string"}},
-                "candidate_urls": {"type": "array", "items": {"type": "string"}},
-                "max_age_days": {"type": "integer", "default": 30},
-            },
-            "required": ["repo_path", "allow_hosts"],
-        },
-    },
-]
-
-
-def serve_stdio() -> None:
-    """Line-delimited JSON-RPC 2.0 MCP stdio server."""
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
-        if not line:
-            continue
-        req = json.loads(line)
-        method, req_id = req.get("method"), req.get("id")
-        if method == "notifications/initialized":
-            continue
-        if method == "initialize":
-            resp = {"jsonrpc": "2.0", "id": req_id, "result": {
-                "protocolVersion": "2025-03-26", "capabilities": {"tools": {}},
-                "serverInfo": {"name": "agent-fence-mcp", "version": "0.1.0"},
-            }}
-        elif method == "tools/list":
-            resp = {"jsonrpc": "2.0", "id": req_id, "result": {"tools": MCP_TOOLS}}
-        elif method == "tools/call" and req.get("params", {}).get("name") == "audit_runtime_posture":
-            args = req["params"].get("arguments", {})
-            payload = audit_runtime_posture(
-                Path(args["repo_path"]).resolve(),
-                allow_hosts=list(args.get("allow_hosts", [])),
-                candidate_urls=list(args.get("candidate_urls", [])),
-                default_max_age_days=int(args.get("max_age_days", 30)),
-            )
-            resp = {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(payload, indent=2)}]}}
-        else:
-            resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unsupported: {method}"}}
-        sys.stdout.write(json.dumps(resp) + "\n")
-        sys.stdout.flush()
-
-
-if __name__ == "__main__":
-    if "--stdio" in sys.argv:
-        serve_stdio()
-        sys.exit(0)
-    target = Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else ".").resolve()
-    allow = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--allow-host=")]
-    urls = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--url=")]
-    report = audit_runtime_posture(target, allow_hosts=allow, candidate_urls=urls)
-    print(json.dumps(report, indent=2))
-    sys.exit(0 if report["verdict"] == "PASS" else 2)
+def audit_runtime_posture(repo: Path, allow_hosts: list[str], candidate_urls: list[str] | None = None) -> dict:
+    """Combine freshness + egress checks; emit exposed secret NAMES only (never values)."""
+    ...
 ```
 
-Notice three quiet engineering decisions baked into that file:
+Three design rules hold this contract together: **zero secret echoing** (diagnostics report variable names only, never values), **real Git ancestry over `mtime`** (checkout timestamps lie; `git rev-list --count` does not), and **one binary for two gates** (`--stdio` locally, `--audit` with `exit 2` in Cloud Build).
 
-1. **Zero secret echoing:** `audit_sandbox_egress()` reports **variable names only** (`GITHUB_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`)—never their values—so a diagnostic tool can never become an accidental leak vector into agent transcripts or CI logs.
-2. **Real Git ancestry, not mtimes:** Filesystem timestamps lie after `git checkout` or shallow clones. Querying `git rev-list --count <verified_commit>..HEAD -- <tracks>` proves deterministically whether any tracked production module changed since the skill was last signed off.
-3. **One binary, two gates:** Register `python3 tools/agent_fence_mcp.py --stdio` inside your local coding harness for interactive pre-flight checks, and run the exact same file inside **Cloud Build** to block PRs that change `src/payments/api.py` without updating and re-stamping `SKILL.md`:
-
-```yaml
-# WHY: Block merges when tracked production code drifts past SKILL.md
-# or when a newly added MCP config points outside approved europe-west1 hosts.
-steps:
-  - name: "python:3.13-slim"
-    id: "agent-fence-posture"
-    entrypoint: "python3"
-    args:
-      - "tools/agent_fence_mcp.py"
-      - "."
-      - "--allow-host=*.europe-west1.run.app"
-      - "--allow-host=europe-west1-aiplatform.googleapis.com"
-```
+**DEV.to Builder Companion:** To keep this Atelier essay focused on architecture and trade-offs, the complete runnable zero-dependency `agent_fence_mcp.py` server, local `--audit` and JSON-RPC 2.0 `--stdio` reproduction harness, `cloudbuild.yaml` gate, `europe-west1` Cloud Run + VPC-SC deployment commands, benchmark table, and failure-modes matrix live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+{: .box-note}
 
 ---
 
@@ -435,17 +130,15 @@ A user-space Python MCP gate is fast, readable, and kills the two most common op
 | **MicroVM / gVisor + Cloud Run + `VPC-SC`** | Container escapes, arbitrary outbound `TCP 443`, metadata SSRF, cross-tenant blast radius | Offline laptop-only hacking with no cloud control plane (see Boxd's [MicroVM vs. container breakdown](https://boxd.sh/blog/microvm/)) |
 | **Model Armor + Semantic Governance + Anomaly Detection** | Indirect natural-language intent hijacking (`48.7% → 0.9%` on AgentDojo) and runaway token loops | Replacing deterministic IAM, Secret Manager scoping, or Git-pinned CI gates |
 
-> **Benchmark Honesty Note:** We tested `agent_fence_mcp.py` locally on Linux (`Python 3.13.18`) across **`n = 25`** invocations against a real Git-initialized `cymbal-payments-service` fixture plus 5 automated pass/fail security tests (verifying fail-closed `BLOCK` on a 47-day expired TTL, 1-commit Git code drift, 3 ambient secrets scrubbed with zero value leakage, metadata SSRF `169.254.169.254`, raw IPs, and unallowlisted external URLs). Observed timings: **`p50 = 32.4 ms` / `p95 = 36.2 ms`** (`min 26.0 ms`, `max 42.3 ms`) on a persistent warm `stdio` MCP server, and **`p50 = 175.5 ms` / `p95 = 203.6 ms`** (`min 150.2 ms`, `max 232.7 ms`) spawning a cold Python subprocess per call. Expect higher latency on monorepos with deep Git histories or hundreds of `SKILL.md` files; measure on your own repo before adding it to every pre-commit hook.
+> **Benchmark Honesty Note:** Tested locally on Linux (`Python 3.13.18`) across **`n = 25`** invocations against a Git-initialized `cymbal-payments-service` fixture plus **5/5** automated fail-closed security tests (47-day expired TTL, 1-commit Git code drift, 3 ambient secrets scrubbed with zero value leakage, metadata SSRF `169.254.169.254`, raw IPs, and unallowlisted URLs): **`p50 = 32.4 ms` / `p95 = 36.2 ms`** warm `--stdio`, and **`p50 = 175.5 ms` / `p95 = 203.6 ms`** cold CLI subprocess. Monorepos with deep Git histories will run slower—measure locally before wiring into every pre-commit hook.
 
 ---
 
 ## Railway Tracks to Compass: Your 15-Minute Loading-Dock Audit
 
-Before you let a cloud or local agent touch another production repository this week:
-
-1. **Audit your own ambient environment (3 minutes):** Run `python3 agent_fence_mcp.py . --allow-host=*.europe-west1.run.app` from a terminal where you normally launch your coding agent. Look at `ambient_secret_names`—most engineers are mildly horrified by how many cloud, GitHub, and package-registry tokens sit wide open in `os.environ`.
-2. **Pin `tracks:` on your riskiest skill (7 minutes):** Pick one deployment or incident-triage `SKILL.md`, add `last_verified`, `max_age_days: 30`, `verified_commit`, and the 2–3 production files it depends on. Make a one-line edit to a tracked file on a scratch branch and watch `agent_fence_mcp.py` exit **`2` (`CODE_DRIFT`)**.
-3. **Wire the egress lock in Cloud Shell (5 minutes):** On any remote MCP service in `europe-west1`, verify `--no-allow-unauthenticated`, `--vpc-egress=all-traffic`, and Secret Manager injection (`--set-secrets=...`) so the container never sees ambient developer credentials—and enable **Model Armor** + **Semantic Governance** on your Agent Gateway for the natural-language layer above.
+1. **Audit your ambient shell (3 min):** Run `python3 agent_fence_mcp.py . --audit --allow-host=*.europe-west1.run.app` from your coding terminal and inspect `ambient_secret_names`.
+2. **Pin `tracks:` on your riskiest skill (7 min):** Add `last_verified`, `max_age_days: 30`, `verified_commit`, and 2–3 dependent files to one deployment `SKILL.md`; touch a tracked file on a scratch branch and watch it exit **`2` (`CODE_DRIFT`)**.
+3. **Lock remote egress (5 min):** On every `europe-west1` MCP service, verify `--no-allow-unauthenticated`, `--vpc-egress=all-traffic`, and `--set-secrets=...`—paired with **Model Armor** and **Semantic Governance**.
 
 ---
 
@@ -459,14 +152,7 @@ Good platform security is rarely glamorous. Pin your skills at the front lobby w
 
 ## Further Reading & Public Sources
 
-- **incident.io (3 Dec 2026):** [Runbooks rot. Your agent's skills will too.](https://incident.io/blog/runbooks-rot-your-agents-skills-will-too)
-- **Google Developers Blog (3 Dec 2026):** [Catch token misuse with Agent Anomaly Detection](https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/)
-- **Google Developers Blog (23 Nov 2026):** [Did the user ask for this? Securing AI agents against intent hijacking with Semantic governance policies](https://developers.googleblog.com/did-the-user-ask-for-this-securing-ai-agents-against-intent-hijacking-with-semantic-governance-policies/)
-- **Google Developers Blog (20 Nov 2026):** [How to securely connect internal Cloud Run MCP servers to Gemini Enterprise](https://developers.googleblog.com/how-to-securely-connect-internal-cloud-run-mcp-servers-to-gemini-enterprise/)
-- **WorkOS (2 Dec 2026):** [Why Workato wraps agents in deterministic workflows](https://workos.com/blog/workato-deterministic-workflows-for-agents)
-- **Boxd (2 Dec 2026):** [MicroVM vs container: which one should run agent code](https://boxd.sh/blog/microvm/)
-- **Permit.io (3 Dec 2026):** [Coding Agent Security Controls Compared](https://www.permit.io/blog/coding-agent-security-controls-compared)
-- **Infisical (3 Dec 2026):** [Active AI Agents Grew 174× in a Year On Infisical Cloud](https://infisical.com/blog/ai-agent-identity-growth-2026)
-- **GitGuardian (3 Dec 2026):** [OWASP Top 10 for Agentic Applications 2026 Explained Through Credential Risk](https://blog.gitguardian.com/owasp-top-10-agentic-applications/)
-- **Doppler (29 Nov 2026):** [How to solve the secret zero problem in multi-agent systems](https://www.doppler.com/blog/secret-zero-problem-multi-agent-systems)
-- **Companion Atelier reads:** [Never curl | bash a Stranger's Repo: Shipping mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [Tear Down the Scaffolding: The Agent Harness Ablation Playbook](/2026-11-26-agent-harness-ablation-playbook/) · [Single-Thread vs. /swarm: Orchestrator Mode and Better Multi-Agent Economics](/2026-11-28-single-thread-vs-swarm-agent-economics/) · [Cloud Security Baselining & IAP Proxy Guard](/2026-09-20-cloud-security-baselining-gcp-waf-iap-proxy-guard-codemender/)
+- **incident.io:** [Runbooks rot. Your agent's skills will too.](https://incident.io/blog/runbooks-rot-your-agents-skills-will-too) · **WorkOS:** [Why Workato wraps agents in deterministic workflows](https://workos.com/blog/workato-deterministic-workflows-for-agents)
+- **Google Developers Blog:** [Semantic governance policies](https://developers.googleblog.com/did-the-user-ask-for-this-securing-ai-agents-against-intent-hijacking-with-semantic-governance-policies/) · [Token Misuse in Agent Anomaly Detection](https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/) · [Internal Cloud Run MCP servers with Gemini Enterprise](https://developers.googleblog.com/how-to-securely-connect-internal-cloud-run-mcp-servers-to-gemini-enterprise/)
+- **Security & Sandboxing:** [Boxd: MicroVM vs. container](https://boxd.sh/blog/microvm/) · [Infisical: AI Agent Identity Growth](https://infisical.com/blog/ai-agent-identity-growth-2026) · [GitGuardian: OWASP Top 10 for Agentic Applications 2026](https://blog.gitguardian.com/owasp-top-10-agentic-applications/)
+- **Companion Atelier reads:** [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) · [Tear Down the Scaffolding](/2026-11-26-agent-harness-ablation-playbook/) · [IAP Proxy Guard](/2026-09-20-cloud-security-baselining-gcp-waf-iap-proxy-guard-codemender/)

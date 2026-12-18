@@ -92,9 +92,9 @@ In 2026, running an agentic workflow alongside my day job compounded across two 
 
 - **Leading at higher altitude without losing hands-on depth:** Technical leaders often face a false choice—stay sharp in code and architecture, or keep up with leadership, strategy, and stakeholder communication. Offloading background synthesis, prep, and boilerplate let me do both without burning evenings on repetitive admin.
 - **Shipping 25+ deep technical posts and runnable blueprints:** Looking back at this year's archive on `/net/dev`, the output speaks for itself—not high-level opinion pieces, but benchmarked code, reproducible harnesses, and production reference architectures:
-  - The **MCP Hygiene Trilogy**: [mcp-skill-guard](https://web3.netdev.be/blog/2026-11-21-mcp-skill-guard-supply-chain-auditor/) (day-one SHA-256 pinning), [agent-fence-mcp](https://web3.netdev.be/blog/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) (skill freshness and runtime egress confinement), and [tool-diet-mcp](https://web3.netdev.be/blog/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) (98.2% turn-zero schema reduction).
-  - Production **Gemini Enterprise Agent Platform** patterns: [Dual-Path Decision Gateways on Cloud Run](https://web3.netdev.be/blog/2026-11-24-stop-paying-json-tax-decision-model-gateway-cloud-run/), [nightly model-drift canaries](https://web3.netdev.be/blog/2026-12-15-test-the-scale-canary-eval-model-drift/), [agent harness ablation playbooks](https://web3.netdev.be/blog/2026-11-26-agent-harness-ablation-playbook/), and [ShelfBox](https://web3.netdev.be/blog/2026-12-18-shelfbox-gemini-decision-2-pass0-bookcase-vision/) (teaching a Go + SQLite FTS5 scanner to read 370 Franco-Belgian comic spines with `gemini-decision-2`).
-  - Community and clinical AI sprints—including [Hacking for Good × BSPHO at Wintercircus Ghent](https://web3.netdev.be/blog/2026-11-01-hacking-for-good-bspho-wintercircus-ghent-clinical-ai/)—and keeping **12 live showcase properties** running in the [Garage](https://web3.netdev.be/garage).
+  - The **MCP Hygiene Trilogy**: [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) (day-one SHA-256 pinning), [agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) (skill freshness and runtime egress confinement), and [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) (98.2% turn-zero schema reduction).
+  - Production **Gemini Enterprise Agent Platform** patterns: [Dual-Path Decision Gateways on Cloud Run](/2026-11-24-stop-paying-json-tax-decision-model-gateway-cloud-run/), [nightly model-drift canaries](/2026-12-15-test-the-scale-canary-eval-model-drift/), [agent harness ablation playbooks](/2026-11-26-agent-harness-ablation-playbook/), and [ShelfBox](/2026-12-18-shelfbox-gemini-decision-2-pass0-bookcase-vision/) (teaching a Go + SQLite FTS5 scanner to read 370 Franco-Belgian comic spines with `gemini-decision-2`).
+  - Community and clinical AI sprints—including [Hacking for Good × BSPHO at Wintercircus Ghent](/2026-11-01-hacking-for-good-bspho-wintercircus-ghent-clinical-ai/)—and keeping **12 live showcase properties** running in the [Garage](https://web3.netdev.be/garage).
 
 None of those projects happened because an agent "replaced" engineering judgment. Every one of them still required real debugging, honest benchmarks, and throwing away ideas that failed on real data. What changed was **cycle time**: turning a curiosity over morning coffee into a tested, benchmarked prototype before the weekend was over.
 
@@ -117,9 +117,30 @@ When you pair those built-in controls with regional European deployment discipli
 
 ---
 
+## Follow-Up Watch: 2026 Customer Innovation Highlights
+
+If Adam's walkthrough shows how one universal agent changes an individual employee's day, this companion **Google Cloud** reel zooms out to what real-world AI adoption looked like across enterprises in 2026—featuring **Nokia, Reddit, Wayfair**, and more:
+
+<div style="position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 1.5rem 0; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);">
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/nD9qzAwePIU"
+    title="Real AI results from Nokia, Reddit, Wayfair, and more | 2026 customer innovation highlights — Google Cloud"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+  ></iframe>
+</div>
+
+*Direct link if your RSS reader strips embeds: [Watch "Real AI results from Nokia, Reddit, Wayfair, and more | 2026 customer innovation highlights" on YouTube](https://www.youtube.com/watch?v=nD9qzAwePIU).*
+
+---
+
 ## Explore Further
 
 - **Watch the 15-minute guided walkthrough:** [Gemini: the universal agent for every employee (YouTube)](https://www.youtube.com/watch?v=xcVHOBvITQQ) · [goo.gle/gemini-in-action](https://goo.gle/gemini-in-action)
+- **Watch the 2026 customer highlights:** [Real AI results from Nokia, Reddit, Wayfair, and more (YouTube)](https://www.youtube.com/watch?v=nD9qzAwePIU)
 - **Read the overview guidebook:** [Gemini: your universal agent for work (PDF)](https://services.google.com/fh/files/misc/gemini_agent_guide26.pdf)
 
 If you have already started delegating recurring work to an agent this year, I'd love to hear which daily friction point disappeared first for you—and which approval checkpoint you'd never give up.
