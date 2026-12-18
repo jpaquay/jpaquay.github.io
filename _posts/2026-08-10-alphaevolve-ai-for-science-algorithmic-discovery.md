@@ -18,9 +18,8 @@ For decades, the standard scientific and engineering method has followed an esta
 
 Today, a profound transition is taking place across the scientific computing landscape. With the unveiling and general availability of **[AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)** by Google DeepMind, AI is no longer merely generating code snippets or analyzing experimental datasets—**AI is autonomously discovering, evolving, and mathematically proving entirely new algorithms.**
 
-<div class="box-note">
-<strong>The Core Breakthrough:</strong> By marrying the creative exploratory reasoning of Gemini models with rigorous automated evaluators in an evolutionary loop, AlphaEvolve evolves full codebases to discover algorithms that outperform decades of human-engineered state-of-the-art.
-</div>
+**The Core Breakthrough:** By marrying the creative exploratory reasoning of Gemini models with rigorous automated evaluators in an evolutionary loop, AlphaEvolve evolves full codebases to discover algorithms that outperform decades of human-engineered state-of-the-art.
+{: .box-note}
 
 ---
 

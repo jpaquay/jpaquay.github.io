@@ -21,7 +21,7 @@ There is a classic tragedy unfolding every single afternoon across thousands of 
 
 Poof. Amnesia. Tomorrow morning at 09:00, your colleague's agent on the very next desk will cheerfully walk into the exact same three API traps like a golden retriever chasing a frisbee into a glass door.
 
-As we kicked off week one of the **[Google AI Café (Connected Cup)](https://rsvp.withgoogle.com/events/connected-cup/programme)** here in Brussels yesterday, between two flat whites and a spirited debate on European digital sovereignty, one architectural question kept coming back to the counter: **How do we turn ephemeral individual agent breakthroughs into durable, verifiable institutional memory?**
+As we kicked off week one of the **[Google AI Café (Connected Cup)](https://rsvp.withgoogle.com/events/connected-cup/programme)** here in Brussels yesterday, between two espresso doppios and a spirited debate on European digital sovereignty, one architectural question kept coming back to the counter: **How do we turn ephemeral individual agent breakthroughs into durable, verifiable institutional memory?**
 
 ![Google AI Café Brussels (Connected Cup) — Popsy Franco-Belgian illustration of developers and policy builders at the Brussels espresso bar beneath the glowing holographic bridge of Brain Visualizer v0.6, Dream-RSI, Open Knowledge Format (OKF), WikiSkill, and skills.md](/assets/img/posts/2026-09-22-google-ai-cafe-brussels-okf-hero-banner.webp)
 

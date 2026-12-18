@@ -66,7 +66,7 @@ How did the control plane behave when all five tables hit peak velocity between 
 | **Metered GCP API Calls** | **`10,733` calls** | Including `1,745` Vertex AI invocations and `498` Agent Registry discoveries. |
 | **Cloud Audit Log Events** | **`2,265` audit events** | `2,180` human-initiated builder actions (`79.9%` concentrated in the three-hour midday sprint). |
 | **Socratic AI Barista Chats** | **`50` live coaching turns** | `100%` `HTTP 200 OK` with a `4.2s` median streaming response time. |
-| **Artifacts Shipped by Builders** | **`10` AI Agents + `1` Cloud Run App** | `5` Gemini Enterprise no-code agents, `4` Vertex AI Reasoning Engines, `1` ADK Python agent, and `1` live regulatory intelligence Cloud Run web app. |
+| **Artifacts Shipped by Builders** | **`10` AI Agents + `1` Cloud Run App** | `5` Gemini Enterprise no-code agents, `4` Gemini Enterprise Agent Platform (Agent Runtime) agents, `1` ADK Python agent, and `1` live regulatory intelligence Cloud Run web app. |
 | **Arena Leaderboard Podium** | **🏆 #1 Squad Cortado (`832`)** | **Squad Cortado** took gold with **`1,500 pts`** (`1,000/1,000` from the multimodal AI Judge), edging out **Squad Espresso (`831`, `1,480 pts`)** by a razor-thin 20 points. |
 
 ---

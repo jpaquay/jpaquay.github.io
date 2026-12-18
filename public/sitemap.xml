@@ -61,6 +61,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/blog/2026-12-09-lean-cluster-storage-garage-s3-unified-kopia-k3s-backup/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/blog/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/</loc>
     <lastmod>2026-12-05T12:30:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
@@ -595,6 +601,72 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/tags/kubernetes/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/k3s/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/aether/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/storage/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/garage-s3/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/kopia/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/backups/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/disaster-recovery/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/gitops/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/argocd/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/raspberry-pi/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/tags/cloud-agents/</loc>
     <lastmod>2026-12-05T12:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -788,12 +860,6 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/scale to zero/</loc>
-    <lastmod>2026-09-28T00:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/kubernetes/</loc>
     <lastmod>2026-09-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

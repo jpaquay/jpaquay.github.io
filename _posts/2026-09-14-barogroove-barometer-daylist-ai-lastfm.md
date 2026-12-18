@@ -70,9 +70,8 @@ Look at that opening 5-track sequence on the **In-App Soundtrack Deck**:
 
 From Duster's lo-fi slowcore to Talk Talk's post-rock, Sunn O))) drone metal cathedral chords, Tinariwen desert blues, and Slowdive shoegaze—all locked to a 125 BPM storm-front pulse.
 
-<div class="box-note">
-<strong>Weekend Engineering Lesson — Graceful Degradation & Transparency:</strong> Notice two details in the screenshot above. First, when Spotify's Web API throws a classic <code>HTTP 429 (Too Many Requests)</code> rate-limit, Barogroove automatically writes an <strong>annotated M3U playlist file (18 tracks, 1h40m45s)</strong> with track-by-track AI reasoning embedded inside the file comments, alongside instant one-click links to play on <strong>Spotify</strong> or <strong>YouTube Music</strong>. Second, if a requested theme parameter degrades or falls back to live sky telemetry (<code>Theme degraded: unknown theme 'clear_high'; sky picked instead</code>), the UI surfaces it transparently.
-</div>
+**Weekend Engineering Lesson — Graceful Degradation & Transparency:** Notice two details in the screenshot above. First, when Spotify's Web API throws a classic `HTTP 429 (Too Many Requests)` rate-limit, Barogroove automatically writes an **annotated M3U playlist file (18 tracks, 1h40m45s)** with track-by-track AI reasoning embedded inside the file comments, alongside instant one-click links to play on **Spotify** or **YouTube Music**. Second, if a requested theme parameter degrades or falls back to live sky telemetry (`Theme degraded: unknown theme 'clear_high'; sky picked instead`), the UI surfaces it transparently.
+{: .box-note}
 
 ---
 

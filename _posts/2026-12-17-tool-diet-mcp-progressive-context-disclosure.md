@@ -63,167 +63,35 @@ Keep the discovery router local and deterministic (`stdio`), and enforce identit
 
 ---
 
-## Lean Code: `tool_diet_mcp.py` (Zero Dependencies)
+## The 2-Tool Contract: How `tool-diet-mcp` Works
 
-Drop `tool_diet_mcp.py` into `./cymbal-payments-service/tools/`. Pure Python 3.11+ stdlib—speaks [MCP JSON-RPC 2.0 (`2025-03-26`)](https://modelcontextprotocol.io/specification/2025-03-26) over `--stdio` and doubles as a schema-tax CLI auditor (`--audit`):
+Instead of shipping 60 static definitions on turn zero, `tool_diet_mcp.py` (zero dependencies, Python 3.11+ stdlib over [MCP JSON-RPC 2.0 `2025-03-26`](https://modelcontextprotocol.io/specification/2025-03-26)) exposes only a tiny **two-tool contract** and enforces fail-closed dispatch locally:
 
 ```python
-#!/usr/bin/env python3
-"""tool_diet_mcp.py: progressive-disclosure MCP proxy (2 meta-tools, 0 deps).
-
-WHY: Loading 60+ MCP schemas on turn zero burns context and causes wrong tool
-picks. Expose discover_tools + call_scoped_tool, unlocking schemas on demand.
-"""
-
-from __future__ import annotations
-
-import json, math, re, sys
-from collections import Counter
-from pathlib import Path
-from typing import Any, Callable
-
-TOKEN_RE = re.compile(r"[a-z0-9]+")
-
-META_TOOLS: list[dict[str, Any]] = [
-    {
-        "name": "discover_tools",
-        "description": (
-            "Search the upstream tool catalog by task intent and return full JSON "
-            "schemas for only the top matching tools (default 3, max 5)."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "intent": {"type": "string", "description": "Short verb-led description of what you need."},
-                "limit": {"type": "integer", "default": 3, "minimum": 1, "maximum": 5},
-            },
-            "required": ["intent"],
-        },
-    },
-    {
-        "name": "call_scoped_tool",
-        "description": (
-            "Invoke an upstream tool previously returned by discover_tools. "
-            "Rejects unscoped tools or missing required arguments before dispatch."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string", "description": "Exact tool name returned by discover_tools."},
-                "arguments": {"type": "object", "description": "Arguments matching that tool's inputSchema."},
-            },
-            "required": ["name", "arguments"],
-        },
-    },
-]
-
-
-def _tok(text: str) -> list[str]:
-    return TOKEN_RE.findall(text.lower())
-
-
-def estimate_tokens(obj: Any) -> int:
-    return max(1, math.ceil(len(json.dumps(obj, separators=(",", ":"), sort_keys=True)) / 3.8))
-
+# WHY: Collapse turn-0 tools/list to 2 meta-tools (~217 tokens) and unlock
+# only the top-k matching schemas per intent via local TF-IDF before dispatch.
+META_TOOLS = ["discover_tools", "call_scoped_tool"]
 
 class ToolDietProxy:
-    def __init__(self, catalog: list[dict[str, Any]], dispatcher: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None) -> None:
-        self.catalog = {t["name"]: t for t in catalog}
-        self.dispatcher = dispatcher or (lambda n, a: {"dispatched": n, "arguments": a, "region": "europe-west1"})
-        self.scoped: set[str] = set()
-        self._docs: dict[str, Counter[str]] = {}
-        df: Counter[str] = Counter()
-        for name, spec in self.catalog.items():
-            # Weight tool names (3x) and tags (2x) above generic description prose.
-            toks = _tok(name.replace("_", " ")) * 3 + _tok(" ".join(spec.get("tags", []))) * 2
-            toks += _tok(spec.get("description", "")) + _tok(" ".join(spec.get("inputSchema", {}).get("properties", {}).keys()))
-            self._docs[name] = Counter(toks)
-            for term in self._docs[name]:
-                df[term] += 1
-        n = max(1, len(self.catalog))
-        self._idf = {t: math.log((n + 1) / (f + 0.5)) + 1.0 for t, f in df.items()}
+    def discover_tools(self, intent: str, limit: int = 3) -> dict:
+        """Score local catalog (name 3x, tags 2x, description 1x) via TF-IDF,
+        unlock top-k (max 5) schemas into self.scoped, and return them."""
+        ...
 
-    def discover_tools(self, intent: str, limit: int = 3) -> dict[str, Any]:
-        k, q = max(1, min(int(limit), 5)), _tok(intent)
-        scored = [
-            (sum((1.0 + math.log(c[t])) * self._idf.get(t, 0.0) for t in q if t in c), name)
-            for name, c in self._docs.items()
-        ]
-        hits = [name for score, name in sorted(scored, key=lambda x: (-x[0], x[1]))[:k] if score > 0]
-        self.scoped.update(hits)
-        return {"intent": intent, "catalog_size": len(self.catalog), "tools": [self.catalog[h] for h in hits]}
-
-    def call_scoped_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        if name not in self.catalog:
-            return {"ok": False, "error": "UNKNOWN_TOOL"}
+    def call_scoped_tool(self, name: str, arguments: dict) -> dict:
+        """Fail closed before any network hop to europe-west1 Cloud Run."""
         if name not in self.scoped:
             return {"ok": False, "error": "TOOL_NOT_DISCOVERED"}
-        req = self.catalog[name].get("inputSchema", {}).get("required", [])
-        missing = [k for k in req if k not in arguments]
+        missing = [k for k in self.required_args(name) if k not in arguments]
         if missing:
             return {"ok": False, "error": "MISSING_REQUIRED_ARGS", "missing": missing}
-        return {"ok": True, "tool": name, "result": self.dispatcher(name, arguments)}
-
-
-def audit_schema_tax(catalog: list[dict[str, Any]], turns: int = 10, k: int = 3) -> dict[str, Any]:
-    flat_t0, diet_t0 = estimate_tokens(catalog), estimate_tokens(META_TOOLS)
-    loaded = estimate_tokens(catalog[: min(k, len(catalog))])
-    flat_m, diet_m = flat_t0 * turns, diet_t0 * turns + loaded * max(1, turns - 1)
-    return {
-        "tool_count": len(catalog), "flat_turn0_tokens": flat_t0, "diet_turn0_tokens": diet_t0,
-        "turn0_reduction_pct": round((1 - diet_t0 / flat_t0) * 100, 1) if flat_t0 else 0.0,
-        "cumulative_reduction_pct": round((1 - diet_m / flat_m) * 100, 1) if flat_m else 0.0,
-        "recommendation": "SKIP_PROXY_LOAD_DIRECTLY" if len(catalog) <= 5 else "USE_TOOL_DIET_PROXY",
-    }
-
-
-def serve_stdio(proxy: ToolDietProxy) -> None:
-    for raw in sys.stdin:
-        if not raw.strip():
-            continue
-        req = json.loads(raw)
-        m, rid = req.get("method"), req.get("id")
-        if m == "notifications/initialized":
-            continue
-        if m == "initialize":
-            res = {"protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "serverInfo": {"name": "tool-diet-mcp", "version": "0.1.0"}}
-        elif m == "tools/list":
-            res = {"tools": META_TOOLS}
-        elif m == "tools/call":
-            p = req.get("params") or {}
-            a = p.get("arguments") or {}
-            if p.get("name") == "discover_tools":
-                out = proxy.discover_tools(a.get("intent", ""), int(a.get("limit") or 3))
-            elif p.get("name") == "call_scoped_tool":
-                out = proxy.call_scoped_tool(str(a.get("name", "")), dict(a.get("arguments") or {}))
-            else:
-                out = {"ok": False, "error": "UNKNOWN_META_TOOL", "detail": str(p.get("name"))}
-            res = {"content": [{"type": "text", "text": json.dumps(out, indent=2)}]}
-        else:
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Unsupported: {m}"}}) + "\n")
-            sys.stdout.flush()
-            continue
-        sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "result": res}) + "\n")
-        sys.stdout.flush()
-
-
-if __name__ == "__main__":
-    if "--catalog" not in sys.argv:
-        print("Usage: tool_diet_mcp.py --catalog <tools.json> [--stdio | --audit]", file=sys.stderr)
-        sys.exit(1)
-    cat = json.loads(Path(sys.argv[sys.argv.index("--catalog") + 1]).read_text())
-    serve_stdio(ToolDietProxy(cat)) if "--stdio" in sys.argv else print(json.dumps(audit_schema_tax(cat), indent=2))
+        return self.dispatcher(name, arguments)
 ```
 
-Keep the upstream **Cloud Run** MCP server private in Belgium (`europe-west1`) so progressive discovery never substitutes for real IAM or network isolation:
+Notice the separation of duties: `tool-diet-mcp` shrinks active context and catches unscoped or malformed calls locally, while real authorization and network isolation stay enforced at the regional **Cloud Run** perimeter in Belgium (`--region=europe-west1 --ingress=internal --no-allow-unauthenticated`).
 
-```bash
-# WHY: Lock remote MCP endpoints to internal ingress + IAM in europe-west1;
-# tool-diet-mcp shrinks context, Cloud Run + IAM enforces authorization.
-gcloud run deploy cymbal-payments-mcp \
-  --region=europe-west1 --ingress=internal --no-allow-unauthenticated \
-  --vpc-egress=all-traffic --service-account=mcp-payments-sa@PROJECT_ID.iam.gserviceaccount.com
-```
+**DEV.to Builder Companion:** To keep this Atelier essay focused on architecture and trade-offs, the complete runnable zero-dependency `tool_diet_mcp.py` server, live JSON-RPC 2.0 `stdio` wire trace, `gcloud run deploy` perimeter manifest, MCP client wiring, and automated benchmark/reproduction harness live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+{: .box-note}
 
 ---
 

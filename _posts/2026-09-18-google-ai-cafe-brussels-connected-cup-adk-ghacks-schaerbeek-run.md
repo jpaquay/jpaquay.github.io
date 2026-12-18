@@ -38,7 +38,7 @@ From **Monday, September 21 through Friday, October 16, 2026**, Google and creat
 
 Think of it as the ultimate *Brusseleir* third place:
 - **Four Weeks of Live Programming**: Keynotes, policy roundtables, live demos, startup showcases, and hands-on developer labs running every single week from **September 21 to October 16**.
-- **Specialty Espresso Meets Real Builders**: Less slide-deck theater, more sitting down over a flat white with engineers, founders, researchers, and policymakers to look at what AI actually does in production.
+- **Specialty Espresso Meets Real Builders**: Less slide-deck theater, more sitting down over an espresso doppio with engineers, founders, researchers, and policymakers to look at what AI actually does in production.
 - **Full Programme & Registration**: Browse all four weeks and grab your spot on the official portal $\rightarrow$ **[rsvp.withgoogle.com/events/connected-cup/programme](https://rsvp.withgoogle.com/events/connected-cup/programme)**.
 
 ---
@@ -77,7 +77,7 @@ flowchart LR
 1. **[Agent Development Kit (`adk.dev`)](https://adk.dev/)**  
    The open-source, code-first framework for building modular AI agents. Define deterministic tool functions, compose sequential/parallel/loop multi-agent hierarchies, attach memory and state callbacks, and inspect every reasoning step locally with the built-in ADK Dev UI.
 2. **[Google Agents CLI (`github.com/google/agents-cli`)](https://github.com/google/agents-cli)**  
-   The developer's Swiss Army knife for the full agent lifecycle: scaffold production-ready agent templates in seconds (`agents-cli scaffold create`), run local evaluation suites (`agents-cli eval`), deploy seamlessly to Cloud Run or Vertex AI Agent Engine, and register agents directly into your enterprise catalog.
+   The developer's Swiss Army knife for the full agent lifecycle: scaffold production-ready agent templates in seconds (`agents-cli scaffold create`), run local evaluation suites (`agents-cli eval`), deploy seamlessly to Cloud Run or Gemini Enterprise Agent Platform (Agent Runtime), and register agents directly into your enterprise catalog.
 3. **[Gemini Enterprise Agent Platform — ADK Quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk)**  
    The fastest path to taking an ADK agent from your laptop into **Gemini Enterprise**—complete with identity propagation, grounded enterprise search, and zero-trust access governance.
 4. **[Gemini Enterprise Agent Platform — REST API Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest)**  

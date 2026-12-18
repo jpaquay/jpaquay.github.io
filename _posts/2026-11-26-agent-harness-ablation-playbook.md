@@ -123,7 +123,7 @@ Treat every new frontier model release (and every quarterly platform review) as 
 Start from a clean slate rather than nibbling away one sentence at a time. When you remove rules one by one, sunk-cost bias convinces you every sentence is "probably helping."
 
 - If you use Claude Code, run your evaluation tasks with `CLAUDE_CODE_SIMPLE=1` (or `--bare`) so inherited `CLAUDE.md` files, custom skills, hooks, and plugins stay completely out of the context window.
-- If you run a custom internal harness (ADK, LangGraph, Vertex AI Agent Engine, or a homegrown loop), add a first-class `--ablation=bare` flag that boots the exact same model and core file/shell tools with only a 5-line objective prompt.
+- If you run a custom internal harness (ADK, LangGraph, Gemini Enterprise Agent Platform Agent Runtime, or a homegrown loop), add a first-class `--ablation=bare` flag that boots the exact same model and core file/shell tools with only a 5-line objective prompt.
 
 ### Measure Empirically on Real Repo Goldens
 
