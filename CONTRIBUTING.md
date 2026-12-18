@@ -36,4 +36,4 @@ npm test
 
 ## 📜 License
 
-All original articles, diagrams, and CMS code contributions are licensed under **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)** attributed to **Jerome CG Paquay (`@jpaquay`)**. See [LICENSE](./LICENSE).
+All original articles, diagrams, and CMS code contributions are licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC BY-NC-SA 4.0`)** attributed to **Jerome CG Paquay (`@jpaquay`)**. See [LICENSE.md](./LICENSE.md).

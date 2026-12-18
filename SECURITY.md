@@ -19,7 +19,7 @@ We take the security of this site, administrative portal, and public services se
 ### 1. Administrative Access Control
 Access to the `/admin` Post Editor GUI is strictly restricted to designated Google Admin accounts configured in authorized user lists.
 
-Attempts to sign in with unauthorized accounts will be blocked by both the client-side module ([`assets/js/firebase-config.js`](file:///usr/local/google/home/jpaquay/dev/Apps/jpaquay.github.io/assets/js/firebase-config.js)) and Firebase Auth rules.
+Attempts to sign in with unauthorized accounts will be blocked by both the client-side module ([`assets/js/firebase-config.js`](./assets/js/firebase-config.js)) and Firebase Auth rules.
 
 ### 2. Secret & Token Management
 * **GitHub Personal Access Tokens (PAT)**: Used by `/admin` to commit posts directly to `_posts/`. Tokens are stored strictly in the user's browser `localStorage` and sent directly over TLS to `https://api.github.com`. Tokens are never transmitted to or logged on third-party backend servers.

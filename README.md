@@ -1,6 +1,6 @@
 # `/net/dev` Engineering Blog & Web CMS (`blog.netdev.be`)
 
-[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![Author: Jerome CG Paquay](https://img.shields.io/badge/Author-Jerome%20CG%20Paquay%20(%40jpaquay)-blue)](https://github.com/jpaquay)
 [![Generator: Jekyll 5](https://img.shields.io/badge/Static%20Engine-Jekyll%205.x-CC0000?logo=jekyll)](https://jekyllrb.com/)
 [![Hosting: Firebase Hosting](https://img.shields.io/badge/Hosting-Firebase%20Hosting-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/products/hosting)
@@ -107,4 +107,9 @@ Underlying Jekyll theme template originally derived from *Beautiful Jekyll* by D
 
 ## 📜 License
 
-All original articles, essays, diagrams, and custom CMS code are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International License (`CC BY-SA 4.0`)** — Copyright © 2026 **Jerome CG Paquay (`@jpaquay`)**. See [LICENSE](./LICENSE) for full details.
+All original articles, essays, diagrams, and custom CMS code are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (`CC BY-NC-SA 4.0`)** — Copyright © 2026 **Jerome CG Paquay (`@jpaquay`)**. See [LICENSE.md](./LICENSE.md) for full details.
+
+<!-- BEGIN_FOOTER -->
+---
+*Built with ❤️ by the Agentic Platform Team at ⚡[web3.netdev.be](https://web3.netdev.be/)⚡*
+<!-- END_FOOTER -->
