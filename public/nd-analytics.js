@@ -71,6 +71,7 @@
     'quiz.netdev.be':       { section: 'netdev',  surface: 'sheetquiz' },
     '24dec.quizz.netdev.be':      { section: 'netdev',  surface: 'sheetquiz' },
     'host.24dec.quizz.netdev.be': { section: 'netdev',  surface: 'sheetquiz' },
+    'shelfbox.netdev.be':   { section: 'netdev',  surface: 'shelfbox' },
     'triple6.netdev.be':    { section: 'netdev',  surface: 'triple6' },
     'totum.netdev.be':      { section: 'argolis', surface: 'totum' },
     'flow.netdev.be':       { section: 'argolis', surface: 'flow' },
