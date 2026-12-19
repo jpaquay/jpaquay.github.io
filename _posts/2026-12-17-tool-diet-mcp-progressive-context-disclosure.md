@@ -3,7 +3,7 @@ layout: post
 title: "Stop Drowning Your Agent in Tool Schemas: Shipping tool-diet-mcp"
 subtitle: "Loading 60+ static MCP schemas on turn zero wastes context tokens and triggers tool-selection errors. A zero-dependency Python 2-tool proxy for progressive disclosure—and the 5-tool rule for skipping it."
 description: "Frontloading 50-100+ static MCP JSON tool schemas on turn zero triggers context rot before your agent reads the ticket. Build tool-diet-mcp—a zero-dependency Python 3.11+ progressive-disclosure proxy exposing discover_tools and call_scoped_tool—cutting 60-tool turn-0 payloads by 98.2% on Google Cloud (europe-west1)."
-date: 2026-12-17 19:30:00 +0100
+date: 2026-12-16 19:30:00 +0100
 categories: [AI Agents, Software Engineering, Cloud Architecture, Open Source, Brussels]
 tags: [jerome-paquay, software-engineering, cloud-computing, cybersecurity, 2020s, brussels, belgium, europe, ai-agents, mcp, context-engineering, cloud-run, ligne-claire]
 author: Jerome CG Paquay
@@ -21,14 +21,14 @@ readtime: true
 
 ## The Cabinetmaker's Bench and the 60-Wrench Mistake
 
-Thursday evening in Brussels settles into deep cobalt outside the tall workshop window. A warm brass lamp pools over a clean oak bench, an **espresso doppio** steams beside a folded blueprint, and fifty gleaming brass wrenches stay locked behind glass in the wall cabinet.
+Wednesday evening in Brussels settles into deep cobalt outside the tall workshop window. A warm brass lamp pools over a clean oak bench, an **espresso doppio** steams beside a folded blueprint, and fifty gleaming brass wrenches stay locked behind glass in the wall cabinet.
 
 Watch a skilled Brussels cabinetmaker cut a single tenon joint. You will never see sixty wrenches, sockets, and calipers dumped onto the workbench before the first pencil mark—any more than a good engineer wants a three-inch *Rue de la Loi* regulatory binder dropped on their desk before reading the ticket. Only two tools sit on the wood: the marking gauge and the chisel needed right now. The rest stay indexed, behind glass, ready when called.
 
 Yet wire four or five enterprise **Model Context Protocol (MCP)** servers into a coding agent—payments, Cloud Run, GitHub, BigQuery, observability—and the default client dumps **60 to 150 full JSON tool schemas** straight into turn zero before your agent has read a single sentence of the task.
 
 ![Belgian Ligne Claire early-evening interior illustration of a warm Brussels woodworker atelier overlooking twilight stepped gables; Jerome CG Paquay stands calmly at a clean oak workbench where only two precision brass tools sit beside a blue architectural blueprint and steaming espresso doppio, while dozens of brass wrenches and gears stay neatly locked behind a padlocked glass wall cabinet](/assets/img/posts/2026-12-17-tool-diet-mcp-progressive-context-disclosure-hero.webp)
-*Thursday evening in the atelier: sixty brass wrenches stay indexed behind locked glass while only the two tools required for this joint sit on the bench.*
+*Wednesday evening in the atelier: sixty brass wrenches stay indexed behind locked glass while only the two tools required for this joint sit on the bench.*
 
 **Atelier Note:** This *How-To* for **The Builder** (AI engineers and tooling maintainers wiring local and Cloud Run MCP servers) completes our **MCP Hygiene Trilogy**: 1) [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) (day-one SHA-256 supply-chain pinning), 2) [agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) (Git freshness & runtime egress confinement), and now 3) **tool-diet-mcp** (progressive context disclosure). All examples target `cymbal-payments-service` in `europe-west1`.
 {: .box-note}
