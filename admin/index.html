@@ -19,7 +19,7 @@ permalink: /admin/
     <div class="auth-providers">
       <div id="g_id_onload"></div>
       <div style="margin-top: 1rem;">
-        <button id="btn-demo-auth" class="admin-btn admin-btn-outline" onclick="handleDemoLogin()">
+        <button id="btn-demo-auth" type="button" class="admin-btn admin-btn-outline">
           Sign In / Switch Account (Custom Email)
         </button>
       </div>
@@ -50,7 +50,7 @@ permalink: /admin/
       <div style="display: flex; gap: 1rem; align-items: flex-end;">
         <div class="form-group" style="flex: 1; margin-bottom: 0;">
           <label for="gh-token-input">GitHub Personal Access Token (PAT)</label>
-          <input type="password" id="gh-token-input" class="form-control" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <input type="password" id="gh-token-input" class="form-control" placeholder="Enter fine-grained GitHub PAT">
         </div>
         <button id="btn-save-token" class="admin-btn admin-btn-secondary">Save Token</button>
       </div>
@@ -128,17 +128,4 @@ permalink: /admin/
 <!-- Toast Notifications -->
 <div id="admin-toast" class="admin-toast hidden">Notification message</div>
 
-<script>
-  function handleDemoLogin() {
-    const demoUser = {
-      name: 'Jerome Paquay',
-      email: 'jpaquay@google.com',
-      picture: 'https://github.com/jpaquay.png'
-    };
-    localStorage.setItem('admin_user', JSON.stringify(demoUser));
-    if (typeof setAuthenticatedUser === 'function') {
-      setAuthenticatedUser(demoUser);
-    }
-  }
-</script>
 <script src="{{ '/assets/js/admin.js' | relative_url }}"></script>

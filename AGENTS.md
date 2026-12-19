@@ -6,7 +6,7 @@
 | **Operational Zone** | `Apps/` |
 | **Git Author Identity** | `jpaquay+github@gmail.com` |
 | **Primary GCP Region** | `europe-west1` (Belgium) · DR `europe-west4` (Netherlands) |
-| **Preferred AI Models** | `gemini-4-argon` (Reasoning/Orchestration) · `gemini-3.8-live-avatar` (Live Avatar) |
+| **Preferred AI Models** | `gemini-2.5-pro` (Reasoning/Orchestration) · `gemini-2.5-flash` (Fast Synthesis) |
 
 ---
 

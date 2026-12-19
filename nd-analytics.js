@@ -1,20 +1,13 @@
 /**
- * Netdev / Tailnet / Paquay Unified Estate Analytics Loader (nd-analytics.js v4.0)
+ * Netdev / Paquay Unified Estate Analytics Loader (nd-analytics.js v4.1)
  * -----------------------------------------------------------------------------
- * Account : Netdev.be (5386301)
- * Property: "http://netdev.be - GA4" (properties/351416548)
- * BigQuery: netdev-edge.analytics_351416548 (europe-west1, Daily + Streaming)
- *
  * Single-Stream-Per-Estate Routing (Zero Double-Counting):
- *   1. *.netdev.be                -> Stream 4459211697  | G-YQNYQKCE0D | estate_domain="netdev"
- *   2. *.gannet-justitia.ts.net   -> Stream 15849921596 | G-LJ8W0KHLCF | estate_domain="tailnet"
- *   3. *.paquay.org               -> Stream 16572950273 | G-S6LZX88H8G | estate_domain="paquay"
+ *   1. *.netdev.be   -> Stream 4459211697  | G-YQNYQKCE0D | estate_domain="netdev"
+ *   2. *.paquay.org  -> Stream 16572950273 | G-S6LZX88H8G | estate_domain="paquay"
  *
  * Security & Privacy Guarantees:
  *   - Strictly 1 Measurement ID per hostname (eliminates duplicate property hits).
  *   - Host Allow-List: suppresses *.web.app, *.firebaseapp.com, *.github.io, localhost.
- *   - Tailnet Hardening: strips all query strings & fragments from page_location
- *     before sending to GA4; disables Google Signals & ad personalization.
  *   - Zero Ads: ad_storage, ad_user_data, ad_personalization permanently denied.
  *   - Opt-Out & Purge: [data-nd-consent] opens consent controls; Decline sets 180-day
  *     nd_consent=denied cookie and purges _ga* cookies.
@@ -34,14 +27,6 @@
       cookieDomain: 'netdev.be',
       stripQuery: false,
       allowConsentBanner: true
-    },
-    tailnet: {
-      measurementId: 'G-LJ8W0KHLCF',
-      ga4StreamId: '15849921596',
-      ga4StreamLabel: 'aether-flow-ts',
-      cookieDomain: 'auto',
-      stripQuery: true,
-      allowConsentBanner: false
     },
     paquay: {
       measurementId: 'G-S6LZX88H8G',
@@ -73,42 +58,17 @@
     'host.24dec.quizz.netdev.be': { section: 'netdev',  surface: 'sheetquiz' },
     'shelfbox.netdev.be':   { section: 'netdev',  surface: 'shelfbox' },
     'triple6.netdev.be':    { section: 'netdev',  surface: 'triple6' },
-    'totum.netdev.be':      { section: 'argolis', surface: 'totum' },
-    'flow.netdev.be':       { section: 'argolis', surface: 'flow' },
-    'agy.netdev.be':        { section: 'argolis', surface: 'agy' },
-    'aether.netdev.be':     { section: 'argolis', surface: 'agy' },
-    'cih.netdev.be':        { section: 'argolis', surface: 'cih' },
-    'ehds.netdev.be':       { section: 'argolis', surface: 'ehds' },
-    'ecdh.netdev.be':       { section: 'argolis', surface: 'ecdh' },
-    'raise.netdev.be':      { section: 'argolis', surface: 'raise' },
-    'ted.netdev.be':        { section: 'argolis', surface: 'ted' },
-    'tow.netdev.be':        { section: 'argolis', surface: 'tow' },
-    'aicafe.netdev.be':     { section: 'argolis', surface: 'aicafe' }
-  };
-
-  var TAILNET_PATH_MAP = {
-    'control-tower': 'control-tower',
-    'sre':           'sre-console',
-    'network':       'network-cockpit',
-    'energy':        'energy-cockpit',
-    'home':          'home-assistant',
-    'music':         'music-studio',
-    'microbit':      'microbit-studio',
-    'arxiv':         'web-gallery',
-    'grafana':       'grafana',
-    'prometheus':    'prometheus',
-    'argocd':        'argocd',
-    'tekton':        'tekton',
-    'headlamp':      'headlamp',
-    'hermes':        'hermes',
-    'platform':      'aether-platform',
-    'docs':          'workstation-docs',
-    'local-docs':    'local-md-docs',
-    'shelfbox':      'shelfbox',
-    'arthur':        'arthur-paquay',
-    'cast':          'aether-cast',
-    'flipper':       'flipper-agent',
-    'bio':           'jerome-bio'
+    'totum.netdev.be':      { section: 'labs',    surface: 'totum' },
+    'flow.netdev.be':       { section: 'labs',    surface: 'flow' },
+    'agy.netdev.be':        { section: 'labs',    surface: 'agy' },
+    'aether.netdev.be':     { section: 'labs',    surface: 'agy' },
+    'cih.netdev.be':        { section: 'labs',    surface: 'cih' },
+    'ehds.netdev.be':       { section: 'labs',    surface: 'ehds' },
+    'ecdh.netdev.be':       { section: 'labs',    surface: 'ecdh' },
+    'raise.netdev.be':      { section: 'labs',    surface: 'raise' },
+    'ted.netdev.be':        { section: 'labs',    surface: 'ted' },
+    'tow.netdev.be':        { section: 'labs',    surface: 'tow' },
+    'aicafe.netdev.be':     { section: 'labs',    surface: 'aicafe' }
   };
 
   var ALLOWED_EVENTS = {
@@ -139,7 +99,6 @@
     estate_domain: 1,
     estate_section: 1,
     site_surface: 1,
-    tailnet_app: 1,
     stream_id: 1,
     stream_label: 1,
     page_context: 1
@@ -161,7 +120,7 @@
     if (h === 'netdev.be' || h.endsWith('.netdev.be')) {
       var nd = ESTATES.netdev;
       var entry = NETDEV_HOST_CATALOG[h];
-      var section = entry ? entry.section : (h.endsWith('.tow.netdev.be') ? 'argolis' : 'argolis');
+      var section = entry ? entry.section : 'labs';
       var surface = entry
         ? entry.surface
         : (h.endsWith('.tow.netdev.be') ? 'tow' : cleanVal(h.slice(0, -'.netdev.be'.length)) || 'spoke');
@@ -175,25 +134,6 @@
         cookieDomain: nd.cookieDomain,
         stripQuery: nd.stripQuery,
         allowConsentBanner: nd.allowConsentBanner,
-        host: h
-      };
-    }
-
-    if (h === 'gannet-justitia.ts.net' || h.endsWith('.gannet-justitia.ts.net')) {
-      var ts = ESTATES.tailnet;
-      var nodeSlug = h === 'gannet-justitia.ts.net'
-        ? 'tailnet'
-        : cleanVal(h.slice(0, -'.gannet-justitia.ts.net'.length)) || 'node';
-      return {
-        estateDomain: 'tailnet',
-        section: 'tailnet',
-        surface: nodeSlug,
-        measurementId: ts.measurementId,
-        ga4StreamId: ts.ga4StreamId,
-        ga4StreamLabel: ts.ga4StreamLabel,
-        cookieDomain: ts.cookieDomain,
-        stripQuery: ts.stripQuery,
-        allowConsentBanner: ts.allowConsentBanner,
         host: h
       };
     }
@@ -220,39 +160,20 @@
     return null;
   }
 
-  function resolveTailnetApp(hostInfo, pathname) {
-    var seg = String(pathname || '/').split('/').filter(Boolean)[0] || '';
-    var key = seg.toLowerCase();
-    if (TAILNET_PATH_MAP[key]) return TAILNET_PATH_MAP[key];
-    if (key) return cleanVal(key);
-    return hostInfo.surface === 'sweetsixty6' ? 'aether-hub' : (hostInfo.surface + '-welcome');
-  }
-
   function resolveContext(info, pathname) {
     var p = String(pathname || '/');
     var s = p.toLowerCase();
-
-    if (info.estateDomain === 'tailnet') {
-      var app = resolveTailnetApp(info, p);
-      return {
-        pageContext: 'tailnet-app',
-        pillar: 'homelab-sre',
-        tailnetApp: app,
-        contentGroup: 'tailnet/' + app
-      };
-    }
 
     if (info.estateDomain === 'paquay') {
       return {
         pageContext: info.surface === 'jerome' ? 'portfolio' : 'site',
         pillar: 'personal',
-        tailnetApp: '',
         contentGroup: 'paquay/' + info.surface
       };
     }
 
     var pageContext = 'page';
-    if (info.section === 'argolis') {
+    if (info.section === 'labs') {
       pageContext = 'cockpit';
     } else if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz') {
       pageContext = 'app';
@@ -300,7 +221,7 @@
         : 'general';
 
     var subGroup =
-      info.section === 'argolis'
+      info.section === 'labs'
         ? info.surface
         : info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'v3' || info.surface === 'beyond'
         ? info.surface
@@ -309,7 +230,6 @@
     return {
       pageContext: pageContext,
       pillar: pillar,
-      tailnetApp: '',
       contentGroup: info.section + '/' + subGroup
     };
   }
@@ -402,7 +322,6 @@
       content_pillar: ctx.pillar,
       page_location: safePageLocation()
     };
-    if (ctx.tailnetApp) p.tailnet_app = ctx.tailnetApp;
     if (isInternal) p.traffic_type = 'internal';
     if (debugMode) p.debug_mode = true;
     return p;
@@ -426,10 +345,6 @@
     var cfg = buildBaseParams();
     cfg.cookie_domain = hostInfo.cookieDomain;
     cfg.cookie_flags = 'SameSite=Lax;Secure';
-    if (hostInfo.estateDomain === 'tailnet') {
-      cfg.allow_google_signals = false;
-      cfg.allow_ad_personalization_signals = false;
-    }
 
     gtag('config', hostInfo.measurementId, cfg);
 
@@ -532,10 +447,6 @@
   }
 
   function initConsent() {
-    if (hostInfo.estateDomain === 'tailnet') {
-      bootGtag();
-      return;
-    }
     var stored = getCookie(CONSENT_COOKIE);
     if (stored !== 'denied') {
       if (stored !== 'granted') {
@@ -627,7 +538,7 @@
     ctx = resolveContext(hostInfo, window.location.pathname);
     readCompleted = false;
     pageEnteredAt = Date.now ? Date.now() : 0;
-    if (gtagLoaded && (hostInfo.estateDomain === 'tailnet' || getCookie(CONSENT_COOKIE) !== 'denied')) {
+    if (gtagLoaded && getCookie(CONSENT_COOKIE) !== 'denied') {
       var pv = buildBaseParams();
       pv.page_path = window.location.pathname;
       gtag('event', 'page_view', pv);

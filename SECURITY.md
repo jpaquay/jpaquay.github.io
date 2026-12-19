@@ -22,7 +22,7 @@ Access to the `/admin` Post Editor GUI is strictly restricted to designated Goog
 Attempts to sign in with unauthorized accounts will be blocked by both the client-side module ([`assets/js/firebase-config.js`](./assets/js/firebase-config.js)) and Firebase Auth rules.
 
 ### 2. Secret & Token Management
-* **GitHub Personal Access Tokens (PAT)**: Used by `/admin` to commit posts directly to `_posts/`. Tokens are stored strictly in the user's browser `localStorage` and sent directly over TLS to `https://api.github.com`. Tokens are never transmitted to or logged on third-party backend servers.
+* **GitHub Personal Access Tokens (PAT)**: Used by `/admin` to commit posts directly to `_posts/`. Tokens are stored strictly in the user's browser `sessionStorage` and sent directly over TLS to `https://api.github.com`. Tokens are never transmitted to or logged on third-party backend servers.
 * **Firebase Credentials**: Firebase web API keys stored in client JS are public identifiers. Access control is enforced by OAuth origin validation and domain authorization rules.
 
 ### 3. Subresource & Content Security

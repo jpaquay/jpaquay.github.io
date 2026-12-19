@@ -30,7 +30,7 @@ npm test
 
 1. **Zero Hardcoded Secrets**: Never commit GitHub PATs, private keys, or `.agents/gcloud.env`. All Firebase Web SDK public identifiers must enforce strict Firebase Auth / Google OAuth 2.0 domain restrictions and Content Security Policy (`CSP`) headers.
 2. **Post Frontmatter & Feeds**: Posts under `_posts/YYYY-MM-DD-slug.md` must include valid YAML frontmatter (`title`, `subtitle`, `tags`, `author: Jerome CG Paquay`).
-3. **Commit Tagging**: Append `TAG=agy` and `CONV=<conversation_id>` on automated or AI-assisted commits.
+3. **Commit Hygiene**: Use clear [Conventional Commits](https://www.conventionalcommits.org/) prefixes (`feat:`, `fix:`, `docs:`, `sec:`, `chore:`) and avoid internal metadata tags in commit messages.
 
 ---
 

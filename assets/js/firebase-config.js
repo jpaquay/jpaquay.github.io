@@ -16,8 +16,7 @@ const firebaseConfig = {
 // Allowed admin emails list for authorization checking
 const ALLOWED_ADMIN_EMAILS = [
   "jpaquay@gmail.com",
-  "jerome@netdev.be",
-  "jpaquay@google.com"
+  "jerome@netdev.be"
 ];
 
 let firebaseApp = null;

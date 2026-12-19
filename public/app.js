@@ -26,7 +26,35 @@ document.addEventListener('DOMContentLoaded', () => {
   initTuringBadge();
 });
 
+// Helper: safely render icon + bold label + message without innerHTML
+function renderRichStatus(container, icon, boldText, restText) {
+  if (!container) return;
+  const frag = document.createDocumentFragment();
+  if (icon) frag.appendChild(document.createTextNode(`${icon} `));
+  if (boldText) {
+    const strong = document.createElement('strong');
+    strong.textContent = boldText;
+    frag.appendChild(strong);
+    if (restText) frag.appendChild(document.createTextNode(' '));
+  }
+  if (restText) frag.appendChild(document.createTextNode(restText));
+  container.replaceChildren(frag);
+}
+
+// Helper: safely render colored dot indicator + text without innerHTML
+function renderDotStatus(container, dotColorClass, labelText) {
+  if (!container) return;
+  const frag = document.createDocumentFragment();
+  const dot = document.createElement('span');
+  dot.className = `indicator-dot ${dotColorClass}`;
+  frag.appendChild(dot);
+  frag.appendChild(document.createTextNode(` ${labelText}`));
+  container.replaceChildren(frag);
+}
+
 // 1. Theme Switcher Engine
+const ALLOWED_THEMES = new Set(['minimal', 'cyberpunk', 'ghibli', 'terminal']);
+
 function initThemeSwitcher() {
   const themeButtons = document.querySelectorAll('.theme-btn');
   const htmlRoot = document.documentElement;
@@ -34,6 +62,7 @@ function initThemeSwitcher() {
   themeButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const themeId = btn.getAttribute('data-theme-id');
+      if (!ALLOWED_THEMES.has(themeId)) return;
       
       // Update Active Button
       themeButtons.forEach(b => b.classList.remove('active'));
@@ -59,9 +88,10 @@ function initThemeSwitcher() {
     });
   });
 
-  // Restore Saved Theme (Default: Ocean Blue / minimal)
-  const savedTheme = localStorage.getItem('cv-theme') || 'minimal';
-  const targetBtn = document.querySelector(`.theme-btn[data-theme-id="${savedTheme}"]`);
+  // Restore Saved Theme (Default: Ocean Blue / minimal) — validated against allowlist
+  const rawSavedTheme = localStorage.getItem('cv-theme');
+  const savedTheme = ALLOWED_THEMES.has(rawSavedTheme) ? rawSavedTheme : 'minimal';
+  const targetBtn = Array.from(themeButtons).find(b => b.getAttribute('data-theme-id') === savedTheme);
   if (targetBtn) targetBtn.click();
 }
 
@@ -69,25 +99,36 @@ function initThemeSwitcher() {
 function initAttributesGrid() {
   const grid = document.getElementById('attributes-grid');
   const filterBtns = document.querySelectorAll('.filter-btn');
+  if (!grid) return;
 
   function render(filter = 'all') {
-    grid.innerHTML = '';
     const filtered = filter === 'all' 
       ? ATTRIBUTES 
       : ATTRIBUTES.filter(a => a.category === filter);
 
+    const frag = document.createDocumentFragment();
     filtered.forEach(item => {
       const card = document.createElement('div');
       card.className = 'attr-card';
-      card.innerHTML = `
-        <div class="attr-icon">${item.icon}</div>
-        <div class="attr-info">
-          <h4>${item.title}</h4>
-          <p>${item.desc}</p>
-        </div>
-      `;
-      grid.appendChild(card);
+
+      const iconDiv = document.createElement('div');
+      iconDiv.className = 'attr-icon';
+      iconDiv.textContent = item.icon;
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'attr-info';
+      const h4 = document.createElement('h4');
+      h4.textContent = item.title;
+      const p = document.createElement('p');
+      p.textContent = item.desc;
+      infoDiv.appendChild(h4);
+      infoDiv.appendChild(p);
+
+      card.appendChild(iconDiv);
+      card.appendChild(infoDiv);
+      frag.appendChild(card);
     });
+    grid.replaceChildren(frag);
   }
 
   filterBtns.forEach(btn => {
@@ -155,12 +196,37 @@ function initCodeSimulator() {
       if (isRunning) return;
       isRunning = true;
       outputBox.classList.remove('hidden');
-      outputBox.innerHTML = `⚙️ <span style="color:var(--accent-primary);">Compiling vector spaces...</span>`;
+      const compileFrag = document.createDocumentFragment();
+      compileFrag.appendChild(document.createTextNode('⚙️ '));
+      const compileSpan = document.createElement('span');
+      compileSpan.style.color = 'var(--accent-primary)';
+      compileSpan.textContent = 'Compiling vector spaces...';
+      compileFrag.appendChild(compileSpan);
+      outputBox.replaceChildren(compileFrag);
       
       setTimeout(() => {
-        outputBox.innerHTML = `⚡ Running <code>innovate("whats_next")</code>...<br>🔍 Applying 10x architectural force multiplier...`;
+        const runFrag = document.createDocumentFragment();
+        runFrag.appendChild(document.createTextNode('⚡ Running '));
+        const code1 = document.createElement('code');
+        code1.textContent = 'innovate("whats_next")';
+        runFrag.appendChild(code1);
+        runFrag.appendChild(document.createTextNode('...'));
+        runFrag.appendChild(document.createElement('br'));
+        runFrag.appendChild(document.createTextNode('🔍 Applying 10x architectural force multiplier...'));
+        outputBox.replaceChildren(runFrag);
         setTimeout(() => {
-          outputBox.innerHTML = `⚡ Running <code>innovate("whats_next")</code>...<br>🚀 <strong>Result: 10x Transformation Achieved!</strong>`;
+          const doneFrag = document.createDocumentFragment();
+          doneFrag.appendChild(document.createTextNode('⚡ Running '));
+          const code2 = document.createElement('code');
+          code2.textContent = 'innovate("whats_next")';
+          doneFrag.appendChild(code2);
+          doneFrag.appendChild(document.createTextNode('...'));
+          doneFrag.appendChild(document.createElement('br'));
+          doneFrag.appendChild(document.createTextNode('🚀 '));
+          const strongDone = document.createElement('strong');
+          strongDone.textContent = 'Result: 10x Transformation Achieved!';
+          doneFrag.appendChild(strongDone);
+          outputBox.replaceChildren(doneFrag);
           isRunning = false;
         }, 650);
       }, 450);
@@ -291,22 +357,22 @@ function initQuantumSimulator() {
     yearLabel.textContent = year;
 
     if (year < 2028) {
-      classicalStatus.innerHTML = `<span class="indicator-dot green"></span> Secure`;
+      renderDotStatus(classicalStatus, 'green', 'Secure');
       const pct = Math.round(Math.max(10, ((year - 2024) / 11) * 100));
       classicalVuln.style.width = `${pct}%`;
       classicalVulnText.textContent = `Quantum Vulnerability: Low (${year})`;
-      summaryText.innerHTML = `💡 <strong>Status (${year}):</strong> RSA/ECC currently safe, but preparing crypto-agility is key for long-life enterprise data.`;
+      renderRichStatus(summaryText, '💡', `Status (${year}):`, 'RSA/ECC currently safe, but preparing crypto-agility is key for long-life enterprise data.');
     } else if (year >= 2028 && year <= 2031) {
-      classicalStatus.innerHTML = `<span class="indicator-dot yellow"></span> Elevated Risk (CRQC Horizon)`;
+      renderDotStatus(classicalStatus, 'yellow', 'Elevated Risk (CRQC Horizon)');
       const pct = Math.round(((year - 2024) / 11) * 100);
       classicalVuln.style.width = `${pct}%`;
       classicalVulnText.textContent = `Quantum Vulnerability: Moderate / High (${year})`;
-      summaryText.innerHTML = `⚠️ <strong>Warning (${year}):</strong> Quantum computing capabilities approaching CRQC threshold. Migrate legacy keys now!`;
+      renderRichStatus(summaryText, '⚠️', `Warning (${year}):`, 'Quantum computing capabilities approaching CRQC threshold. Migrate legacy keys now!');
     } else {
-      classicalStatus.innerHTML = `<span class="indicator-dot red"></span> BROKEN BY SHOR'S ALGORITHM`;
+      renderDotStatus(classicalStatus, 'red', "BROKEN BY SHOR'S ALGORITHM");
       classicalVuln.style.width = `100%`;
       classicalVulnText.textContent = `Quantum Vulnerability: CRITICAL (Bypassed)`;
-      summaryText.innerHTML = `🚨 <strong>CRITICAL (${year}):</strong> Classical RSA-2048 compromised by Quantum computers. Post-Quantum Cryptography (PQC) mandatory!`;
+      renderRichStatus(summaryText, '🚨', `CRITICAL (${year}):`, 'Classical RSA-2048 compromised by Quantum computers. Post-Quantum Cryptography (PQC) mandatory!');
     }
   }
 
@@ -418,7 +484,12 @@ function initChaosSimulator() {
     spannerFill.style.width = '100%';
     spannerFill.className = 'progress-fill safe';
 
-    consoleBox.innerHTML = `⚠️ <strong>[SRE ALERT ${new Date().toLocaleTimeString()}]</strong> Traffic spike detected (+850% rps). Triggering GKE Horizontal Pod Autoscaler (HPA) scale-out 12 ➔ 48 pods...`;
+    renderRichStatus(
+      consoleBox,
+      '⚠️',
+      `[SRE ALERT ${new Date().toLocaleTimeString()}]`,
+      'Traffic spike detected (+850% rps). Triggering GKE Horizontal Pod Autoscaler (HPA) scale-out 12 ➔ 48 pods...'
+    );
 
     // Stage 2: Autoscaling Recovery after 1.5s
     setTimeout(() => {
@@ -432,9 +503,14 @@ function initChaosSimulator() {
       latencyValue.textContent = '28 ms';
       latencyFill.style.width = '28%';
       latencyFill.className = 'progress-fill safe';
-      latencyLabel.textContent = 'SLO Restored: p99 &lt; 30 ms';
+      latencyLabel.textContent = 'SLO Restored: p99 < 30 ms';
 
-      consoleBox.innerHTML = `✅ <strong>[SRE AUTO-RECOVERY ${new Date().toLocaleTimeString()}]</strong> GKE HPA expanded cluster capacity to 64 replicas. Traffic load absorbed. Latency restored to 28ms!`;
+      renderRichStatus(
+        consoleBox,
+        '✅',
+        `[SRE AUTO-RECOVERY ${new Date().toLocaleTimeString()}]`,
+        'GKE HPA expanded cluster capacity to 64 replicas. Traffic load absorbed. Latency restored to 28ms!'
+      );
     }, 1500);
   });
 
@@ -457,7 +533,12 @@ function initChaosSimulator() {
     spannerFill.className = 'progress-fill warn';
     spannerLabel.textContent = 'Quorum Failover: europe-west4 (Leader)';
 
-    consoleBox.innerHTML = `⚡ <strong>[CHAOS INCIDENT ${new Date().toLocaleTimeString()}]</strong> Regional network degradation simulated in europe-west1. Initiating Cloud Load Balancing failover...`;
+    renderRichStatus(
+      consoleBox,
+      '⚡',
+      `[CHAOS INCIDENT ${new Date().toLocaleTimeString()}]`,
+      'Regional network degradation simulated in europe-west1. Initiating Cloud Load Balancing failover...'
+    );
 
     setTimeout(() => {
       if (currentMode !== 'outage') return;
@@ -471,7 +552,12 @@ function initChaosSimulator() {
       gkeFill.style.width = '50%';
       gkeFill.className = 'progress-fill safe';
 
-      consoleBox.innerHTML = `🛡️ <strong>[ZERO-DOWNTIME FAILOVER ${new Date().toLocaleTimeString()}]</strong> Multi-Region Spanner quorum leader re-elected in europe-west4. Zero data loss achieved!`;
+      renderRichStatus(
+        consoleBox,
+        '🛡️',
+        `[ZERO-DOWNTIME FAILOVER ${new Date().toLocaleTimeString()}]`,
+        'Multi-Region Spanner quorum leader re-elected in europe-west4. Zero data loss achieved!'
+      );
     }, 1500);
   });
 
@@ -488,7 +574,7 @@ function initChaosSimulator() {
     latencyValue.textContent = '24 ms';
     latencyFill.style.width = '15%';
     latencyFill.className = 'progress-fill safe';
-    latencyLabel.textContent = 'SLO Target: &lt; 100 ms';
+    latencyLabel.textContent = 'SLO Target: < 100 ms';
 
     setMetricStatus(spannerStatus, 'green', 'HEALTHY');
     spannerValue.textContent = '99.999% Sync';
@@ -496,7 +582,12 @@ function initChaosSimulator() {
     spannerFill.className = 'progress-fill safe';
     spannerLabel.textContent = 'Quorum Leader: europe-west1';
 
-    consoleBox.innerHTML = `💻 <strong>[SRE Telemetry Console]</strong> Baseline state restored. All cluster metrics nominal.`;
+    renderRichStatus(
+      consoleBox,
+      '💻',
+      '[SRE Telemetry Console]',
+      'Baseline state restored. All cluster metrics nominal.'
+    );
   });
 
   // Start telemetry loop automatically
@@ -538,7 +629,9 @@ function initAIArchPlayground() {
       model: { val: 'Gemini 3.5 Pro', desc: '1M Token Context Window & Multimodal Reasoning.', badge: 'Vertex AI' },
       sec: { val: 'BeyondCorp + IAM', desc: 'Context-aware access, Secret Manager, DLP data masking.', badge: 'BeyondCorp' },
       metrics: { model: 'Gemini 3.5 Pro', latency: '42 ms', tps: '1,250 doc/sec', cost: '98% Optimal' },
-      log: `⚡ <strong>[Gemini 3.5 AI Pipeline]</strong> Initialized EU Public Sector Document Pipeline. Gemini 3.5 Pro active with zero-data retention security policy.`
+      logIcon: '⚡',
+      logTitle: '[Gemini 3.5 AI Pipeline]',
+      logText: 'Initialized EU Public Sector Document Pipeline. Gemini 3.5 Pro active with zero-data retention security policy.'
     },
     'multimodal': {
       ingest: { val: 'Pub/Sub Realtime Stream', desc: 'High-throughput video & image payload stream.', badge: 'Pub/Sub' },
@@ -546,7 +639,9 @@ function initAIArchPlayground() {
       model: { val: 'Gemini 3.5 Flash', desc: 'Low-latency native audio/video multimodal stream.', badge: 'Vertex AI Flash' },
       sec: { val: 'VPC Service Controls', desc: 'Perimeter isolation preventing data exfiltration.', badge: 'VPC Security' },
       metrics: { model: 'Gemini 3.5 Flash', latency: '14 ms', tps: '8,400 stream/sec', cost: '99.4% Efficient' },
-      log: `🎥 <strong>[Gemini 3.5 Multimodal Stream]</strong> Real-time video stream connected. Sub-20ms inference latency achieved via Cloud Run GPU endpoints!`
+      logIcon: '🎥',
+      logTitle: '[Gemini 3.5 Multimodal Stream]',
+      logText: 'Real-time video stream connected. Sub-20ms inference latency achieved via Cloud Run GPU endpoints!'
     },
     'code-refactor': {
       ingest: { val: 'Jujutsu / Git Repository', desc: 'Monorepo source code & CL change inspection.', badge: 'Git/Jujutsu' },
@@ -554,7 +649,9 @@ function initAIArchPlayground() {
       model: { val: 'Gemini 3.5 Pro Code', desc: 'Deep reasoning model for automated code refactoring.', badge: 'Vertex AI Code' },
       sec: { val: 'Binary Authorization', desc: 'Cryptographic container provenance verification.', badge: 'SecOps' },
       metrics: { model: 'Gemini 3.5 Pro Code', latency: '65 ms', tps: '450 refactor/min', cost: '95% Cost-Effective' },
-      log: `🤖 <strong>[ADK Agentic Workflow]</strong> Autonomous refactoring pipeline active. Gemini 3.5 Pro analyzing dependency tree and writing unit tests.`
+      logIcon: '🤖',
+      logTitle: '[ADK Agentic Workflow]',
+      logText: 'Autonomous refactoring pipeline active. Gemini 3.5 Pro analyzing dependency tree and writing unit tests.'
     }
   };
 
@@ -593,8 +690,8 @@ function initAIArchPlayground() {
       metricTps.textContent = data.metrics.tps;
       metricCost.textContent = data.metrics.cost;
 
-      // Update Log
-      flowLog.innerHTML = data.log;
+      // Update Log safely without innerHTML
+      renderRichStatus(flowLog, data.logIcon, data.logTitle, data.logText);
     });
   });
 }

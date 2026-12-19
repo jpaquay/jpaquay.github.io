@@ -613,6 +613,37 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeLightboxSiteId = null;
   let activeLightboxSlideIndex = 0;
 
+  function sanitizeExternalUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '#';
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      return parsed.protocol === 'https:' ? parsed.href : '#';
+    } catch (_) {
+      return '#';
+    }
+  }
+
+  function sanitizeAssetSrc(rawSrc) {
+    if (typeof rawSrc !== 'string') return '';
+    if (rawSrc.startsWith('/') && !rawSrc.startsWith('//')) return rawSrc;
+    try {
+      const parsed = new URL(rawSrc);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function applySafeTagStyle(el, rawStyle) {
+    el.style.background = '';
+    el.style.color = '';
+    if (typeof rawStyle !== 'string') return;
+    const bgMatch = rawStyle.match(/background:\s*(rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)|#[0-9a-fA-F]{3,8})/);
+    const colorMatch = rawStyle.match(/(?:^|;)\s*color:\s*(rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)|#[0-9a-fA-F]{3,8})/);
+    if (bgMatch) el.style.background = bgMatch[1];
+    if (colorMatch) el.style.color = colorMatch[1];
+  }
+
   function renderOverlayThumbs(site, activeIdx) {
     if (!lightboxThumbs || !site || !Array.isArray(site.slides)) return;
     const frag = document.createDocumentFragment();
@@ -626,7 +657,8 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.setAttribute('title', `${idx + 1}. ${slide.title}`);
 
       const img = document.createElement('img');
-      img.setAttribute('src', slide.src);
+      const safeSrc = sanitizeAssetSrc(slide.src);
+      if (safeSrc) img.setAttribute('src', safeSrc);
       img.setAttribute('alt', slide.title);
       img.setAttribute('loading', 'lazy');
       img.setAttribute('decoding', 'async');
@@ -676,7 +708,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (lightboxImg) {
-      lightboxImg.setAttribute('src', slide.src);
+      const safeSrc = sanitizeAssetSrc(slide.src);
+      if (safeSrc) lightboxImg.setAttribute('src', safeSrc);
       lightboxImg.setAttribute('alt', `${site.name} (${site.domain}) — ${slide.title}`);
     }
 
@@ -686,7 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (lightboxTag) {
       lightboxTag.textContent = site.tag;
-      lightboxTag.setAttribute('style', site.tagStyle || '');
+      applySafeTagStyle(lightboxTag, site.tagStyle);
     }
 
     if (lightboxCounter) {
@@ -702,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (lightboxVisit) {
-      lightboxVisit.setAttribute('href', site.url);
+      lightboxVisit.setAttribute('href', sanitizeExternalUrl(site.url));
       lightboxVisit.textContent = `🌐 Visit ${site.domain} ➔`;
     }
 
@@ -784,7 +817,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!site || !card || !site.slides[slideIdx]) return;
       const coverImg = card.querySelector('.vp-garage-cover-img');
       if (coverImg) {
-        coverImg.setAttribute('src', site.slides[slideIdx].src);
+        const safeSrc = sanitizeAssetSrc(site.slides[slideIdx].src);
+        if (safeSrc) coverImg.setAttribute('src', safeSrc);
       }
       card.querySelectorAll('.vp-garage-mini-dot').forEach((d, idx) => {
         if (idx === slideIdx) d.classList.add('active');

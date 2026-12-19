@@ -906,7 +906,7 @@
           </div>
           <div class="console-toolbar">
             <a href="#web3-rss-section" title="Jump to live web3.netdev.be blog RSS feed">RSS ↓</a>
-            <a href="https://x.com/jpaquay" target="_blank" rel="noopener">Follow @jpaquay ↗</a>
+            <a href="https://x.com/jpaquay" target="_blank" rel="noopener noreferrer">Follow @jpaquay ↗</a>
           </div>
         </div>
 
@@ -1054,11 +1054,11 @@
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('vp-theme', theme);
 
-        // Propagate theme to v3.netdev.be iframe
+        // Propagate theme to v3.netdev.be iframe (explicit target origin)
         const iframe = document.getElementById('web3-iframe');
-        if (iframe) {
+        if (iframe && iframe.contentWindow) {
           try {
-            iframe.contentWindow.postMessage({ type: 'set-theme', theme: theme }, '*');
+            iframe.contentWindow.postMessage({ type: 'set-theme', theme: theme }, 'https://v3.netdev.be');
           } catch(e) {}
         }
       };

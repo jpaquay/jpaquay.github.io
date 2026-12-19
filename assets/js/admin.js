@@ -5,8 +5,7 @@
 
 const ALLOWED_ADMINS = [
   'jpaquay@gmail.com',
-  'jerome@netdev.be',
-  'jpaquay@google.com'
+  'jerome@netdev.be'
 ];
 
 const REPO_OWNER = 'jpaquay';
@@ -57,10 +56,10 @@ function initAuth() {
     }
   }
 
-  // Initialize Google Identity Services
-  const clientId = window.GOOGLE_CLIENT_ID || '565491848800-l053m9oh0p892ks0gtdcc4mhsegejokq.apps.googleusercontent.com';
+  // Initialize Google Identity Services (client ID injected via runtime config)
+  const clientId = window.GOOGLE_CLIENT_ID || '';
   const gIdContainer = document.getElementById('g_id_onload');
-  if (window.google && google.accounts && google.accounts.id) {
+  if (clientId && window.google && google.accounts && google.accounts.id) {
     google.accounts.id.initialize({
       client_id: clientId,
       callback: handleGoogleSignIn
@@ -76,22 +75,32 @@ function initAuth() {
   }
 }
 
+function isSafeHttpsUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:';
+  } catch (e) {
+    return false;
+  }
+}
+
 function handleGoogleSignIn(response) {
   try {
     const payload = parseJwt(response.credential);
-    const email = payload.email;
+    const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : '';
 
-    if (ALLOWED_ADMINS.includes(email)) {
+    if (payload.email_verified === true && ALLOWED_ADMINS.includes(email)) {
       const user = {
         name: payload.name || email,
         email: email,
-        picture: payload.picture || ''
+        picture: isSafeHttpsUrl(payload.picture) ? payload.picture : ''
       };
       localStorage.setItem('admin_user', JSON.stringify(user));
       setAuthenticatedUser(user);
       showToast(`Welcome back, ${user.name}!`);
     } else {
-      showToast(`Access Denied: ${email} is not an authorized admin.`, true);
+      showToast(`Access Denied: ${email || 'account'} is not an authorized admin.`, true);
     }
   } catch (err) {
     console.error('Auth error:', err);
@@ -115,7 +124,7 @@ function setAuthenticatedUser(user) {
 
   document.getElementById('user-display-name').textContent = user.name;
   document.getElementById('user-email').textContent = user.email;
-  if (user.picture) {
+  if (isSafeHttpsUrl(user.picture)) {
     document.getElementById('user-avatar').src = user.picture;
   }
 
@@ -128,6 +137,10 @@ function setAuthenticatedUser(user) {
 }
 
 function initEventListeners() {
+  document.getElementById('btn-demo-auth')?.addEventListener('click', () => {
+    window.handleDemoLogin();
+  });
+
   document.getElementById('btn-logout')?.addEventListener('click', () => {
     localStorage.removeItem('admin_user');
     currentUser = null;
@@ -187,11 +200,35 @@ function getOctokitHeaders() {
   };
 }
 
+function renderStatusRow(tbody, text, styles = {}) {
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+  td.colSpan = 4;
+  Object.assign(td.style, styles);
+  td.textContent = text;
+  tr.appendChild(td);
+  tbody.replaceChildren(tr);
+}
+
+function encodeRepoPath(path) {
+  return String(path)
+    .split('/')
+    .map(segment => encodeURIComponent(segment))
+    .join('/');
+}
+
+function isValidPostPath(path) {
+  if (typeof path !== 'string') return false;
+  if (!path.startsWith(`${POSTS_DIR}/`)) return false;
+  const segments = path.split('/');
+  return segments.every(seg => seg && seg !== '.' && seg !== '..');
+}
+
 async function loadPostsList() {
   const tbody = document.getElementById('posts-list-body');
   if (!tbody) return;
 
-  tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Loading posts from GitHub...</td></tr>';
+  renderStatusRow(tbody, 'Loading posts from GitHub...', { textAlign: 'center' });
 
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${POSTS_DIR}`, {
@@ -205,14 +242,14 @@ async function loadPostsList() {
     const files = await res.json();
     const markdownFiles = files.filter(f => f.name.endsWith('.md') || f.name.endsWith('.markdown'));
 
-    tbody.innerHTML = '';
     if (markdownFiles.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4">No posts found.</td></tr>';
+      renderStatusRow(tbody, 'No posts found.');
       return;
     }
 
     markdownFiles.sort((a, b) => b.name.localeCompare(a.name));
 
+    const frag = document.createDocumentFragment();
     markdownFiles.forEach(file => {
       const tr = document.createElement('tr');
 
@@ -225,26 +262,54 @@ async function loadPostsList() {
         titleStr = nameParts.slice(3).join(' ');
       }
 
-      tr.innerHTML = `
-        <td><strong>${escapeHtml(titleStr)}</strong><br><small style="color: #64748b">${escapeHtml(file.name)}</small></td>
-        <td>${escapeHtml(dateStr)}</td>
-        <td><span class="status-badge status-published">Published</span></td>
-        <td>
-          <button class="admin-btn admin-btn-secondary admin-btn-sm btn-edit-post" data-path="${escapeHtml(file.path)}" data-sha="${escapeHtml(file.sha)}">Edit</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
+      const titleTd = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = titleStr;
+      titleTd.appendChild(strong);
+      titleTd.appendChild(document.createElement('br'));
+      const small = document.createElement('small');
+      small.style.color = '#64748b';
+      small.textContent = file.name;
+      titleTd.appendChild(small);
+
+      const dateTd = document.createElement('td');
+      dateTd.textContent = dateStr;
+
+      const statusTd = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'status-badge status-published';
+      badge.textContent = 'Published';
+      statusTd.appendChild(badge);
+
+      const actionTd = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'admin-btn admin-btn-secondary admin-btn-sm btn-edit-post';
+      editBtn.setAttribute('data-path', String(file.path || ''));
+      editBtn.setAttribute('data-sha', String(file.sha || ''));
+      editBtn.textContent = 'Edit';
+      actionTd.appendChild(editBtn);
+
+      tr.appendChild(titleTd);
+      tr.appendChild(dateTd);
+      tr.appendChild(statusTd);
+      tr.appendChild(actionTd);
+      frag.appendChild(tr);
     });
+    tbody.replaceChildren(frag);
   } catch (err) {
     console.error('Failed to load posts:', err);
-    tbody.innerHTML = `<tr><td colspan="4" style="color: red;">Error loading posts: ${escapeHtml(err.message)}. Please check your GitHub Token.</td></tr>`;
+    renderStatusRow(tbody, `Error loading posts: ${err.message}. Please check your GitHub Token.`, { color: 'red' });
   }
 }
 
 async function editPost(path, sha) {
   try {
+    if (!isValidPostPath(path)) {
+      throw new Error('Invalid post path');
+    }
     showToast('Fetching post content...');
-    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`, {
+    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeRepoPath(path)}`, {
       headers: getOctokitHeaders()
     });
 
@@ -299,22 +364,32 @@ async function handlePostSubmit(e) {
     return;
   }
 
-  // Build Front-Matter YAML
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    showToast('Publish date must use YYYY-MM-DD format.', true);
+    return;
+  }
+
+  // Build Front-Matter YAML using JSON string encoding (escapes \, ", newlines, and control chars)
   const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : [];
-  let frontMatter = `---\nlayout: post\ntitle: "${title.replace(/"/g, '\\"')}"\n`;
-  if (subtitle) frontMatter += `subtitle: "${subtitle.replace(/"/g, '\\"')}"\n`;
-  if (tags.length) frontMatter += `tags: [${tags.map(t => `"${t}"`).join(', ')}]\n`;
+  let frontMatter = `---\nlayout: post\ntitle: ${JSON.stringify(title)}\n`;
+  if (subtitle) frontMatter += `subtitle: ${JSON.stringify(subtitle)}\n`;
+  if (tags.length) frontMatter += `tags: [${tags.map(t => JSON.stringify(t)).join(', ')}]\n`;
   frontMatter += `readtime: true\n---\n\n`;
 
   const fullContent = frontMatter + body;
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'untitled';
   const fileName = `${dateStr}-${slug}.md`;
   const targetPath = currentEditingPost ? currentEditingPost.path : `${POSTS_DIR}/${fileName}`;
+
+  if (!isValidPostPath(targetPath)) {
+    showToast('Invalid target post path.', true);
+    return;
+  }
 
   const payload = {
     message: currentEditingPost ? `Update post: ${title}` : `Create post: ${title}`,
     content: btoa(unescape(encodeURIComponent(fullContent))),
-    branch: 'main'
+    branch: 'master'
   };
 
   if (currentEditingPost) {
@@ -323,7 +398,7 @@ async function handlePostSubmit(e) {
 
   try {
     showToast('Committing changes to GitHub...');
-    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${targetPath}`, {
+    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeRepoPath(targetPath)}`, {
       method: 'PUT',
       headers: getOctokitHeaders(),
       body: JSON.stringify(payload)

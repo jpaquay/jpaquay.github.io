@@ -26,7 +26,7 @@ firebase deploy --only hosting
 
 1. **Zero Hardcoded Secrets**: Never commit API keys, private tokens, or service account JSON files.
 2. **Immutable CDN Assets**: Prefer WebP imagery (`assets/img/posts/*.webp`) and keep RSS/Sitemap feeds (`rss.xml`, `feed.xml`, `sitemap.xml`) synchronized.
-3. **Commit Tagging**: Append `TAG=agy` and `CONV=<conversation_id>` on automated or AI-assisted commits.
+3. **Commit Hygiene**: Use clear [Conventional Commits](https://www.conventionalcommits.org/) prefixes (`feat:`, `fix:`, `docs:`, `sec:`, `chore:`) and avoid internal metadata tags in commit messages.
 
 ---
 
