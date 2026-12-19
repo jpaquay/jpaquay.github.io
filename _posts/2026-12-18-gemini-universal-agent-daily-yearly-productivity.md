@@ -133,7 +133,7 @@ If Adam's walkthrough shows how one universal agent changes an individual employ
   ></iframe>
 </div>
 
-*Direct link if your RSS reader strips embeds: [Watch "Real AI results from Nokia, Reddit, Wayfair, and more | 2026 customer innovation highlights" on YouTube](https://www.youtube.com/watch?v=nD9qzAwePIU).*
+*Direct link if your RSS reader strips embeds: [Watch "Real AI results from Nokia, Reddit, Wayfair, and more | 2026 customer innovation highlights" on YouTube](https://www.youtube.com/watch?v=nD9qzAwePIU). For the full written 2026 recap across infrastructure, AI, and enterprise adoption, see [The year in Google Cloud — 2026](https://cloud.google.com/blog/products/gcp/the-year-in-google-cloud-2026) on the Google Cloud Blog.*
 
 ---
 
@@ -141,6 +141,7 @@ If Adam's walkthrough shows how one universal agent changes an individual employ
 
 - **Watch the 15-minute guided walkthrough:** [Gemini: the universal agent for every employee (YouTube)](https://www.youtube.com/watch?v=xcVHOBvITQQ) · [goo.gle/gemini-in-action](https://goo.gle/gemini-in-action)
 - **Watch the 2026 customer highlights:** [Real AI results from Nokia, Reddit, Wayfair, and more (YouTube)](https://www.youtube.com/watch?v=nD9qzAwePIU)
+- **Read the 2026 Cloud recap:** [The year in Google Cloud — 2026 (Google Cloud Blog)](https://cloud.google.com/blog/products/gcp/the-year-in-google-cloud-2026)
 - **Read the overview guidebook:** [Gemini: your universal agent for work (PDF)](https://services.google.com/fh/files/misc/gemini_agent_guide26.pdf)
 
 If you have already started delegating recurring work to an agent this year, I'd love to hear which daily friction point disappeared first for you—and which approval checkpoint you'd never give up.
