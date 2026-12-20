@@ -4,6 +4,7 @@ title: "Stop Drowning Your Agent in Tool Schemas: Shipping tool-diet-mcp"
 subtitle: "Loading 60+ static MCP schemas on turn zero wastes context tokens and triggers tool-selection errors. A zero-dependency Python 2-tool proxy for progressive disclosure—and the 5-tool rule for skipping it."
 description: "Frontloading 50-100+ static MCP JSON tool schemas on turn zero triggers context rot before your agent reads the ticket. Build tool-diet-mcp—a zero-dependency Python 3.11+ progressive-disclosure proxy exposing discover_tools and call_scoped_tool—cutting 60-tool turn-0 payloads by 98.2% on Google Cloud (europe-west1)."
 date: 2026-12-16 19:30:00 +0100
+permalink: /2026-12-17-tool-diet-mcp-progressive-context-disclosure/
 categories: [AI Agents, Software Engineering, Cloud Architecture, Open Source, Brussels]
 tags: [jerome-paquay, software-engineering, cloud-computing, cybersecurity, 2020s, brussels, belgium, europe, ai-agents, mcp, context-engineering, cloud-run, ligne-claire]
 author: Jerome CG Paquay

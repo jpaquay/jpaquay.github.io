@@ -81,4 +81,4 @@ See you on the boulevards again on **May 2, 2027**!
 - **Sudinfo Mobility Highlights (Sept 20, 2026)**: [Journée sans voiture : les activités mobilité à ne pas manquer !](https://www.sudinfo.be/id1195896/article/2026-09-20/journee-sans-voiture-les-activites-mobilite-ne-pas-manquer)
 - **Visit Brussels Official Event Guide**: [Car-Free Sunday (*Dimanche sans voiture / Autoloze Zondag*)](https://www.visit.brussels/en/visitors/agenda/event-detail.Car-Free-Sunday.5700025480)
 - **Biannual Calendar Expansion (May 2, 2027 + Sept 19, 2027)**: [Official Announcement Reel](https://www.instagram.com/reel/DbVKsFVJ7ae/)
-- **Friday Night Run Companion Post**: [Google AI Café Brussels Connected Cup: Four Weeks of Espresso and Agents After the 10,30 km de Schaerbeek Night Run](/blog/2026-09-18-google-ai-cafe-brussels-connected-cup-adk-ghacks-schaerbeek-run/)
+- **Friday Night Run Companion Post**: [Google AI Café Brussels Connected Cup: Four Weeks of Espresso and Agents After the 10,30 km de Schaerbeek Night Run](/2026-09-18-google-ai-cafe-brussels-connected-cup-adk-ghacks-schaerbeek-run/)

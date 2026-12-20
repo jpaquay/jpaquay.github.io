@@ -41,7 +41,7 @@ Here is the complete, open-source and public-cloud blueprint.
 
 ## Architectural Overview: From Cloud Landing Zones to Sovereign Agentic Systems
 
-If [Beyond the Perimeter: Why IP Firewalls Fail Against 2026 Threats](/blog/2026-06-06-beyond-the-perimeter-zero-trust-pqc-horizon/) established why static IP allowlists are obsolete, this baseline translates that principle into concrete Google Cloud Platform (GCP) controls, open-source reverse proxies, autonomous code remediation, and spec-driven engineering tracks.
+If [Beyond the Perimeter: Why IP Firewalls Fail Against 2026 Threats](/2026-06-06-beyond-the-perimeter-zero-trust-pqc-horizon/) established why static IP allowlists are obsolete, this baseline translates that principle into concrete Google Cloud Platform (GCP) controls, open-source reverse proxies, autonomous code remediation, and spec-driven engineering tracks.
 
 ![Weekend Security Baselining Architecture — The 3 Pillars Blueprint: GCP Architecture Framework Alignment, Zero-Trust IAP Proxy Guard, and CodeMender Autonomous Remediation](/assets/img/posts/2026-09-20-security-baselining-3-pillars-blueprint.webp)
 
@@ -202,4 +202,4 @@ An enterprise architecture that cannot be understood in 60 seconds or reproduced
 
 - **Google Cloud Architecture Framework**: [https://docs.cloud.google.com/architecture/framework](https://docs.cloud.google.com/architecture/framework)
 - **Google Cloud CodeMender**: [https://cloud.google.com/security/codemender](https://cloud.google.com/security/codemender)
-- **Beyond the Perimeter (Zero Trust & PQC Series)**: [Why IP Firewalls Fail Against 2026 Threats and How Zero Trust Rewrites Enterprise Defense](/blog/2026-06-06-beyond-the-perimeter-zero-trust-pqc-horizon/)
+- **Beyond the Perimeter (Zero Trust & PQC Series)**: [Why IP Firewalls Fail Against 2026 Threats and How Zero Trust Rewrites Enterprise Defense](/2026-06-06-beyond-the-perimeter-zero-trust-pqc-horizon/)

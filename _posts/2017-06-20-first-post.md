@@ -4,6 +4,7 @@ title: "Epoch Zero (t = 0): The Lost PDP-11 Inode of /net/dev"
 subtitle: "Open first, carefully — how a missing frontmatter timestamp dropped /blog/go/ into Bell Labs Room 2C-518 on January 1, 1970 at 00:00:00 UTC."
 slug: "go"
 date: 1970-01-01 00:00:00 +0000
+permalink: /go/
 cover-img: /assets/img/posts/1970-01-01-unix-epoch-go-hero.webp
 thumbnail-img: /assets/img/posts/1970-01-01-unix-epoch-go-hero.webp
 share-img: /assets/img/posts/1970-01-01-unix-epoch-go-hero.webp
@@ -49,10 +50,9 @@ function getPostDate(post: CollectionEntry<'blog'>): Date {
 
 Instead of crashing, JavaScript calmly returned **`new Date(0)`** (`0x00000000` seconds since the UNIX Epoch). Rather than "fixing" the bug, we promoted it to a **permanent architectural invariant**: every filesystem needs a root superblock anchored at `t = 0`.
 
-<div class="box-note">
-<strong>Historical Synchrony (1970 ↔ 2009 ↔ 2026):</strong><br>
-Naming this timeless root slug <code>/blog/go/</code> turned out to be unintentionally prophetic. In <strong>1970</strong>, <strong>Ken Thompson</strong> and <strong>Dennis Ritchie</strong> were bringing up UNIX on a DEC PDP-7 and PDP-11/20 at Bell Labs, distilling BCPL into <strong>B</strong> and <strong>C</strong>. Exactly thirty-nine years later, Ken Thompson teamed up with <strong>Rob Pike</strong> and <strong>Robert Griesemer</strong> at Google to design <strong>Go (<code>golang</code>)</strong>—the very language powering our <a href="/blog/2026-09-22-open-knowledge-format-okf-brain-visualizer-wikiskill-ai-cafe/">OKF Spanner Graph Vault</a> and cloud-native microservices today.
-</div>
+**Historical Synchrony (1970 ↔ 2009 ↔ 2026):**
+Naming this timeless root slug `/blog/go/` turned out to be unintentionally prophetic. In **1970**, **Ken Thompson** and **Dennis Ritchie** were bringing up UNIX on a DEC PDP-7 and PDP-11/20 at Bell Labs, distilling BCPL into **B** and **C**. Exactly thirty-nine years later, Ken Thompson teamed up with **Rob Pike** and **Robert Griesemer** at Google to design **Go (`golang`)**—the very language powering our [OKF Spanner Graph Vault](/2026-09-22-open-knowledge-format-okf-brain-visualizer-wikiskill-ai-cafe/) and cloud-native microservices today.
+{: .box-note}
 
 ---
 
@@ -213,7 +213,7 @@ Don't just read about 1970—toggle the front-panel switches yourself. Below is 
   }
 </style>
 
-<script is:inline>
+<script>
   (function () {
     var screen = document.getElementById('pdp11-screen');
     var form = document.getElementById('pdp11-form');
@@ -476,7 +476,7 @@ In **1973**, **Douglas McIlroy** finally convinced Ken Thompson to add the **pip
 2. *Write programs to work together.*
 3. *Write programs to handle text streams, because that is a universal interface.*
 
-Fifty-six years later, when we wire [**`dgem` (Decision Diffusion Gemma)**](/blog/2026-10-31-dgem-diffusion-gemma-system-one-routing-brussels/), [**Barogroove**](/blog/2026-09-14-barogroove-barometer-daylist-ai-lastfm/), [**Cloud Foundation Fabric (FAST)**](/blog/2026-09-12-gcp-organization-security-finops-fast-fabric/), and [**GKE Scale-to-Zero**](/blog/2026-09-28-scale-to-zero-gke-netdev-edge-agentic-mission-control/) together in `europe-west1`, we are still writing UNIX pipes—only the file descriptors now carry typed logits, OpenTelemetry traces, and barometric telemetry:
+Fifty-six years later, when we wire [**`dgem` (Decision Diffusion Gemma)**](/2026-10-31-dgem-diffusion-gemma-system-one-routing-brussels/), [**Barogroove**](/2026-09-14-barogroove-barometer-daylist-ai-lastfm/), [**Cloud Foundation Fabric (FAST)**](/2026-09-12-gcp-organization-security-finops-fast-fabric/), and [**GKE Scale-to-Zero**](/2026-09-28-scale-to-zero-gke-netdev-edge-agentic-mission-control/) together in `europe-west1`, we are still writing UNIX pipes—only the file descriptors now carry typed logits, OpenTelemetry traces, and barometric telemetry:
 
 ```mermaid
 flowchart LR
@@ -542,8 +542,7 @@ var foo = function(x) {
 foo(3) // => 8 (010 in PDP-11 octal: the exact byte offset of the UNIX V1 superblock!)
 ```
 
-<div class="box-note">
-If you now run <code>hugo server</code> (or mount <code>/dev/rk0</code> on a DEC RK05 disk pack) you will be presented with the Three Laws of the <code>/net/dev</code> Atelier:
+If you now run `hugo server` (or mount `/dev/rk0` on a DEC RK05 disk pack) you will be presented with the Three Laws of the `/net/dev` Atelier:
 
 #### step 1
 ## talk
@@ -551,7 +550,7 @@ If you now run <code>hugo server</code> (or mount <code>/dev/rk0</code> on a DEC
 ## be kind
 #### Last advice
 ## keep looking up `¯\_(ツ)_/¯`
-</div>
+{: .box-note}
 
 <div class="box-error">
 <strong>KERNEL DIAGNOSTIC (<code>lp0 on fire</code> — 1970 / 2023 Rant Edition):</strong><br>

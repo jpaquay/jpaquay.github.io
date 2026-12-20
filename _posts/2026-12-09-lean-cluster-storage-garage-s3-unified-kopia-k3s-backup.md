@@ -4,6 +4,7 @@ title: "78 MiB for RF=3 S3: Lean K3s Storage with Garage, Unified Kopia, and k3s
 subtitle: "How we eliminated microSD database wear, enforced Retain across 19 stateful PVs, deployed 3-zone Garage v2.6.0 S3 in 78 MiB total RAM, staggered 9 Kopia CronJobs to mirror onto a 243 MB 2012 NAS, and encrypted K3s control-plane backups with offline-key age."
 description: "Practical lean storage allocation and disaster recovery on a hybrid amd64/arm64 K3s edge cluster: pinning Home Assistant off microSD onto USB SSD, Garage v2.6.0 RF=3 with the arm64 lmdb_map_size=16G fix, staggered SQLite-safe Kopia snapshots, a POSIX delta mirror to a 243 MB BusyBox NAS, and asymmetric age control-plane backups."
 date: 2026-12-09 03:25:00 +0100
+permalink: /2026-12-09-lean-cluster-storage-garage-s3-unified-kopia-k3s-backup/
 categories: [Cloud Architecture, SRE, Kubernetes, Edge Computing, Brussels]
 tags: [jerome-paquay, sre, kubernetes, k3s, aether, storage, garage-s3, kopia, backups, disaster-recovery, gitops, argocd, raspberry-pi, brussels, belgium, europe, ligne-claire]
 author: Jerome CG Paquay
