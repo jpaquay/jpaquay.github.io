@@ -55,6 +55,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/blog/kids/2026-12-18-manon-kerstmis-nieuwjaarsbrief-2027/</loc>
+    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/blog/2026-12-17-tool-diet-mcp-progressive-context-disclosure/</loc>
     <lastmod>2026-12-16T18:30:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
@@ -579,6 +585,30 @@
   <url>
     <loc>https://web3.netdev.be/tags/workspace/</loc>
     <lastmod>2026-12-18T18:45:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/kids/</loc>
+    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/family/</loc>
+    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/christmas/</loc>
+    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/schaarbeek/</loc>
+    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1191,12 +1221,6 @@
   <url>
     <loc>https://web3.netdev.be/tags/philosophy/</loc>
     <lastmod>2026-08-30T16:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/kids/</loc>
-    <lastmod>2026-08-16T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
