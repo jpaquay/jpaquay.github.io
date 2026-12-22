@@ -471,6 +471,7 @@ box-shadow: 0 10px 26px -10px rgba(185, 28, 28, 0.5);
 animation: manon-unfold 0.45s ease;
 }
 .manon-secret-banner.is-visible { display: block; }
+.manon-secret-banner strong { color: #fefce8; }
 /* Holiday Portrait Keepsake Frame */
 .manon-polaroid {
 max-width: 370px;
