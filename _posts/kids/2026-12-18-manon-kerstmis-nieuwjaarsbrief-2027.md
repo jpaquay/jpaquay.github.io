@@ -295,6 +295,116 @@ margin: 0 auto !important;
 border-radius: 8px;
 border: none !important;
 }
+.manon-wishes-box {
+margin: 2rem 0;
+padding: 1.4rem 1.45rem;
+border-radius: 16px;
+background: var(--bg-surface, #fffdf8);
+border: 1.5px solid var(--mx-pine);
+box-shadow: 4px 4px 0 var(--mx-gold);
+}
+.manon-wishes-head {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 0.65rem;
+margin-bottom: 0.95rem;
+}
+.manon-wishes-title {
+font-family: var(--font-display, system-ui, sans-serif);
+font-size: 1.05rem;
+font-weight: 700;
+color: var(--ink-1);
+}
+.manon-wishes-counter {
+display: inline-flex;
+align-items: center;
+gap: 0.3rem;
+padding: 0.24rem 0.72rem;
+border-radius: 9999px;
+font-family: var(--font-mono, monospace);
+font-size: 0.76rem;
+font-weight: 700;
+background: linear-gradient(135deg, #fef3c7, #ffedd5);
+color: #92400e;
+border: 1px solid #d97706;
+}
+.manon-wishes-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+gap: 0.8rem;
+}
+.manon-wish-star {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 0.4rem;
+width: 100%;
+padding: 0.95rem 1rem;
+border-radius: 12px;
+border: 1.5px solid var(--border-hairline, rgba(146, 64, 14, 0.24));
+background: var(--bg-subtle, #f7efe0);
+color: var(--ink-1);
+text-align: left;
+cursor: pointer;
+transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.manon-wish-star:hover {
+transform: translateY(-2px);
+border-color: var(--mx-gold);
+}
+.manon-wish-star.is-lit {
+background: linear-gradient(145deg, rgba(254, 243, 199, 0.68), rgba(255, 237, 213, 0.56));
+border-color: var(--mx-gold);
+box-shadow: 0 8px 18px -10px rgba(217, 119, 6, 0.45);
+}
+[data-theme='dark'] .manon-wish-star.is-lit {
+background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(249, 115, 22, 0.14));
+}
+[data-theme='crt'] .manon-wish-star.is-lit {
+background: linear-gradient(145deg, rgba(255, 209, 102, 0.18), rgba(251, 146, 60, 0.15));
+}
+.manon-wish-badge {
+font-family: var(--font-mono, monospace);
+font-size: 0.7rem;
+font-weight: 700;
+color: var(--mx-gold);
+letter-spacing: 0.04em;
+text-transform: uppercase;
+}
+.manon-wish-quote {
+font-style: italic;
+font-size: 0.92rem;
+line-height: 1.46;
+color: var(--ink-1);
+}
+.manon-wish-reply {
+display: none;
+margin-top: 0.2rem;
+padding-top: 0.48rem;
+border-top: 1px dashed var(--mx-gold);
+font-size: 0.87rem;
+line-height: 1.48;
+color: var(--ink-2);
+}
+.manon-wish-star.is-lit .manon-wish-reply { display: block; }
+.manon-secret-banner {
+display: none;
+margin-top: 1.05rem;
+padding: 0.95rem 1.15rem;
+border-radius: 12px;
+background: linear-gradient(135deg, #991b1b, #b91c1c 55%, #ea580c);
+color: #fefce8;
+border: 1.5px solid #fbbf24;
+text-align: center;
+font-size: 0.95rem;
+line-height: 1.52;
+box-shadow: 0 10px 24px -10px rgba(185, 28, 28, 0.48);
+animation: manon-unfold 0.45s ease;
+}
+.manon-secret-banner.is-visible { display: block; }
+.manon-secret-banner strong { color: #fefce8; }
 .manon-polaroid {
 max-width: 360px;
 margin: 2.1rem auto 1.9rem;
@@ -333,12 +443,12 @@ margin: 0 !important;
 </div>
 </div>
 <div data-lang="nl">
-<p>Vrijdag 18 december, laatste schooldag vóór de kerstvakantie. Op de fiets naar <a href="https://bshcgo.wordpress.com/" target="_blank" rel="noopener noreferrer">GO! Basisschool Hendrik Conscience</a> in Schaarbeek — kersttrui aan, rode kerstmuts op.</p>
-<p>’s Avonds kwam haar zelfgemaakte nieuwjaarsbrief voor 2027 uit de boekentas. Negen jaar na <a href="/2017-06-20-manon/">Manon : Lumière du Solstice</a> brengt ze in hartje winter nog altijd evenveel licht mee naar huis.</p>
+<p>Vrijdag 18 december, laatste schooldag vóór de kerstvakantie. Met <strong>Manon</strong> op de fiets naar <a href="https://bshcgo.wordpress.com/" target="_blank" rel="noopener noreferrer">GO! Basisschool Hendrik Conscience</a> in Schaarbeek — kersttrui aan, rode kerstmuts op.</p>
+<p>’s Avonds kwam de zelfgemaakte nieuwjaarsbrief voor 2027 uit de boekentas. Negen jaar na <a href="/2017-06-20-manon/">Lumière du Solstice</a> brengt <strong>Manon</strong> in hartje winter nog altijd evenveel licht mee naar huis.</p>
 </div>
 <div data-lang="fr">
-<p>Vendredi 18 décembre, dernier jour d’école avant les vacances. À vélo jusqu’à l’école <a href="https://bshcgo.wordpress.com/" target="_blank" rel="noopener noreferrer">GO! Basisschool Hendrik Conscience</a> à Schaerbeek — pull de Noël et petit bonnet rouge sur la tête.</p>
-<p>Le soir, elle a sorti de son cartable sa lettre de Nouvel An pour 2027. Neuf ans après <a href="/2017-06-20-manon/">Manon : Lumière du Solstice</a>, elle ramène toujours autant de lumière à la maison, même au cœur de décembre.</p>
+<p>Vendredi 18 décembre, dernier jour d’école avant les vacances. Avec <strong>Manon</strong> à vélo jusqu’à l’école <a href="https://bshcgo.wordpress.com/" target="_blank" rel="noopener noreferrer">GO! Basisschool Hendrik Conscience</a> à Schaerbeek — pull de Noël et petit bonnet rouge sur la tête.</p>
+<p>Le soir, la lettre de Nouvel An pour 2027 est sortie du cartable. Neuf ans après <a href="/2017-06-20-manon/">Lumière du Solstice</a>, <strong>Manon</strong> ramène toujours autant de lumière à la maison, même au cœur de décembre.</p>
 </div>
 <div class="manon-card-stage" id="manon-card-stage">
 <p class="manon-card-hint">
@@ -397,6 +507,82 @@ margin: 0 !important;
 </div>
 <img class="manon-lb-img" id="manon-lb-img" src="" alt="" />
 </dialog>
+<div class="manon-wishes-box" id="manon-wishes-box">
+<div class="manon-wishes-head">
+<span class="manon-wishes-title">
+<span data-lang="nl">🌟 Manons 5 wensen — tik om papa’s antwoord te lezen</span>
+<span data-lang="fr">🌟 Les 5 vœux de Manon — cliquez pour lire la réponse de papa</span>
+</span>
+<span class="manon-wishes-counter" id="manon-wishes-counter">⭐ 0 / 5</span>
+</div>
+<div class="manon-wishes-grid">
+<button type="button" class="manon-wish-star" data-wish="1">
+<span class="manon-wish-badge">
+<span class="wish-star-glyph">☆</span>
+<span data-lang="nl"> Ster 1 · Nieuw Begin</span>
+<span data-lang="fr"> Étoile 1 · Nouveau Départ</span>
+</span>
+<span class="manon-wish-quote" data-lang="nl">“Want elk einde betekent een nieuw begin. In 2027 heb ik echt veel zin.”</span>
+<span class="manon-wish-quote" data-lang="fr">« Car chaque fin annonce un nouveau départ, et j’ai très envie de découvrir 2027. »</span>
+<span class="manon-wish-reply" data-lang="nl"><strong>Papa:</strong> Met Manon wordt elke week een klein avontuur.</span>
+<span class="manon-wish-reply" data-lang="fr"><strong>Papa :</strong> Avec Manon, chaque semaine devient une petite aventure.</span>
+</button>
+<button type="button" class="manon-wish-star" data-wish="2">
+<span class="manon-wish-badge">
+<span class="wish-star-glyph">☆</span>
+<span data-lang="nl"> Ster 2 · Samen Genieten</span>
+<span data-lang="fr"> Étoile 2 · Moments Partagés</span>
+</span>
+<span class="manon-wish-quote" data-lang="nl">“Samen veel leuke momenten beleven, elkaar leuke geschenkjes geven.”</span>
+<span class="manon-wish-quote" data-lang="fr">« Vivre ensemble plein de beaux moments, s’offrir de jolis cadeaux. »</span>
+<span class="manon-wish-reply" data-lang="nl"><strong>Papa:</strong> Van Roscoff tot langs de zijlijn — op naar nog veel meer in 2027.</span>
+<span class="manon-wish-reply" data-lang="fr"><strong>Papa :</strong> De Roscoff au bord du terrain — vivement la suite en 2027.</span>
+</button>
+<button type="button" class="manon-wish-star" data-wish="3">
+<span class="manon-wish-badge">
+<span class="wish-star-glyph">☆</span>
+<span data-lang="nl"> Ster 3 · Elkaar Helpen</span>
+<span data-lang="fr"> Étoile 3 · S’entraider</span>
+</span>
+<span class="manon-wish-quote" data-lang="nl">“Maar elkaar ook helpen waar het kan.”</span>
+<span class="manon-wish-quote" data-lang="fr">« Mais aussi s’entraider dès qu’on le peut. »</span>
+<span class="manon-wish-reply" data-lang="nl"><strong>Papa:</strong> Daar is Manon nu al een kampioen in.</span>
+<span class="manon-wish-reply" data-lang="fr"><strong>Papa :</strong> Manon est déjà une vraie championne pour ça.</span>
+</button>
+<button type="button" class="manon-wish-star" data-wish="4">
+<span class="manon-wish-badge">
+<span class="wish-star-glyph">☆</span>
+<span data-lang="nl"> Ster 4 · Vrede &amp; Pit</span>
+<span data-lang="fr"> Étoile 4 · Paix &amp; Peps</span>
+</span>
+<span class="manon-wish-quote" data-lang="nl">“Vrede op aarde, schat elke mens naar waarde… steek in elke dag wat pit.”</span>
+<span class="manon-wish-quote" data-lang="fr">« La paix sur la terre, estimer chacun à sa valeur… mettre chaque jour un peu de peps. »</span>
+<span class="manon-wish-reply" data-lang="nl"><strong>Papa:</strong> Wijze woorden op je negende — beloofd, elke dag wat pit.</span>
+<span class="manon-wish-reply" data-lang="fr"><strong>Papa :</strong> Quelle sagesse à neuf ans — promis, du peps chaque matin.</span>
+</button>
+<button type="button" class="manon-wish-star" data-wish="5">
+<span class="manon-wish-badge">
+<span class="wish-star-glyph">☆</span>
+<span data-lang="nl"> Ster 5 · Zonneschijn</span>
+<span data-lang="fr"> Étoile 5 · Soleil &amp; Amour</span>
+</span>
+<span class="manon-wish-quote" data-lang="nl">“Dat 2027 even mooi voor jullie zal zijn, met liefde, geluk en zonneschijn.”</span>
+<span class="manon-wish-quote" data-lang="fr">« Que 2027 soit tout aussi beau pour vous, rempli d’amour, de bonheur et de soleil. »</span>
+<span class="manon-wish-reply" data-lang="nl"><strong>Papa:</strong> De mooiste zonneschijn in huis, dat blijft Manon — al sinds 20 juni 2017.</span>
+<span class="manon-wish-reply" data-lang="fr"><strong>Papa :</strong> Le plus beau rayon de soleil à la maison, c’est Manon — depuis le 20 juin 2017.</span>
+</button>
+</div>
+<div class="manon-secret-banner" id="manon-secret-banner" role="status" aria-live="polite">
+<div data-lang="nl">
+<strong>🎄 Alle 5 sterren stralen, Manon!</strong><br>
+Dikke kerstknuffel van papa — deze oranje kaart bewaren we voor altijd. ⭐
+</div>
+<div data-lang="fr">
+<strong>🎄 Les 5 étoiles brillent, Manon !</strong><br>
+Gros câlin de Noël de papa — on gardera cette carte orange pour toujours. ⭐
+</div>
+</div>
+</div>
 <figure class="manon-polaroid">
 <img src="/assets/img/posts/2026-12-18-manon-kerstmis-2026-santa-hat.webp" alt="Manon met haar rode kerstmutsje voor de kerstboom" loading="lazy" />
 <figcaption class="manon-polaroid-cap">
@@ -406,11 +592,11 @@ margin: 0 !important;
 </figure>
 <div class="box-note">
 <div data-lang="nl">
-<strong>Zalige Kerstmis &amp; een heel mooi 2027, liefste kapoen. 🎄</strong><br>
+<strong>Zalige Kerstmis &amp; een heel mooi 2027, Manon. 🎄</strong><br>
 <em>“Wees ook blij met wat je bezit en steek in elke dag wat pit.”</em> — Mooier kan je het nieuwe jaar niet samenvatten.
 </div>
 <div data-lang="fr">
-<strong>Joyeux Noël &amp; une très belle année 2027, ma petite coquine. 🎄</strong><br>
+<strong>Joyeux Noël &amp; une très belle année 2027, Manon. 🎄</strong><br>
 <em>« Sois heureux de ce que tu as, et mets chaque jour un peu de peps. »</em> — Difficile de mieux résumer la nouvelle année.
 </div>
 </div>
@@ -429,6 +615,10 @@ var lbImg = document.getElementById('manon-lb-img');
 var lbTitle = document.getElementById('manon-lb-title');
 var lbClose = document.getElementById('manon-lb-close');
 var langBtns = Array.from(document.querySelectorAll('[data-set-lang]'));
+var wishBtns = Array.from(document.querySelectorAll('.manon-wish-star'));
+var counterEl = document.getElementById('manon-wishes-counter');
+var secretEl = document.getElementById('manon-secret-banner');
+var litSet = new Set();
 var currentLang = 'nl';
 function fireSparkleFrom(el, count) {
 if (!el) return;
@@ -436,6 +626,12 @@ var r = el.getBoundingClientRect();
 window.dispatchEvent(new CustomEvent('xmas:sparkle', {
 detail: { x: r.left + r.width / 2, y: r.top + r.height / 2, count: count || 36 },
 }));
+}
+function updateCounterText() {
+if (!counterEl) return;
+counterEl.textContent = currentLang === 'fr'
+? '⭐ ' + litSet.size + ' / ' + wishBtns.length + ' étoiles'
+: '⭐ ' + litSet.size + ' / ' + wishBtns.length + ' sterren';
 }
 function updateCardLabels() {
 var isOpen = stage && stage.classList.contains('is-open');
@@ -450,6 +646,7 @@ var active = b.getAttribute('data-set-lang') === currentLang;
 b.classList.toggle('is-active', active);
 b.setAttribute('aria-pressed', active ? 'true' : 'false');
 });
+updateCounterText();
 updateCardLabels();
 window.dispatchEvent(new CustomEvent('post:lang', { detail: { lang: currentLang } }));
 if (persist) {
@@ -491,5 +688,24 @@ if (lbClose && lb) {
 lbClose.addEventListener('click', function () { lb.close(); });
 lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
 }
+wishBtns.forEach(function (btn) {
+btn.addEventListener('click', function () {
+var id = btn.getAttribute('data-wish');
+if (!btn.classList.contains('is-lit')) {
+btn.classList.add('is-lit');
+var glyph = btn.querySelector('.wish-star-glyph');
+if (glyph) glyph.textContent = '⭐';
+litSet.add(id);
+fireSparkleFrom(btn, 28);
+} else {
+fireSparkleFrom(btn, 16);
+}
+updateCounterText();
+if (litSet.size === wishBtns.length && secretEl && !secretEl.classList.contains('is-visible')) {
+secretEl.classList.add('is-visible');
+setTimeout(function () { fireSparkleFrom(secretEl, 70); }, 120);
+}
+});
+});
 })();
 </script>
