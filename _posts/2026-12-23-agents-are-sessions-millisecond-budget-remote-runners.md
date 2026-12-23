@@ -193,7 +193,7 @@ python3 tools/session_budget.py --self-test
 python3 tools/session_budget.py --benchmark --trials 15 --otlp-out /tmp/session-trace.json
 ```
 
-And if you kept a single-tenant `Deployment`, verify in Cloud Monitoring that `sum(agent_runner_active_session_leases{location="europe-west1"}) + sum(agent_runner_pending_session_requests{location="europe-west1"})` returns a real series before dropping `minReplicas` to `0`.
+And if you kept a single-tenant `Deployment`, verify in Cloud Monitoring that `(sum(agent_runner_active_session_leases{location="europe-west1"}) or vector(0)) + (sum(agent_runner_pending_session_requests{location="europe-west1"}) or vector(0))` returns a real series before dropping `minReplicas` to `0`.
 
 Measure cost per merged, test-passing PR—not cost per idle vCPU hour.
 
