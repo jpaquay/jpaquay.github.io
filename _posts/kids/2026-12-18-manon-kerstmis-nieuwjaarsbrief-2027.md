@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Manon : Kerstmis & Nieuwjaarsbrief 2027"
+title: "Manon : Nieuwjaarsbrief 2027"
 subtitle: "18 december 2026 — Schaarbeek, GO! Basisschool Hendrik Conscience"
 date: 2026-12-18 17:30:00 +0100
 cover-img: /assets/img/posts/2026-12-18-manon-kerstmis-2026-hero.webp
@@ -434,6 +434,15 @@ font-size: 0.92rem;
 color: #334155;
 margin: 0 !important;
 }
+.manon-ps {
+margin: 1.35rem 0 0 !important;
+padding-top: 0.85rem;
+border-top: 1px dashed var(--border-hairline, rgba(146, 64, 14, 0.25));
+font-size: 0.9rem;
+line-height: 1.55;
+color: var(--ink-3);
+font-style: italic;
+}
 </style>
 <div class="manon-xmas-wrap" id="manon-xmas-wrap" data-active-lang="nl">
 <div class="manon-lang-row" role="region" aria-label="Taal / Langue">
@@ -574,12 +583,12 @@ margin: 0 !important;
 </div>
 <div class="manon-secret-banner" id="manon-secret-banner" role="status" aria-live="polite">
 <div data-lang="nl">
-<strong>🎄 Alle 5 sterren stralen, Manon!</strong><br>
-Dikke kerstknuffel van papa — deze oranje kaart bewaren we voor altijd. ⭐
+<strong>✨ Alle 5 sterren stralen, Manon!</strong><br>
+Fijne winterzonnewende &amp; dikke knuffel van papa — deze oranje kaart bewaren we voor altijd. ⭐
 </div>
 <div data-lang="fr">
-<strong>🎄 Les 5 étoiles brillent, Manon !</strong><br>
-Gros câlin de Noël de papa — on gardera cette carte orange pour toujours. ⭐
+<strong>✨ Les 5 étoiles brillent, Manon !</strong><br>
+Joyeux solstice d’hiver &amp; gros câlin de papa — on gardera cette carte orange pour toujours. ⭐
 </div>
 </div>
 </div>
@@ -592,14 +601,16 @@ Gros câlin de Noël de papa — on gardera cette carte orange pour toujours. �
 </figure>
 <div class="box-note">
 <div data-lang="nl">
-<strong>Zalige Kerstmis &amp; een heel mooi 2027, Manon. 🎄</strong><br>
+<strong>Fijne winterzonnewende &amp; een heel mooi 2027, Manon. ❄️</strong><br>
 <em>“Wees ook blij met wat je bezit en steek in elke dag wat pit.”</em> — Mooier kan je het nieuwe jaar niet samenvatten.
 </div>
 <div data-lang="fr">
-<strong>Joyeux Noël &amp; une très belle année 2027, Manon. 🎄</strong><br>
+<strong>Joyeux solstice d’hiver &amp; une très belle année 2027, Manon. ❄️</strong><br>
 <em>« Sois heureux de ce que tu as, et mets chaque jour un peu de peps. »</em> — Difficile de mieux résumer la nouvelle année.
 </div>
 </div>
+<p class="manon-ps" data-lang="nl"><strong>P.S.</strong> — Afspraak op <strong>27 december</strong> voor de familieraclette 🧀 : breng grote honger mee, een sterke maag… en warm jullie hersencellen alvast op, want er staat straks een kleine uitdaging klaar op <a href="https://quiz.netdev.be" target="_blank" rel="noopener noreferrer">quiz.netdev.be</a> 😉</p>
+<p class="manon-ps" data-lang="fr"><strong>P.S.</strong> — Rendez-vous le <strong>27 décembre</strong> pour la raclette familiale 🧀 : prévoyez de l’appétit, un estomac en béton… et échauffez vos neurones, un petit défi vous attend bientôt sur <a href="https://quiz.netdev.be" target="_blank" rel="noopener noreferrer">quiz.netdev.be</a> 😉</p>
 </div>
 <script>
 (function () {
