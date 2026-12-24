@@ -29,8 +29,8 @@ layout: page
       {% if site.feed_show_excerpt == false %}
       {% if thumbnail != "" %}
       <div class="post-image post-image-normal">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail" loading="lazy">
+        <a href="{{ post.url | absolute_url }}" aria-label="{{ post.title | strip_html | escape }}">
+          <img src="{{ thumbnail | absolute_url }}" alt="{{ post.title | strip_html | escape }}" loading="lazy" decoding="async">
         </a>
       </div>
       {% endif %}
@@ -53,8 +53,8 @@ layout: page
 
       {% if thumbnail != "" %}
       <div class="post-image post-image-small">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail" loading="lazy">
+        <a href="{{ post.url | absolute_url }}" aria-label="{{ post.title | strip_html | escape }}">
+          <img src="{{ thumbnail | absolute_url }}" alt="{{ post.title | strip_html | escape }}" loading="lazy" decoding="async">
         </a>
       </div>
       {% endif %}
@@ -62,18 +62,24 @@ layout: page
       {% unless site.feed_show_excerpt == false %}
       {% if thumbnail != "" %}
       <div class="post-image post-image-short">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail" loading="lazy">
+        <a href="{{ post.url | absolute_url }}" aria-label="{{ post.title | strip_html | escape }}">
+          <img src="{{ thumbnail | absolute_url }}" alt="{{ post.title | strip_html | escape }}" loading="lazy" decoding="async">
         </a>
       </div>
       {% endif %}
 
       <div class="post-entry">
         {% assign excerpt_length = site.excerpt_length | default: 50 %}
-        {{ post.excerpt | strip_html | truncatewords: excerpt_length }}
-        {% assign excerpt_word_count = post.excerpt | number_of_words %}
+        {% assign raw_excerpt = post.excerpt | strip_html %}
+        {% if raw_excerpt contains '```' %}
+          {% assign safe_excerpt = post.description | default: post.subtitle | default: raw_excerpt | remove: '```text' | remove: '```' %}
+        {% else %}
+          {% assign safe_excerpt = raw_excerpt %}
+        {% endif %}
+        {{ safe_excerpt | strip_html | truncatewords: excerpt_length }}
+        {% assign excerpt_word_count = safe_excerpt | number_of_words %}
         {% if post.content != post.excerpt or excerpt_word_count > excerpt_length %}
-          <a href="{{ post.url | absolute_url }}" class="post-read-more">[Read&nbsp;More]</a>
+          <a href="{{ post.url | absolute_url }}" class="post-read-more" aria-label="Read more: {{ post.title | strip_html | escape }}">[Read&nbsp;More]</a>
         {% endif %}
       </div>
       {% endunless %}

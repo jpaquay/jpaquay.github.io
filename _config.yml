@@ -20,7 +20,7 @@ author: Jerome CG Paquay
 ###############################################
 
 navbar-links:
-  be healthier: "https://health.google/"
+  Google Health: "https://health.google/"
   Resources:
     - markdown: "https://www.markdowntutorial.com/"
     - go Hugo: "https://gohugo.io"

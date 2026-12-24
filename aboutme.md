@@ -1,7 +1,7 @@
 ---
 layout: page
-title: About Jerome Paquay
-subtitle: Enterprise Architect @ Google Cloud • Building trusted relationships & solving tough engineering problems
+title: About Jerome CG Paquay
+subtitle: Customer Engineering Manager & Cloud Architect @ Google Cloud • Building trusted relationships & solving tough engineering problems
 cover-img: /assets/img/ai_act_transparency_provenance_map.webp
 thumbnail-img: /assets/img/author.jpg
 share-img: /assets/img/author.jpg
@@ -62,6 +62,7 @@ readtime: true
     height: 136px;
     object-fit: cover;
     border-radius: 50%;
+    background: #e2e8f0;
     border: 4px solid #1a73e8;
     box-shadow: 0 6px 18px rgba(26, 115, 232, 0.2);
   }
@@ -297,10 +298,10 @@ readtime: true
   <div class="nd-hero-card">
     <div class="nd-hero-main">
       <div class="nd-badge-row">
-        <span class="nd-badge nd-badge-primary">Enterprise Architect @ Google Cloud</span>
+        <span class="nd-badge nd-badge-primary">Customer Engineering Manager &amp; Cloud Architect @ Google Cloud</span>
         <span class="nd-badge nd-badge-verified">Turing Test Verified Human ✓</span>
       </div>
-      <h2 style="margin-top:0;">Hi, I'm Jerome 👋</h2>
+      <h2 style="margin-top:0;">Hi, I'm Jerome CG Paquay 👋</h2>
       <p style="font-size:1.02rem; line-height:1.6; margin-bottom:0.9rem;">
         Building trusted relationships with people by listening to their needs and meeting them where they are in their transformation. Solving tough engineering problems and accelerating organizations to the next step in digitalization.
       </p>
@@ -309,7 +310,7 @@ readtime: true
       </p>
     </div>
     <div class="nd-avatar-box">
-      <img src="/assets/img/author.jpg" alt="Jerome Paquay">
+      <img src="/assets/img/author.jpg" alt="Jerome CG Paquay" width="136" height="136" decoding="async">
       <h4>Handsome Genius ™</h4>
       <p>Brussels, Belgium • 20+ Years in IT</p>
     </div>
@@ -422,7 +423,7 @@ Interactive filterable trait matrix based on human Turing verification:
 
 I’m a passionate technologist with a recognized customer-centric attitude working for over twenty years in IT. I strive to provide my teams with the best solutions taking into account their needs and expectations. This produced dozens of successful projects from launch to landing.
 
-In my role as Enterprise Architect with [Google Cloud](https://cloud.google.com), I design and develop architectures for on-premise and cloud-based systems to solve large global organizations' business requirements. I have a natural leadership that expresses best when organizing cross-functional teams around concrete goals.
+In my role as Customer Engineering Manager &amp; Cloud Architect with [Google Cloud](https://cloud.google.com), I design and develop architectures for on-premise and cloud-based systems to solve large global organizations' business requirements. I have a natural leadership that expresses best when organizing cross-functional teams around concrete goals.
 
 {: .box-note}
 **Cybersecurity for the Quantum Era 🛡️⚡** — Quantum computers are expected to soon break traditional public-key cryptography (`RSA-2048` / `ECC`). Transitioning enterprise systems to Post-Quantum Cryptography (`FIPS 203/204` — `ML-KEM / Kyber` & `Dilithium`) hybrid mode ensures long-term protection against store-now-decrypt-later attacks. Become [crypto-agile](https://cloud.google.com/blog/products/identity-security/how-google-is-preparing-for-a-post-quantum-world).
@@ -559,7 +560,7 @@ Over 20 years of designing scalable architectures and driving digital transforma
 
 <div class="nd-timeline-item">
   <div class="nd-timeline-date">September 2018 – Present</div>
-  <h4>Customer Engineer / Cloud Architect</h4>
+  <h4>Customer Engineering Manager &amp; Cloud Architect</h4>
   <div class="nd-timeline-company">Google Cloud</div>
   <p>Cloud Architect for EU public sector. Partnering with innovative teams to design resilient Google Cloud Platform solutions, solve complex engineering challenges, and accelerate digital maturity.</p>
   <div class="nd-tags">
