@@ -69,7 +69,7 @@
     "redirects": [
       {
         "source": "/go/devfest",
-        "destination": "/garage/?utm_source=slide&utm_medium=qr&utm_campaign=devfest26",
+        "destination": "https://web3.netdev.be/garage/?utm_source=slide&utm_medium=qr&utm_campaign=devfest26",
         "type": 302
       },
       {
@@ -79,7 +79,7 @@
       },
       {
         "source": "/go/gh",
-        "destination": "/garage/?utm_source=github&utm_medium=profile&utm_campaign=readme",
+        "destination": "https://web3.netdev.be/garage/?utm_source=github&utm_medium=profile&utm_campaign=readme",
         "type": 302
       }
     ]

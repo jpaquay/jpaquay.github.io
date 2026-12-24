@@ -1,0 +1,16 @@
+{%- if page.id -%}
+  {%- if page.slug == "go" -%}
+    https://web3.netdev.be/blog/go/
+  {%- else -%}
+    {%- assign rel = page.path | remove_first: "_posts/" | remove: ".markdown" | remove: ".md" | downcase -%}
+    https://web3.netdev.be/blog/{{ rel }}/
+  {%- endif -%}
+{%- elsif page.url == "/" or page.url == "/index.html" or page.url contains "/page" -%}
+  https://web3.netdev.be/blog/
+{%- elsif page.url contains "/aboutme" -%}
+  https://web3.netdev.be/about/
+{%- elsif page.url contains "/tags" -%}
+  https://web3.netdev.be/tags/
+{%- else -%}
+  https://web3.netdev.be{{ page.url | strip_index }}
+{%- endif -%}

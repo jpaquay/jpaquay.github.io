@@ -802,9 +802,9 @@
   <div class="telemetry-bar">
     <div class="telemetry-status">
       <span class="pulse-dot"></span>
-      <span><strong>SYS_NODE:</strong> GH-PAGES // ARCHIVE PORTAL</span>
+      <span><strong>SYS_NODE:</strong> FIREBASE // NETDEV.BE PORTAL</span>
       <span style="color:var(--text-muted);">|</span>
-      <span><strong>TARGET:</strong> web3.netdev.be [HUGO + ASTRO]</span>
+      <span><strong>BLOG:</strong> web3.netdev.be · <strong>AETHER:</strong> v3.netdev.be</span>
       <span style="color:var(--text-muted);">|</span>
       <span id="clock-ticker">00:00:00 UTC</span>
     </div>
@@ -838,10 +838,10 @@
     <!-- Splashy ASCII Banner Header -->
     <header class="portal-header">
       <div>
-        <span class="portal-tag">🏳️‍🌈 ARCHITECTURE MIGRATION GATE • v3.0</span>
-        <h1 class="portal-title">Groovin' vibes, technical notes & Web3 vault</h1>
+        <span class="portal-tag">🏳️‍🌈 /NET/DEV GATEWAY • V3.0</span>
+        <h1 class="portal-title">Groovin' vibes, technical notes &amp; Web3 vault</h1>
         <p class="portal-subtitle">
-          Long-form Jekyll blog posts are migrating to our high-frequency <strong>Hugo + Astro Web3 Engine</strong> at <code>web3.netdev.be</code>.
+          Canonical engineering blog &amp; Garage live at <strong><code>web3.netdev.be</code></strong>; live Aether observatory runs at <strong><code>v3.netdev.be</code></strong>.
         </p>
       </div>
 
@@ -854,8 +854,8 @@
     <!-- Split-Screen Live Deck -->
     <div class="portal-deck">
 
-      <!-- LEFT DECK: LIVE EMBEDDED WEB3 HUGO-ASTRO BLOG PORTAL -->
-      <section class="console-box" aria-label="Live Hugo Astro Web3 Portal Frame">
+      <!-- LEFT DECK: LIVE EMBEDDED V3.NETDEV.BE AETHER PORTAL -->
+      <section class="console-box" aria-label="Live v3.netdev.be Aether Portal Frame">
         <div class="console-header">
           <div class="console-title-group">
             <div class="console-dots">
@@ -863,10 +863,11 @@
               <span class="dot yellow"></span>
               <span class="dot green"></span>
             </div>
-            <span class="console-label">LIVE PORTAL // v3.netdev.be</span>
+            <span class="console-label">LIVE PORTAL // v3.netdev.be (Aether)</span>
           </div>
           <div class="console-toolbar">
-            <a href="https://v3.netdev.be/" target="_self">Open Direct ↗</a>
+            <a href="https://v3.netdev.be/" target="_self">Open v3 Aether ↗</a>
+            <a href="https://web3.netdev.be/" target="_self">Canonical Blog (web3) ↗</a>
             <a href="https://netdev.be/web3/architecture.html" target="_self">Aether Platform Architecture ↗</a>
           </div>
         </div>
@@ -875,7 +876,7 @@
           <iframe
             id="web3-iframe"
             src="https://v3.netdev.be/"
-            title="Hugo-Astro Web3 Blog"
+            title="v3.netdev.be — Aether AI &amp; Cloud Observatory"
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
             sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
@@ -884,17 +885,22 @@
             <span style="font-size:2rem; margin-bottom:8px;">🛰️</span>
             <h3 style="color:var(--border-neon); margin-bottom:6px; font-size:15px;">CROSS-DOMAIN FRAME SHIELD ACTIVE</h3>
             <p style="color:var(--text-muted); font-size:12px; max-width:440px; margin-bottom:14px;">
-              Your browser policy or security shield prevented direct iframe embed of <code>web3.netdev.be</code>. Click below to launch in hyperwarp portal window:
+              Your browser policy or security shield prevented direct iframe embed of <code>v3.netdev.be</code> (Aether). Click below to open v3 Aether or the canonical blog on <code>web3.netdev.be</code>:
             </p>
-            <a href="https://web3.netdev.be/" target="_self" class="warp-hero-btn" style="padding:10px 22px; font-size:13px;">
-              <span>ENGAGE WEB3.NETDEV.BE DIRECTLY</span> <span>🚀</span>
-            </a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+              <a href="https://v3.netdev.be/" target="_self" class="warp-hero-btn" style="padding:10px 22px; font-size:13px;">
+                <span>OPEN V3 AETHER</span> <span>🛰️</span>
+              </a>
+              <a href="https://web3.netdev.be/" target="_self" class="warp-hero-btn" style="padding:10px 22px; font-size:13px;">
+                <span>OPEN WEB3 BLOG</span> <span>🚀</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- RIGHT DECK: LIVE X/TWITTER DISPATCH FEED -->
-      <section class="console-box" aria-label="X Twitter Live Stream">
+      <!-- RIGHT DECK: X DISPATCH SNAPSHOT & CLICK-TO-PLAY YOUTUBE FACADE -->
+      <section class="console-box" aria-label="X Twitter Dispatches Snapshot and Video">
         <div class="console-header">
           <div class="console-title-group">
             <div class="console-dots">
@@ -902,9 +908,10 @@
               <span class="dot yellow"></span>
               <span class="dot green"></span>
             </div>
-            <span class="console-label">X / TWITTER TELEMETRY STREAM (@jpaquay)</span>
+            <span class="console-label">X / @jpaquay · CURATED SNAPSHOT</span>
           </div>
           <div class="console-toolbar">
+            <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);" title="Shown if live X timeline widget is blocked">Snapshot: 2026-12-24</span>
             <a href="#web3-rss-section" title="Jump to live web3.netdev.be blog RSS feed">RSS ↓</a>
             <a href="https://x.com/jpaquay" target="_blank" rel="noopener noreferrer">Follow @jpaquay ↗</a>
           </div>
@@ -914,55 +921,65 @@
           <!-- Official publish.x.com Timeline Embed -->
           <a class="twitter-timeline" href="https://x.com/jpaquay?ref_src=twsrc%5Etfw">Posts by jpaquay</a> <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
 
-          <!-- Static Non-Blocking Fallback Cards (auto-hidden as soon as live X widget renders) -->
+          <!-- Curated Snapshot Cards (explicit dates + links; auto-hidden if live X widget renders) -->
           <div id="x-fallback-stream" style="margin-top: 10px;">
+            <p style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin:0 0 8px 0;">
+              CURATED STATIC SNAPSHOT (AS OF 2026-12-24) · LIVE X TIMELINE LOADS ABOVE WHEN PERMITTED
+            </p>
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • ARCHITECTURE TELEMETRY</span>
-                <span>DISPATCH #17</span>
+                <span>@jpaquay • CANONICAL BLOG</span>
+                <time datetime="2026-12-24">2026-12-24</time>
               </div>
               <p class="x-content">
-                Continuous learning loop active. Shifting thoughts, talks, and cloud-native DevSecOps patterns to our new <span class="x-tag">#Hugo</span> + <span class="x-tag">#Astro</span> Web3 engine at web3.netdev.be ☕🏳️‍🌈
+                Canonical essays on agentic engineering, Goldfish audits, and cloud-native security now live at <a href="https://web3.netdev.be/blog/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be/blog</a> (with full RSS &amp; llms.txt parity).
               </p>
             </article>
 
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • BELGIAN SYSTEM INVARIANTS</span>
-                <span>DISPATCH #16</span>
+                <span>@jpaquay • GARAGE LABS</span>
+                <time datetime="2026-12-18">2026-12-18</time>
               </div>
               <p class="x-content">
-                System Invariant: High-octane Belgian roasted espresso paired with twice-fried ox tallow Belgian frites & authentic Brussels Gaufres = 10x architectural output.
+                13 /net/dev properties (9 public apps + 4 IAP backstage galleries) &amp; 7 interactive engineering simulators live at <a href="https://web3.netdev.be/garage/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be/garage</a>.
               </p>
             </article>
 
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • GCPA ARCHITECT</span>
-                <span>DISPATCH #15</span>
+                <span>@jpaquay • SHELFBOX VISION</span>
+                <time datetime="2026-12-14">2026-12-14</time>
               </div>
               <p class="x-content">
-                Zero Trust / BeyondCorp security verification patterns running smoothly. Security + Performance are non-negotiable foundations of continuous modernization.
+                Read the Pass-0 Gemini Decision 2 bookcase triage write-up or explore the Read-Only Sample Shelf at <a href="https://web3.netdev.be/blog/2026-12-14-shelfbox-gemini-decision-2-pass0-bookcase-vision/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be</a> &amp; <a href="https://shelfbox.netdev.be/" style="color:var(--border-neon); text-decoration:underline;">shelfbox.netdev.be</a>.
               </p>
             </article>
           </div>
 
-          <!-- YOUTUBE MEDIA PLAYER UNDER TWITTER DISPATCHES -->
+          <!-- YOUTUBE CLICK-TO-PLAY FACADE (avoids dark broken autoplay frame) -->
           <div class="youtube-player-card" style="margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:1px;">▶ MEDIA TRANSMISSION // YOUTUBE AUTOPLAY</span>
-              <span style="font-size:10px; color:var(--border-neon); font-family:var(--font-mono);">LIVE FEED</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:1px;">▶ SOUNDTRACK // CLICK TO PLAY (YOUTUBE)</span>
+              <a href="https://www.youtube.com/watch?v=UGtKGX8B9hU" target="_blank" rel="noopener noreferrer" style="font-size:10px; color:var(--border-neon); font-family:var(--font-mono); text-decoration:underline;">Open on YouTube ↗</a>
             </div>
-            <iframe
-              width="100%"
-              height="210"
-              src="https://www.youtube.com/embed/UGtKGX8B9hU?autoplay=1&mute=1&loop=1&playlist=UGtKGX8B9hU"
-              title="YouTube Video Transmission"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              style="border-radius:6px; border:1px solid var(--border-subtle); display:block;">
-            </iframe>
+            <div id="yt-facade-UGtKGX8B9hU" style="position:relative; border-radius:6px; overflow:hidden; border:1px solid var(--border-subtle); background:#0b1120; aspect-ratio:16/9;">
+              <button
+                type="button"
+                id="btn-play-yt"
+                aria-label="Play YouTube video: Le Cafe - Oldelaf | FUTURE"
+                style="all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative;">
+                <img
+                  src="https://i.ytimg.com/vi/UGtKGX8B9hU/hqdefault.jpg"
+                  alt="Le Cafe - Oldelaf | FUTURE — YouTube thumbnail"
+                  loading="lazy"
+                  style="width:100%; height:100%; object-fit:cover; display:block; opacity:0.9;">
+                <span style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:linear-gradient(180deg, rgba(11,17,32,0.15) 0%, rgba(11,17,32,0.72) 100%); color:#f8fafc; text-align:center; padding:12px;">
+                  <span style="width:52px; height:36px; border-radius:10px; background:#dc2626; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,0.45);">▶</span>
+                  <strong style="font-size:12px; font-family:var(--font-mono); letter-spacing:0.4px;">Le Cafe - Oldelaf | FUTURE</strong>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -1043,6 +1060,22 @@
           });
         }
       });
+
+      const ytFacade = document.getElementById('yt-facade-UGtKGX8B9hU');
+      const ytBtn = document.getElementById('btn-play-yt');
+      if (ytFacade && ytBtn) {
+        ytBtn.addEventListener('click', () => {
+          const iframe = document.createElement('iframe');
+          iframe.width = '100%';
+          iframe.height = '100%';
+          iframe.style.cssText = 'width:100%;height:100%;border:0;display:block;';
+          iframe.src = 'https://www.youtube-nocookie.com/embed/UGtKGX8B9hU?autoplay=1&rel=0';
+          iframe.title = 'Le Cafe - Oldelaf | FUTURE (YouTube)';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.allowFullscreen = true;
+          ytFacade.replaceChildren(iframe);
+        });
+      }
 
       // 0. Dark / Light Theme Engine
       const themeToggleBtn = document.getElementById('theme-toggle-btn');

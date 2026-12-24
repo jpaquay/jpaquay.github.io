@@ -481,6 +481,30 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/blog/go/</loc>
+    <lastmod>1970-01-01T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/blog/mbs/1964-12-23-saint-of-souvenirs/</loc>
+    <lastmod>1964-12-23T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/blog/mbs/1957-12-23-the-fork-keeps-coming-back/</loc>
+    <lastmod>1957-12-23T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/blog/words/1956-12-31-obsolescence/</loc>
+    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/tags/jerome-paquay/</loc>
     <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -1497,6 +1521,30 @@
   <url>
     <loc>https://web3.netdev.be/tags/1970s/</loc>
     <lastmod>1971-12-23T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/1960s/</loc>
+    <lastmod>1964-12-23T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/1950s/</loc>
+    <lastmod>1957-12-23T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/gunther-anders/</loc>
+    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/germany/</loc>
+    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
