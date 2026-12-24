@@ -1,0 +1,5 @@
+turns,thread_bytes,thread_est_tokens,cold_prompt_bytes,cold_prompt_est_tokens,cold_request_bytes,prompt_byte_reduction_pct,request_byte_reduction_pct
+10,7441,1959,4613,1214,5219,38.0,29.9
+20,14906,3923,4613,1214,5219,69.1,65.0
+40,29916,7873,4613,1214,5219,84.6,82.6
+60,44941,11827,4613,1214,5219,89.7,88.4
