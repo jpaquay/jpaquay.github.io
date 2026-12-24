@@ -89,15 +89,19 @@ block_ram_buffer_max = "64MiB"
 ```
 
 ```python
-# WHY: Never copy live SQLite WAL files—stage an atomic hot backup and verify before Kopia runs
-src = sqlite3.connect(f"file:{src_path}?mode=ro", uri=True, timeout=30.0)
-dst = sqlite3.connect(dst_path)
-src.backup(dst, pages=-1)
-assert dst.execute("PRAGMA integrity_check;").fetchone()[0] == "ok"
-assert dst.execute("PRAGMA page_count;").fetchone()[0] > 0
+# WHY: Never copy live SQLite WAL files—stage an atomic hot backup, verify, and close cleanly
+import sqlite3
+from contextlib import closing
+
+def stage_sqlite_backup(src_path: str, dst_path: str) -> None:
+    with closing(sqlite3.connect(f"file:{src_path}?mode=ro", uri=True, timeout=30.0)) as src, \
+         closing(sqlite3.connect(dst_path)) as dst:
+        src.backup(dst, pages=-1)
+        assert dst.execute("PRAGMA integrity_check;").fetchone()[0] == "ok"
+        assert dst.execute("PRAGMA page_count;").fetchone()[0] > 0
 ```
 
-**DEV.to Builder Companion:** Full K3s manifests (`StorageClass`, USB PV, 3-zone Garage YAML/TOML, Kopia `CronJob`, POSIX mirror, `age` DR script), bootstrap commands, restore drills, and the failure-modes matrix live in the **DEV.to Builder Companion** (linked in the header once published).
+**DEV.to Builder Companion:** Full K3s manifests (`StorageClass`, USB PV, 3-zone Garage YAML/TOML, Kopia `CronJob`, POSIX mirror, `age` DR script), bootstrap commands, restore drills, and the failure-modes matrix live in the [DEV.to Builder Companion](https://dev.to/jpaquay/78-mib-rf3-s3-on-k3s-complete-garage-v260-kopia-age-backup-build-guide-3m2o).
 {: .box-note}
 
 ---

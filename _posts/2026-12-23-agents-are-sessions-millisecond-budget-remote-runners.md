@@ -76,7 +76,7 @@ For multi-hour sessions that sit idle waiting on review or overnight CI, **GKE P
 
 Teams instinctively blame `model.ttft` until their first trace shows four parallel `/swarm` workers each running a cold `git clone` and cold-spawning six Python `stdio` MCP servers.
 
-Using a zero-dependency Python 3.11+ profiler (`session_budget.py`, `12/12` passing self-tests), I ran **`n = 15` trials** on Linux (`Python 3.13.18`) against a synthetic `400`-file, `120`-commit (`18.96 MB` bare origin) repository over local `file://` pack transport (disabling Git hardlinks so `git-upload-pack` actually streams objects), plus `n = 15` loopback trials comparing cold `stdio` Python subprocess spawn against stateless MCP `2026-07-28` Streamable HTTP `server/discover`:
+Using a zero-dependency Python 3.11+ profiler ([`/downloads/session_budget.py`](/downloads/session_budget.py), `python3 session_budget.py --self-test` → `12/12` passing self-tests, exit `0`), I ran **`n = 15` trials** on Linux (`Python 3.13.18`) against a synthetic `400`-file, `120`-commit (`18.96 MB` bare origin) repository over local `file://` pack transport (disabling Git hardlinks so `git-upload-pack` actually streams objects), plus `n = 15` loopback trials comparing cold `stdio` Python subprocess spawn against stateless MCP `2026-07-28` Streamable HTTP `server/discover`:
 
 | Measured Operation (`n = 15` local trials) | `p50` | `p95` | 4-Worker `/swarm` Footprint | Operational Trade-Off |
 | :--- | :---: | :---: | :---: | :--- |

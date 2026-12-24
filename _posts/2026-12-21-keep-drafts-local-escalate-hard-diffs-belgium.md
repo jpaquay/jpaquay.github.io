@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Keep the Drafts on Your Laptop, Escalate Hard Diffs to Belgium: Hybrid Local + Cloud Routing"
-subtitle: "Running a 35B MoE locally handles small single-module diffs offline—until a cross-module schema edit silently breaks auth. A ~50 ms Python AST post-draft gate for escalating hard diffs to EU cloud."
+subtitle: "Running a 35B MoE locally handles small single-module diffs offline—until a cross-module schema edit silently breaks auth. A ~50 ms Python AST post-draft gate (10/10 synthetic adversarial checks) for escalating hard diffs to EU cloud."
 description: "Stop betting your coding review loop on all-local hallucinations or blind line counts. Build route_task.py—a zero-dependency Python 3.11+ AST and Git diff escalation gate routing bounded diffs to local LiteRT-LM (Qwen4-35B-A3B on port 9379) and escalating auth, SQL migrations, guard removals, and high-complexity diffs to gemini-4-neon on Gemini Enterprise Agent Platform (EU multi-region REP)."
 date: 2026-12-21 14:00:00 +0100
 categories: [AI Agents, Software Engineering, Cloud Architecture, Open Source, Brussels]
@@ -74,7 +74,7 @@ Four deterministic stages run on every invocation:
 
 ## The Policy Core (`route_task.py`)
 
-Zero external packages—strictly Python 3.11+ stdlib (`ast`, `re`, `subprocess`, `urllib.request`):
+Zero external packages—strictly Python 3.11+ stdlib (`ast`, `re`, `subprocess`, `urllib.request`). Excerpt from downloadable [`/downloads/route_task.py`](/downloads/route_task.py) (includes `--self-test` running all 10 adversarial tests):
 
 ```python
 # WHY: Gate diffs on Git footprint, byte ceiling, binary blobs, sensitive paths/DDL/imports,
@@ -101,7 +101,7 @@ if public_sig_changes >= 1 and len(files) >= 2:               # cross-module API
 
 We also exclude `ast.With` from McCabe counting so `with self.assertRaises(...)` tests stay local. If `LiteRT-LM` isn't listening on `:9379`, the CLI exits `3` (`LOCAL_MOE_UNREACHABLE`) rather than leaking drafts silently unless `--allow-cloud-fallback` is set.
 
-**DEV.to Builder Companion:** The full hardened `route_task.py`, self-contained 10-case adversarial `test_route_task.py`, verbatim CLI JSON outputs, `litert-lm import/serve` setup, and failure-mode table live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+**Runnable Download & DEV.to Companion:** Download standalone [`/downloads/route_task.py`](/downloads/route_task.py) (Python 3.11+, 0 deps; run `python3 route_task.py --self-test` to execute all 10 adversarial Git/AST tests locally, exit `0`). Full `litert-lm import/serve` setup, verbatim CLI outputs, and failure-mode table live in the [DEV.to Builder Companion](https://dev.to/jpaquay/building-routetaskpy-deterministic-python-ast-git-diff-routing-between-local-moe-and-belgium-2jlf).
 {: .box-note}
 
 ---
@@ -141,12 +141,15 @@ Base `litert-community/Qwen4-35B-A3B` `.litertlm` weights sit around **`~29.4 GB
 
 ## Your 5-Minute Local Replay Audit
 
-Before downloading 14 GB of weights, replay your last 20 non-merge commits (guarding root commits without a parent):
+Before downloading 14 GB of weights, verify all 10 adversarial tests and replay your last 20 non-merge commits (guarding root commits without a parent):
 
 ```bash
+curl -sSLO https://web3.netdev.be/downloads/route_task.py
+python3 route_task.py --self-test   # 10/10 adversarial Git/AST checks pass (exit 0)
+
 git log -n 20 --no-merges --format=%H | while read -r sha; do
   git rev-parse --verify "${sha}^" >/dev/null 2>&1 || continue
-  python3 tools/route_task.py --repo . --base "${sha}^" --head "${sha}" \
+  python3 route_task.py --repo . --base "${sha}^" --head "${sha}" \
     | python3 -c "import json,sys; d=json.load(sys.stdin); print(f\"{d['route']:9s} f={d['changed_files']} loc={d['changed_loc']:3d} dCC={d['ast_cc_delta']:2d} {d['gate_ms']:5.1f}ms {d['reasons']}\")"
 done
 ```

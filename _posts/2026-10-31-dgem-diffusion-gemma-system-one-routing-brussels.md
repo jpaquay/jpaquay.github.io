@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Stop Asking Your LLM Yes/No Questions: 55ms Diffusion Routing with dgem & Stage 2 Gemini Cascades"
+title: "Yes/No Is a Diffusion Problem: dgem at 55–62ms, Cascading the Rest"
 date: 2026-10-31 08:30:00 +0100
 categories: [AI Agents, Cloud Architecture, SRE, Brussels]
 tags: [dgem, diffusiongemma, decisiongemma, gemma, gemini, sre, diarization, keycloak, ligne-claire, brussels]
@@ -10,8 +10,8 @@ heroImage: /assets/img/posts/2026-10-31-dgem-diffusion-gemma-brussels-hero.webp
 cover-img: /assets/img/posts/2026-10-31-dgem-diffusion-gemma-brussels-hero.webp
 thumbnail-img: /assets/img/posts/2026-10-31-dgem-diffusion-gemma-brussels-hero.webp
 share-img: /assets/img/posts/2026-10-31-dgem-diffusion-gemma-brussels-hero.webp
-subtitle: "From Rue de la Loi's committee habit to a 61.8ms bidirectional diffusion switchboard: how dgem (Decision Diffusion Gemma) handles Support Ticket Triage, Live SRE Evaluation, and Fast Speaker Diarization in a single forward pass."
-description: "Why forcing an autoregressive LLM to emit JSON booleans is the silicon equivalent of convening a 27-delegation Brussels trilogue to approve a semicolon—and how dgem (Decision Diffusion Gemma) evaluates 10 typed policy questions in 61.8ms across Support Triage, SRE Behavioral Evals, and Sub-60ms Speaker Diarization."
+subtitle: "From Rue de la Loi's committee habit to a 55.0–61.8 ms bidirectional diffusion switchboard on 1× RTX PRO 6000 (C=1): how dgem evaluates 1–10 slots in one pass and cascades uncertain slots to Gemini (98.0% accuracy on n=50)."
+description: "Why forcing an autoregressive LLM to emit JSON booleans is like convening a 27-delegation Brussels trilogue to approve a semicolon—and how dgem evaluates 1–10 typed policy slots in 55.0–61.8 ms on 1× RTX PRO 6000 (C=1) before cascading uncertain slots (98.0% accuracy, n=50) across Support Triage, SRE Evals, and Speaker Diarization."
 comments: true
 ---
 

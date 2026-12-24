@@ -35,7 +35,7 @@ Yet spend six weeks running real local and cloud agents against active productio
 ![Belgian Ligne Claire editorial illustration of a dark-steel Brussels European Quarter loading-dock gatehouse in cool winter mist with Jerome CG Paquay holding a steaming espresso doppio beside his parked chalk-white Ahooga e-bike; overhead, a brass mechanical date-stamper suspends a green tag FRESH beside yellowed STALE and red BLOCK tags, while a striped EGRESS barrier halts a rolling ENV crate on a steel conveyor](/assets/img/posts/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress-hero.webp)
 *Early-December morning behind Rue de la Loi: parked beside the Ahooga with an espresso doppio, the loading-dock gatehouse enforces both runtime checks—a brass date-stamper marks valid manifests `FRESH` while stamping drifted ones `STALE` and `BLOCK`, and a striped `EGRESS` barrier halts an unguarded `ENV` crate before it ever reaches the alley.*
 
-**Atelier Note:** This *How-To* for **The Builder** (DevSecOps, AppSec, and platform engineers) is the runtime follow-up to [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) and Part 2 of our **MCP Hygiene Trilogy** alongside [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/). All examples target `cymbal-payments-service` in `europe-west1`.
+**Atelier Note:** This *How-To* for **The Builder** (DevSecOps, AppSec, and platform engineers) is the runtime follow-up to [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) and Part 2 of our **MCP Hygiene Trilogy** alongside [tool-diet-mcp](/2026-12-16-tool-diet-mcp-progressive-context-disclosure/). All synthetic fixtures target `cymbal-payments-service` in `europe-west1`.
 {: .box-note}
 
 ---
@@ -87,34 +87,40 @@ tracks: [src/payments/api.py, deploy/cloudrun.yaml]
 ---
 ```
 
-Instead of asking an LLM to police its own staleness or shell environment, `agent_fence_mcp.py` (zero third-party dependencies, Python 3.11+ stdlib over MCP JSON-RPC 2.0 `--stdio` and blocking Cloud Build CLI) enforces one fail-closed **Tier-0 contract**:
+Instead of asking an LLM to police its own staleness or shell environment, [`/downloads/agent_fence_mcp.py`](/downloads/agent_fence_mcp.py) (zero third-party dependencies, Python 3.11+ stdlib over MCP JSON-RPC 2.0 `--stdio`, `--self-test`, and blocking CI CLI) enforces one fail-closed **Tier-0 contract** (excerpt from `/downloads/agent_fence_mcp.py`):
 
 ```python
 # WHY: Fail closed (exit 2 / BLOCK) on skill TTL expiry, Git ancestry drift,
 # ambient secret inheritance, or unallowlisted outbound hosts before tool dispatch.
-def check_skill_freshness(repo: Path, max_age_days: int = 30) -> dict:
-    """Verify last_verified <= max_age_days AND git rev-list --count
-    <verified_commit>..HEAD -- <tracks> == 0 (never trust filesystem mtimes)."""
-    ...
-
 def build_fenced_env(raw_env: dict[str, str], allow_extra: set[str] | None = None) -> dict[str, str]:
     """Scrub child stdio MCP environments down to SAFE_BASE_ENV + explicit allowlist."""
     allowed = set(SAFE_BASE_ENV) | (allow_extra or set())
     return {k: v for k, v in raw_env.items() if k in allowed}
 
 def evaluate_egress_host(host: str, allowlist: set[str]) -> tuple[bool, str]:
-    """Default-deny egress: block cloud metadata IPs (169.254.169.254),
-    raw IP literals, and any host outside regional allow_hosts."""
-    ...
+    """Default-deny egress: block cloud metadata IPs, raw IPs, and unallowlisted domains."""
+    normalized = host.strip().lower().rstrip(".")
+    if not normalized:
+        return False, "EMPTY_HOST"
+    if normalized in BLOCKED_METADATA_HOSTS:
+        return False, "METADATA_SSRF_BLOCKED"
+    for pattern in allowlist:
+        p = pattern.strip().lower().rstrip(".")
+        if normalized == p or (p.startswith("*.") and normalized.endswith(p[1:])):
+            return True, f"MATCHED:{p}"
+    return False, "HOST_NOT_ALLOWLISTED"
 
-def audit_runtime_posture(repo: Path, allow_hosts: list[str], candidate_urls: list[str] | None = None) -> dict:
-    """Combine freshness + egress checks; emit exposed secret NAMES only (never values)."""
-    ...
+def audit_runtime_posture(repo_path: Path, allow_hosts: list[str], candidate_urls: list[str] | None = None) -> dict:
+    """Combine Git freshness + egress checks; emit exposed secret NAMES only (never values)."""
+    freshness = check_skill_freshness(repo_path)
+    egress = audit_sandbox_egress(dict(os.environ), allow_hosts, candidate_urls, repo_path)
+    verdict = "PASS" if (freshness["verdict"] == "PASS" and egress["verdict"] == "PASS") else "BLOCK"
+    return {"verdict": verdict, "repo": str(repo_path), "freshness": freshness, "egress": egress}
 ```
 
 Three design rules hold this contract together: **zero secret echoing** (diagnostics report variable names only, never values), **real Git ancestry over `mtime`** (checkout timestamps lie; `git rev-list --count` does not), and **one binary for two gates** (`--stdio` locally, `--audit` with `exit 2` in Cloud Build).
 
-**DEV.to Builder Companion:** To keep this Atelier essay focused on architecture and trade-offs, the complete runnable zero-dependency `agent_fence_mcp.py` server, local `--audit` and JSON-RPC 2.0 `--stdio` reproduction harness, `cloudbuild.yaml` gate, `europe-west1` Cloud Run + VPC-SC deployment commands, benchmark table, and failure-modes matrix live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+**Runnable Download & DEV.to Companion:** Download standalone [`/downloads/agent_fence_mcp.py`](/downloads/agent_fence_mcp.py) (Python 3.11+, 0 deps; run `python3 agent_fence_mcp.py --self-test` for `5/5` fail-closed security tests, exit `0`). Full `cloudbuild.yaml`, Cloud Run + VPC-SC commands, and failure-modes matrix live in the [DEV.to Builder Companion](https://dev.to/jpaquay/building-agent-fence-mcp-a-zero-dependency-git-skill-freshness-runtime-egress-gate-in-python-8p8).
 {: .box-note}
 
 ---
@@ -136,7 +142,13 @@ A user-space Python MCP gate is fast, readable, and kills the two most common op
 
 ## Railway Tracks to Compass: Your 15-Minute Loading-Dock Audit
 
-1. **Audit your ambient shell (3 min):** Run `python3 agent_fence_mcp.py . --audit --allow-host=*.europe-west1.run.app` from your coding terminal and inspect `ambient_secret_names`.
+```bash
+curl -sSLO https://web3.netdev.be/downloads/agent_fence_mcp.py
+python3 agent_fence_mcp.py --self-test                          # 5/5 security checks (exit 0)
+python3 agent_fence_mcp.py . --allow-host=*.europe-west1.run.app # exit 0 PASS / exit 2 BLOCK
+```
+
+1. **Audit your ambient shell (3 min):** Run `python3 agent_fence_mcp.py . --allow-host=*.europe-west1.run.app` from your coding terminal and inspect `ambient_secret_names`.
 2. **Pin `tracks:` on your riskiest skill (7 min):** Add `last_verified`, `max_age_days: 30`, `verified_commit`, and 2–3 dependent files to one deployment `SKILL.md`; touch a tracked file on a scratch branch and watch it exit **`2` (`CODE_DRIFT`)**.
 3. **Lock remote egress (5 min):** On every `europe-west1` MCP service, verify `--no-allow-unauthenticated`, `--vpc-egress=all-traffic`, and `--set-secrets=...`—paired with **Model Armor** and **Semantic Governance**.
 
@@ -155,4 +167,4 @@ Good platform security is rarely glamorous. Pin your skills at the front lobby w
 - **incident.io:** [Runbooks rot. Your agent's skills will too.](https://incident.io/blog/runbooks-rot-your-agents-skills-will-too) · **WorkOS:** [Why Workato wraps agents in deterministic workflows](https://workos.com/blog/workato-deterministic-workflows-for-agents)
 - **Google Developers Blog:** [Semantic governance policies](https://developers.googleblog.com/did-the-user-ask-for-this-securing-ai-agents-against-intent-hijacking-with-semantic-governance-policies/) · [Token Misuse in Agent Anomaly Detection](https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/) · [Internal Cloud Run MCP servers with Gemini Enterprise](https://developers.googleblog.com/how-to-securely-connect-internal-cloud-run-mcp-servers-to-gemini-enterprise/)
 - **Security & Sandboxing:** [Boxd: MicroVM vs. container](https://boxd.sh/blog/microvm/) · [Infisical: AI Agent Identity Growth](https://infisical.com/blog/ai-agent-identity-growth-2026) · [GitGuardian: OWASP Top 10 for Agentic Applications 2026](https://blog.gitguardian.com/owasp-top-10-agentic-applications/)
-- **Companion Atelier reads:** [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) · [Tear Down the Scaffolding](/2026-11-26-agent-harness-ablation-playbook/) · [IAP Proxy Guard](/2026-09-20-cloud-security-baselining-gcp-waf-iap-proxy-guard-codemender/)
+- **Companion Atelier reads:** [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [tool-diet-mcp](/2026-12-16-tool-diet-mcp-progressive-context-disclosure/) · [Tear Down the Scaffolding](/2026-11-26-agent-harness-ablation-playbook/) · [IAP Proxy Guard](/2026-09-20-cloud-security-baselining-gcp-waf-iap-proxy-guard-codemender/)

@@ -4,7 +4,6 @@ title: "Pass 0 Before Pixels: Teaching ShelfBox to Read 370 Comic Spines with Ge
 subtitle: "From 23.5% recall and two JSON crashes to 72.0% Union F1 (and 91%+ on single shelves): pairing a ~1s zero-output-token Gemini Decision 2 triage gate with adaptive 24%-overlap tiling in Go and SQLite FTS5."
 description: "Why sending dense Franco-Belgian bookcase photos straight to a generative VLM drops spines and truncates JSON—and how adding a zero-output-token Gemini Decision 2 Pass 0 gate, 24%-overlap horizontal tiling, modulo-10/11 ISBN guards, and count-aware SQLite deduplication lifted ShelfBox from 23.5% recall to 72.0% F1."
 date: 2026-12-14 08:30:00 +0100
-permalink: /2026-12-18-shelfbox-gemini-decision-2-pass0-bookcase-vision/
 categories: [AI Agents, Software Engineering, Computer Vision, Go, Brussels]
 tags: [jerome-paquay, software-engineering, computer-vision, gemini, decision-models, golang, sqlite, brussels, belgium, europe, parcours-bd, ligne-claire]
 author: Jerome CG Paquay

@@ -1,10 +1,9 @@
 ---
 layout: post
 title: "Stop Drowning Your Agent in Tool Schemas: Shipping tool-diet-mcp"
-subtitle: "Loading 60+ static MCP schemas on turn zero wastes context tokens and triggers tool-selection errors. A zero-dependency Python 2-tool proxy for progressive disclosure—and the 5-tool rule for skipping it."
-description: "Frontloading 50-100+ static MCP JSON tool schemas on turn zero triggers context rot before your agent reads the ticket. Build tool-diet-mcp—a zero-dependency Python 3.11+ progressive-disclosure proxy exposing discover_tools and call_scoped_tool—cutting 60-tool turn-0 payloads by 98.2% on Google Cloud (europe-west1)."
+subtitle: "Loading 60+ static MCP schemas on turn zero wastes context tokens and triggers tool-selection errors. A zero-dependency Python 2-tool proxy cutting synthetic 60-tool turn-0 payloads 96.6–99.4% depending on schema verbosity—and the 5-tool rule for skipping it."
+description: "Frontloading 50-100+ static MCP JSON tool schemas on turn zero triggers context rot before your agent reads the ticket. Download and run tool_diet_mcp.py—a zero-dependency Python 3.11+ progressive-disclosure proxy exposing discover_tools and call_scoped_tool—cutting synthetic 60-tool turn-0 payloads 96.6–99.4% depending on catalog verbosity on Google Cloud (europe-west1)."
 date: 2026-12-16 19:30:00 +0100
-permalink: /2026-12-17-tool-diet-mcp-progressive-context-disclosure/
 categories: [AI Agents, Software Engineering, Cloud Architecture, Open Source, Brussels]
 tags: [jerome-paquay, software-engineering, cloud-computing, cybersecurity, 2020s, brussels, belgium, europe, ai-agents, mcp, context-engineering, cloud-run, ligne-claire]
 author: Jerome CG Paquay
@@ -18,7 +17,7 @@ social-share: true
 readtime: true
 ---
 
-> **Quick Answer:** **Loading 60+ static MCP tool schemas on turn zero wastes context tokens and degrades tool selection ("context rot").** `tool-diet-mcp` is a zero-dependency Python 3.11+ MCP proxy exposing just **two meta-tools** (`discover_tools` and `call_scoped_tool`), injecting full JSON schemas on demand only for the 2–4 tools a task actually needs—cutting a 60-tool turn-0 payload by **98.2%** (`12,170` → `217` tokens).
+> **Quick Answer:** **Loading 60+ static MCP tool schemas on turn zero wastes context tokens and degrades tool selection ("context rot").** [`tool_diet_mcp.py`](/downloads/tool_diet_mcp.py) is a zero-dependency Python 3.11+ MCP proxy exposing just **two meta-tools** (`discover_tools` and `call_scoped_tool`), unlocking full JSON schemas on demand—cutting synthetic 60-tool turn-0 payloads **`96.6%–99.4%`** depending on catalog verbosity (`~405 B` to `~1.6 KB/tool`, using `ceil(utf8_bytes / 3.8)`).
 
 ## The Cabinetmaker's Bench and the 60-Wrench Mistake
 
@@ -66,7 +65,7 @@ Keep the discovery router local and deterministic (`stdio`), and enforce identit
 
 ## The 2-Tool Contract: How `tool-diet-mcp` Works
 
-Instead of shipping 60 static definitions on turn zero, `tool_diet_mcp.py` (zero dependencies, Python 3.11+ stdlib over [MCP JSON-RPC 2.0 `2025-03-26`](https://modelcontextprotocol.io/specification/2025-03-26)) exposes only a tiny **two-tool contract** and enforces fail-closed dispatch locally:
+Instead of shipping 60 static definitions on turn zero, [`/downloads/tool_diet_mcp.py`](/downloads/tool_diet_mcp.py) (zero dependencies, Python 3.11+ stdlib over [MCP JSON-RPC 2.0 `2025-03-26`](https://modelcontextprotocol.io/specification/2025-03-26)) exposes only a tiny **two-tool contract** (`discover_tools`, `call_scoped_tool`), includes a built-in synthetic 60-tool benchmark plus `--self-test` (`9/9` pass) and `--upstream-cmd` forwarding, and enforces fail-closed dispatch locally (excerpt from `/downloads/tool_diet_mcp.py`):
 
 ```python
 # WHY: Collapse turn-0 tools/list to 2 meta-tools (~217 tokens) and unlock
@@ -75,23 +74,29 @@ META_TOOLS = ["discover_tools", "call_scoped_tool"]
 
 class ToolDietProxy:
     def discover_tools(self, intent: str, limit: int = 3) -> dict:
-        """Score local catalog (name 3x, tags 2x, description 1x) via TF-IDF,
-        unlock top-k (max 5) schemas into self.scoped, and return them."""
-        ...
+        k, q = max(1, min(int(limit), 5)), _tok(intent)
+        scored = [
+            (sum((1.0 + math.log(c[t])) * self._idf.get(t, 0.0) for t in q if t in c), name)
+            for name, c in self._docs.items()
+        ]
+        hits = [name for score, name in sorted(scored, key=lambda x: (-x[0], x[1]))[:k] if score > 0]
+        self.scoped.update(hits)
+        return {"intent": intent, "catalog_size": len(self.catalog), "tools": [self.catalog[h] for h in hits]}
 
     def call_scoped_tool(self, name: str, arguments: dict) -> dict:
-        """Fail closed before any network hop to europe-west1 Cloud Run."""
+        if name not in self.catalog:
+            return {"ok": False, "error": "UNKNOWN_TOOL"}
         if name not in self.scoped:
             return {"ok": False, "error": "TOOL_NOT_DISCOVERED"}
-        missing = [k for k in self.required_args(name) if k not in arguments]
+        missing = [k for k in self.catalog[name].get("inputSchema", {}).get("required", []) if k not in arguments]
         if missing:
             return {"ok": False, "error": "MISSING_REQUIRED_ARGS", "missing": missing}
-        return self.dispatcher(name, arguments)
+        return {"ok": True, "tool": name, "result": self.dispatcher(name, arguments)}
 ```
 
 Notice the separation of duties: `tool-diet-mcp` shrinks active context and catches unscoped or malformed calls locally, while real authorization and network isolation stay enforced at the regional **Cloud Run** perimeter in Belgium (`--region=europe-west1 --ingress=internal --no-allow-unauthenticated`).
 
-**DEV.to Builder Companion:** To keep this Atelier essay focused on architecture and trade-offs, the complete runnable zero-dependency `tool_diet_mcp.py` server, live JSON-RPC 2.0 `stdio` wire trace, `gcloud run deploy` perimeter manifest, MCP client wiring, and automated benchmark/reproduction harness live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+**Runnable Download & DEV.to Companion:** Download standalone [`/downloads/tool_diet_mcp.py`](/downloads/tool_diet_mcp.py) (Python 3.11+, 0 deps; supports `--self-test`, `--benchmark`, `--catalog your.json`, and `--stdio --upstream-cmd`). Full wire traces and Cloud Run perimeter commands live in the [DEV.to Builder Companion](https://dev.to/jpaquay/building-tool-diet-mcp-a-zero-dependency-progressive-disclosure-mcp-proxy-in-python-982-turn-0-2g93).
 {: .box-note}
 
 ---
@@ -107,11 +112,18 @@ Progressive disclosure adds **one extra model turn** (`discover_tools`) before t
 | **`15–100+` multi-server tools** (payments + Cloud Run + GitHub + BigQuery + SRE) | **Yes** | Cuts turn-0 schemas **`96%–98.2%`**, keeps only 2–4 relevant schemas in active attention, and blocks unscoped calls deterministically |
 | **Hard security authorization boundary** | **No (pair with Trilogy)** | A local scope set prevents accidental mis-calls, not malicious code—pair with `mcp-skill-guard`, `agent-fence-mcp`, and Cloud Run IAM / `VPC-SC` |
 
-> **Benchmark Honesty Note:** Measured locally on Linux (`Python 3.13.18`) against a realistic 60-tool `cymbal-payments-service` + Google Cloud + GitHub catalog with **6/6 passing automated tests** (verifying `TOOL_NOT_DISCOVERED` fail-closed denial, `MISSING_REQUIRED_ARGS` validation, JSON-RPC 2.0 `stdio` handshake, and schema-tax audit). Observed results: turn-0 payload shrank from **`46,245 B` (`12,170` est. tokens) → `823 B` (`217` est. tokens, `-98.2%`)**; 10-turn uncached schema burden dropped **`121,700` → `8,191` tokens (`-93.3%`)**; warm `stdio` JSON-RPC 2.0 discovery latency over **`n = 25`** calls was **`p50 = 0.58 ms` / `p95 = 0.91 ms`** (cold CLI audit `n = 10`: `p50 = 95.1 ms` / `p95 = 110.9 ms`); lexical TF-IDF scored **`10/10` Top-1 and Top-3 recall** across 10 multi-domain intents. Note that real-world LLM end-to-end tool-selection accuracy depends on your model and query phrasing—if engineers write vague intents, pair TF-IDF with hybrid embeddings or curated tool tags.
+> **Benchmark Honesty Note:** Turn-0 percentage reduction is a **property of your catalog's schema verbosity and the `ceil(utf8_bytes / 3.8)` token estimator**, not a fixed constant of the proxy. Running the downloadable [`/downloads/tool_diet_mcp.py`](/downloads/tool_diet_mcp.py) (`Python 3.13.18`, **`9/9`** passing `--self-test` checks + live `--stdio` JSON-RPC) against its built-in compact 60-tool synthetic catalog (`avg 405.1 B/tool`) yields **`24,303 B` (`6,396` est. tok) → `823 B` (`217` est. tok, `-96.6%` turn-0)**, `10/10` Top-1/Top-3 recall, and `p50 = 1.20 ms / p95 = 2.30 ms` including index build (`n = 25`); fatter 60-tool catalogs (`~770 B/tool` in the chart above → `-98.2%`, or `~1.6 KB/tool` → `-99.4%`) scale proportionally. Three boundaries always apply: (1) turn-0 reduction is **not** total savings (discovery costs 1 model turn and unlocked schemas enter active context, so `<= 5` tools skip the proxy); (2) `10/10` recall uses hand-written intents matching tool vocabulary—evaluate vague, held-out intents on your real catalog; (3) without `--upstream-cmd`, `call_scoped_tool` returns a labelled echo stub (`"stub": true`).
 
 ---
 
 ## Railway Tracks to Compass: Your 15-Minute Context Diet
+
+```bash
+curl -sSLO https://web3.netdev.be/downloads/tool_diet_mcp.py
+python3 tool_diet_mcp.py --self-test               # 9/9 checks pass (exit 0)
+python3 tool_diet_mcp.py --benchmark               # synthetic 60-tool sweep + latency
+python3 tool_diet_mcp.py --catalog catalog.json    # measure YOUR OWN tools/list export
+```
 
 1. **Measure your current turn-0 bill (3 min):** Export the JSON output of your agent's connected `tools/list` responses and run `python3 tool_diet_mcp.py --catalog catalog.json`. Most teams are surprised to find `10k–30k` schema tokens sitting silently before turn one.
 2. **Apply the 5-tool split (7 min):** Keep tiny core servers (`<= 5` tools) wired directly, and wrap sprawling SaaS/cloud catalogs (`15+` tools) behind `tool-diet-mcp` with crisp verb-led descriptions and domain tags.

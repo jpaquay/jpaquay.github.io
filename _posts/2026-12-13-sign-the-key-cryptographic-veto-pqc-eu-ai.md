@@ -95,7 +95,7 @@ def evaluate_unwrap(req: dict, *, hsm_reachable: bool = True) -> dict:
 
 Pair this evaluator with Terraform locking `gcp.resourceLocations` to `["in:europe-west1-locations", "in:europe-west4-locations"]` and an `EXTERNAL_VPC` crypto key, and auditors inspect a deterministic `VETO_KAJ_POLICY_DENIED` receipt rather than slide bullets.
 
-**DEV.to Builder Companion:** The full runnable Terraform stack (`gcp.resourceLocations`, `google_kms_ekm_connection`, KAJ allowlist, Confidential GKE `SEV_SNP`), complete zero-dependency Python `ekm_kaj_gate.py` simulator with 9 negative tests, loopback benchmark harness, and failure-mode runbook live in the dedicated **DEV.to Builder Companion** (linked once published).
+**Runnable Download & DEV.to Companion:** Download standalone [`/downloads/ekm_kaj_gate.py`](/downloads/ekm_kaj_gate.py) (Python 3.11+, 0 deps; run `python3 ekm_kaj_gate.py --test --benchmark` for all 9 negative veto checks, exit `0`). Full Terraform stack (`gcp.resourceLocations`, `google_kms_ekm_connection`, KAJ allowlist, Confidential GKE `SEV_SNP`) and failure-mode runbook live in the [DEV.to Builder Companion](https://dev.to/jpaquay/building-a-fail-closed-eu-ai-cryptographic-veto-terraform-ekmkaj-confidential-gke-python-l7-44ai).
 {: .box-note}
 
 ---
@@ -118,7 +118,7 @@ A fail-closed cryptographic veto carries real blast radius. Deploy it where regu
 ## Your 20-Minute Cloud Shell Sovereignty Audit
 
 1. **Audit location locks and grounding flags (5 min):** Run `gcloud org-policies describe gcp.resourceLocations --project=PROJECT_ID` and scan manifests for `google_search` or unpinned external tools.
-2. **Run the negative veto suite locally (7 min):** Execute `python3 ekm_kaj_gate.py --test --benchmark` from the DEV.to companion and verify all 9 fail-closed denials.
+2. **Run the negative veto suite locally (7 min):** Download and run [`ekm_kaj_gate.py`](/downloads/ekm_kaj_gate.py) (`curl -sSLO https://web3.netdev.be/downloads/ekm_kaj_gate.py && python3 ekm_kaj_gate.py --test --benchmark`) and verify all 9 fail-closed denials (`exit 0`).
 3. **Shadow-log KAJ codes before enforcing (8 min):** Enable KAJ logging on a staging `europe-west1` key ring for one week across **Agent Platform** jobs before locking Terraform `allowed_access_reasons`.
 
 ---

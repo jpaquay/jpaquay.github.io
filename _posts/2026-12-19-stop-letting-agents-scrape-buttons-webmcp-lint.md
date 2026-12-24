@@ -30,7 +30,7 @@ Yet that is how most teams wire browser agents into their own web apps today. We
 ![Belgian Ligne Claire bright morning illustration along the Brussels Maritime Canal docks with ochre brick warehouses: left quay shows unlabeled crates and blindfolded cranes guessing which crate to lift, right quay shows numbered cobalt-and-ivory loading bays stenciled WEBMCP beside an iron table where Jerome CG Paquay sits with an espresso doppio and an open sticker-covered laptop](/assets/img/posts/2026-12-19-stop-letting-agents-scrape-buttons-webmcp-lint-hero.webp)
 *Saturday morning by the Brussels Maritime Canal: blindfolded cranes guessing over unlabeled crates on the left quay, stenciled WebMCP bays on the right.*
 
-**Atelier Note:** This *How-To* for **The Builder** extends our MCP Hygiene stack from backend servers into the browser tab. Pair `webmcp-lint` with [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) (SHA-256 pinning), [agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) (Git freshness & runtime egress confinement), and [tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) (progressive schema disclosure). All production examples target `cymbal-checkout-api` in `europe-west1`.
+**Atelier Note:** This *How-To* for **The Builder** extends our MCP Hygiene stack from backend servers into the browser tab. Pair `webmcp-lint` with [mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) (SHA-256 pinning), [agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) (Git freshness & runtime egress confinement), and [tool-diet-mcp](/2026-12-16-tool-diet-mcp-progressive-context-disclosure/) (progressive schema disclosure). All synthetic fixtures target `cymbal-checkout-api` in `europe-west1`.
 {: .box-note}
 
 ---
@@ -67,7 +67,7 @@ Never treat client-side HTML attributes as a security perimeter. Use WebMCP as t
 
 ## How `webmcp-lint` Audits Frontends with Zero Dependencies
 
-`webmcp_lint.py` uses strictly the **Python 3.11+ standard library** (`html.parser.HTMLParser`, `re`, `json`, `pathlib`)—no headless Chrome, no Node packages—and runs both as a CI linter (`--target`) and as a JSON-RPC 2.0 `stdio` MCP server (`--stdio`):
+[`webmcp_lint.py`](/downloads/webmcp_lint.py) uses strictly the **Python 3.11+ standard library** (`html.parser.HTMLParser`, `re`, `json`, `pathlib`)—no headless Chrome, no Node packages—and runs as a CI linter (`--target`), built-in self-test suite (`--self-test`, `20/20` fixtures), or JSON-RPC 2.0 `stdio` MCP server (`--stdio`, `2025-03-26`). Excerpt of the parser core from [`/downloads/webmcp_lint.py`](/downloads/webmcp_lint.py):
 
 ```python
 # WHY: Track HTML tag stacks (void-tag safe) instead of naive regexes so benign
@@ -95,7 +95,7 @@ Four deterministic checks run on every file:
 - **`WEBMCP_HIDDEN_PROMPT_INJECTION` (`CRITICAL`):** Override, hijack, tool-coercion, or zero-width strings hidden inside `display:none`, `opacity:0`, `font-size:0`, `aria-hidden="true"`, `input[type=hidden]`, or HTML comments—while benign `sr-only` labels and CSRF tokens pass untouched.
 - **`WEBMCP_UNGUARDED_MUTATION` (`CRITICAL` / `HIGH`):** Destructive or financial mutations (`POST`/`DELETE`, `checkout`, `charge`, `refund`, `delete`) enabling `toolautosubmit` or omitting `data-semantic-policy` / `confirmationRequired: true`.
 
-**DEV.to Builder Companion:** The full runnable zero-dependency `webmcp_lint.py` (CLI + MCP `stdio` server), 12-fixture reproduction harness, wire trace, Cloud Build YAML, and edge-case failure modes live in the dedicated **DEV.to Builder Companion** (linked in the post header once published).
+**Runnable Download & DEV.to Companion:** Download standalone [`/downloads/webmcp_lint.py`](/downloads/webmcp_lint.py) (Python 3.11+, 0 deps; run `python3 webmcp_lint.py --self-test` for `20/20` checks, exit `0`). Full Cloud Build YAML, MCP wire trace, and failure-mode matrix live in the [DEV.to Builder Companion](https://dev.to/jpaquay/building-webmcp-lint-zero-dependency-python-cli-mcp-auditor-for-typed-webmcp-browser-tools-pk7).
 {: .box-note}
 
 ---
@@ -112,13 +112,19 @@ Typed WebMCP contracts do not replace every browser automation loop. Know cleanl
 | **Canvas / WebGL / diagram editors** | **Hybrid only** | Expose coarse document actions via WebMCP (`export_svg`), keep visual inspection for spatial layout. |
 | **Dynamic runtime prompt injection in DB/API rows** | **No — pair with Model Armor** | Static HTML linting audits templates pre-deploy; **Model Armor** must inspect live runtime payloads. |
 
-> **Benchmark Honesty Note:** Measured locally on Linux (`Python 3.13.18`) across **`n = 12`** synthetic `cymbal-checkout-api` HTML/JS fixtures (`4` clean controls with benign `aria-hidden="true"`, `sr-only`, and `csrf_token` hidden inputs; `8` defective fixtures covering missing contracts, incomplete attrs, `display:none`/`opacity:0`/`aria-hidden`/comment/hidden-input/zero-width prompt injections, unguarded `toolautosubmit` charges, and untyped imperative deletion). Observed receipts: **`8/8` (`100%`)** defective fixtures caught (`10` blocking, `11` total findings across `10` tools) with **`4/4` (`0` false positives)** clean controls passing; CLI exit codes **`0`** (clean) and **`2`** (violation); in-process 12-file scan (`n = 50`) **`p50 = 3.44 ms` / `p95 = 4.27 ms`**; cold CLI subprocess (`n = 20`) **`p50 = 92.4 ms` / `p95 = 108.2 ms`**; warm `stdio` MCP `tools/call` (`n = 25`) **`p50 = 0.37 ms` / `p95 = 0.53 ms`**. End-to-end **live browser click-loop vs. WebMCP token and step savings** are intentionally *not* fabricated here: real savings depend on DOM weight, screenshot resolution, Chromium flags, and model vision pricing—measure them directly against your own staging checkout funnel.
+> **Benchmark Honesty Note:** Measured locally on Linux (`Python 3.13.18`) across synthetic `cymbal-checkout-api` HTML/JS fixtures via [`/downloads/webmcp_lint.py`](/downloads/webmcp_lint.py) (`--self-test`: **`20/20`** passing — `4` clean controls with benign `aria-hidden="true"`, `sr-only`, and `csrf_token` hidden inputs plus `16` defective/adversarial probes covering missing contracts, hidden-DOM/off-screen/transparent CSS, `sr-only` injection loophole, attribute payloads, `/transfer`, `formaction`, mutating `GET`, concatenated `registerTool` names, and closed `<details>`/`<template>`; CLI exit `0`/`2` and `--stdio` JSON-RPC verified). Timing receipts on the original 12-file suite (`n = 50` in-process): **`p50 = 3.44 ms` / `p95 = 4.27 ms`**; cold CLI (`n = 20`) **`p50 = 92.4 ms` / `p95 = 108.2 ms`**; warm `stdio` (`n = 25`) **`p50 = 0.37 ms` / `p95 = 0.53 ms`**. **Boundary:** static HTML/JS audit only—no JS execution or live CSS cascade; clean ≠ safe. Live browser click-loop vs. WebMCP token savings are intentionally *not* fabricated here.
 
 ---
 
 ## Your 15-Minute Cloud Shell Contract Audit
 
 Run a baseline audit on any built frontend directory (`dist/`, `public/`, or server templates) right inside **Cloud Shell**:
+
+```bash
+curl -sSLO https://web3.netdev.be/downloads/webmcp_lint.py
+python3 webmcp_lint.py --self-test          # 20/20 fixtures pass (exit 0)
+python3 webmcp_lint.py --target ./dist      # exit 0 clean / exit 2 blocking finding
+```
 
 1. **Inventory click traps (4 min):** Run `python3 webmcp_lint.py --target ./dist` and count how many `POST`/`DELETE` forms lack `toolname` or a confirmation policy.
 2. **Contract your top two flows (6 min):** Annotate one read-only search form (`toolname`, `tooldescription`, `toolparamdescription`) and one guarded checkout mutation (`data-semantic-policy`, without `toolautosubmit`), then confirm exit `0`.
@@ -139,4 +145,4 @@ Clean agent infrastructure looks just like a disciplined wharf: stenciled bays, 
 - **W3C Web Machine Learning Community Group:** [WebMCP Draft Specification](https://webmachinelearning.github.io/webmcp/) · [GitHub Repository](https://github.com/webmachinelearning/webmcp)
 - **Model Context Protocol Specification:** [MCP Protocol 2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26)
 - **Google Developers Blog:** [How to securely connect internal Cloud Run MCP servers to Gemini Enterprise](https://developers.googleblog.com/how-to-securely-connect-internal-cloud-run-mcp-servers-to-gemini-enterprise/)
-- **Companion MCP Hygiene & Atelier reads:** [Never curl | bash a Stranger's Repo: Shipping mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [Runbooks Rot, and So Do Agent Skills: Shipping agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) · [Stop Drowning Your Agent in Tool Schemas: Shipping tool-diet-mcp](/2026-12-17-tool-diet-mcp-progressive-context-disclosure/) · [Test the Scale on Tuesday: Catching Silent Model Drift Before Your Agent Ships](/2026-12-15-test-the-scale-canary-eval-model-drift/)
+- **Companion MCP Hygiene & Atelier reads:** [Never curl | bash a Stranger's Repo: Shipping mcp-skill-guard](/2026-11-21-mcp-skill-guard-supply-chain-auditor/) · [Runbooks Rot, and So Do Agent Skills: Shipping agent-fence-mcp](/2026-12-05-agent-fence-mcp-skill-freshness-runtime-egress/) · [Stop Drowning Your Agent in Tool Schemas: Shipping tool-diet-mcp](/2026-12-16-tool-diet-mcp-progressive-context-disclosure/) · [Test the Scale on Tuesday: Catching Silent Model Drift Before Your Agent Ships](/2026-12-15-test-the-scale-canary-eval-model-drift/)
