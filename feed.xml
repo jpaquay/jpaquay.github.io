@@ -14,7 +14,11 @@ layout: null
     <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
     <atom:link href="{{ 'feed.xml' | absolute_url }}" rel="self" type="application/rss+xml" />
     {% assign excerpt_length = site.excerpt_length | default: 50 %}
-    {% for post in site.posts limit:30 %}
+    {% assign feed_count = 0 %}
+    {% for post in site.posts %}
+      {% unless post.path contains 'kids/' or post.tags contains 'kids' or post.tags contains 'family' %}
+        {% if feed_count < 30 %}
+          {% assign feed_count = feed_count | plus: 1 %}
       <item>
         <title>{{ post.title | strip_html | xml_escape }}</title>
         <description>
@@ -25,6 +29,8 @@ layout: null
         <link>{{ post.url | absolute_url }}</link>
         <guid isPermaLink="true">{{ post.url | absolute_url }}</guid>
       </item>
+        {% endif %}
+      {% endunless %}
     {% endfor %}
   </channel>
 </rss>

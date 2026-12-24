@@ -1,6 +1,10 @@
 /**
- * Netdev / Paquay Unified Estate Analytics Loader (nd-analytics.js v4.1)
+ * Netdev / Paquay Unified Estate Analytics Loader (nd-analytics.js v4.2)
  * -----------------------------------------------------------------------------
+ * Account : Netdev.be (5386301)
+ * Property: "http://netdev.be - GA4" (properties/351416548)
+ * BigQuery: netdev-edge.analytics_351416548 (europe-west1, Daily + Streaming)
+ *
  * Single-Stream-Per-Estate Routing (Zero Double-Counting):
  *   1. *.netdev.be   -> Stream 4459211697  | G-YQNYQKCE0D | estate_domain="netdev"
  *   2. *.paquay.org  -> Stream 16572950273 | G-S6LZX88H8G | estate_domain="paquay"
@@ -15,6 +19,8 @@
  *   - DebugView: visit ?nd_debug=1 to enable GA4 DebugView mode.
  *   - DOM Safety: document.createElement & textContent only (zero innerHTML).
  *   - Zero PII: allow-listed event names & param keys; values sanitized to [a-z0-9_./:-].
+ *   - Subdomain Clarity: gtag('set', baseParams) + content_group = canonicalHost +
+ *     explicit manual initial page_view (fixes missing params on paquay.org).
  */
 (function () {
   'use strict';
@@ -41,34 +47,22 @@
   var CONSENT_COOKIE = 'nd_consent';
   var INTERNAL_COOKIE = 'nd_internal';
 
-  // Logical classification of *.netdev.be hosts (all routed to single G-YQNYQKCE0D stream)
+  // Logical classification of public *.netdev.be hosts (single G-YQNYQKCE0D stream)
   var NETDEV_HOST_CATALOG = {
-    'netdev.be':            { section: 'netdev',  surface: 'apex' },
-    'www.netdev.be':        { section: 'netdev',  surface: 'apex' },
-    'blog.netdev.be':       { section: 'netdev',  surface: 'blog' },
-    'v3.netdev.be':         { section: 'netdev',  surface: 'v3' },
-    'web3.netdev.be':       { section: 'netdev',  surface: 'web3' },
-    'fb.netdev.be':         { section: 'netdev',  surface: 'bbbc' },
-    'bike.netdev.be':       { section: 'netdev',  surface: 'bbbc' },
-    'beyond.netdev.be':     { section: 'netdev',  surface: 'beyond' },
-    'bg.netdev.be':         { section: 'netdev',  surface: 'barogroove' },
-    'barogroove.netdev.be': { section: 'netdev',  surface: 'barogroove' },
-    'quiz.netdev.be':       { section: 'netdev',  surface: 'sheetquiz' },
-    '24dec.quizz.netdev.be':      { section: 'netdev',  surface: 'sheetquiz' },
-    'host.24dec.quizz.netdev.be': { section: 'netdev',  surface: 'sheetquiz' },
-    'shelfbox.netdev.be':   { section: 'netdev',  surface: 'shelfbox' },
-    'triple6.netdev.be':    { section: 'netdev',  surface: 'triple6' },
-    'totum.netdev.be':      { section: 'labs',    surface: 'totum' },
-    'flow.netdev.be':       { section: 'labs',    surface: 'flow' },
-    'agy.netdev.be':        { section: 'labs',    surface: 'agy' },
-    'aether.netdev.be':     { section: 'labs',    surface: 'agy' },
-    'cih.netdev.be':        { section: 'labs',    surface: 'cih' },
-    'ehds.netdev.be':       { section: 'labs',    surface: 'ehds' },
-    'ecdh.netdev.be':       { section: 'labs',    surface: 'ecdh' },
-    'raise.netdev.be':      { section: 'labs',    surface: 'raise' },
-    'ted.netdev.be':        { section: 'labs',    surface: 'ted' },
-    'tow.netdev.be':        { section: 'labs',    surface: 'tow' },
-    'aicafe.netdev.be':     { section: 'labs',    surface: 'aicafe' }
+    'netdev.be':                  { section: 'netdev', surface: 'apex' },
+    'www.netdev.be':              { section: 'netdev', surface: 'apex' },
+    'blog.netdev.be':             { section: 'netdev', surface: 'blog' },
+    'v3.netdev.be':               { section: 'netdev', surface: 'v3' },
+    'web3.netdev.be':             { section: 'netdev', surface: 'web3' },
+    'fb.netdev.be':               { section: 'netdev', surface: 'bbbc' },
+    'bike.netdev.be':             { section: 'netdev', surface: 'bbbc' },
+    'beyond.netdev.be':           { section: 'netdev', surface: 'beyond' },
+    'bg.netdev.be':               { section: 'netdev', surface: 'barogroove' },
+    'barogroove.netdev.be':       { section: 'netdev', surface: 'barogroove' },
+    'quiz.netdev.be':             { section: 'netdev', surface: 'sheetquiz' },
+    '24dec.quizz.netdev.be':      { section: 'netdev', surface: 'sheetquiz' },
+    'host.24dec.quizz.netdev.be': { section: 'netdev', surface: 'sheetquiz' },
+    'shelfbox.netdev.be':         { section: 'netdev', surface: 'shelfbox' }
   };
 
   var ALLOWED_EVENTS = {
@@ -85,7 +79,9 @@
     module_deploy: 1,
     blueprint_estimate: 1,
     tender_qualify: 1,
-    agent_invoke: 1
+    agent_invoke: 1,
+    filter_change: 1,
+    node_inspect: 1
   };
 
   var ALLOWED_PARAMS = {
@@ -99,9 +95,12 @@
     estate_domain: 1,
     estate_section: 1,
     site_surface: 1,
+    site_host: 1,
     stream_id: 1,
     stream_label: 1,
-    page_context: 1
+    page_context: 1,
+    filter_name: 1,
+    node_id: 1
   };
 
   function cleanVal(val) {
@@ -116,18 +115,20 @@
   function resolveHost(hostname) {
     var h = String(hostname || '').toLowerCase().replace(/\.$/, '');
     if (!h) return null;
+    var canonicalHost = h.indexOf('www.') === 0 ? h.slice(4) : h;
 
     if (h === 'netdev.be' || h.endsWith('.netdev.be')) {
       var nd = ESTATES.netdev;
       var entry = NETDEV_HOST_CATALOG[h];
-      var section = entry ? entry.section : 'labs';
+      var section = entry ? entry.section : 'netdev';
       var surface = entry
         ? entry.surface
-        : (h.endsWith('.tow.netdev.be') ? 'tow' : cleanVal(h.slice(0, -'.netdev.be'.length)) || 'spoke');
+        : cleanVal(canonicalHost.slice(0, -'.netdev.be'.length)) || 'spoke';
       return {
         estateDomain: 'netdev',
         section: section,
         surface: surface,
+        canonicalHost: canonicalHost,
         measurementId: nd.measurementId,
         ga4StreamId: nd.ga4StreamId,
         ga4StreamLabel: nd.ga4StreamLabel,
@@ -142,11 +143,12 @@
       var pq = ESTATES.paquay;
       var pqSurface = h === 'paquay.org' || h === 'www.paquay.org'
         ? 'apex'
-        : cleanVal(h.slice(0, -'.paquay.org'.length)) || 'site';
+        : cleanVal(canonicalHost.slice(0, -'.paquay.org'.length)) || 'site';
       return {
         estateDomain: 'paquay',
         section: 'paquay',
         surface: pqSurface,
+        canonicalHost: canonicalHost,
         measurementId: pq.measurementId,
         ga4StreamId: pq.ga4StreamId,
         ga4StreamLabel: pq.ga4StreamLabel,
@@ -168,14 +170,12 @@
       return {
         pageContext: info.surface === 'jerome' ? 'portfolio' : 'site',
         pillar: 'personal',
-        contentGroup: 'paquay/' + info.surface
+        contentGroup: info.canonicalHost
       };
     }
 
     var pageContext = 'page';
-    if (info.section === 'labs') {
-      pageContext = 'cockpit';
-    } else if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz') {
+    if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'shelfbox') {
       pageContext = 'app';
     } else if (info.surface === 'v3' || info.surface === 'beyond') {
       pageContext = 'showcase';
@@ -194,23 +194,11 @@
     }
 
     var pillar =
-      /(security|nis2|slsa|pqc|quantum|cyber|waf|iap|codemender|beyond|ecdh)/.test(s) ||
-      info.surface === 'beyond' ||
-      info.surface === 'ecdh'
+      /(security|nis2|slsa|pqc|quantum|cyber|waf|codemender|beyond)/.test(s) || info.surface === 'beyond'
         ? 'cloud-security'
-        : /(agentic|adk|aether|llm|genai|gemini|alphaevolve|agy|flow|raise|cih|totum|aicafe|\bai-)/.test(s) ||
-          info.surface === 'v3' ||
-          info.surface === 'agy' ||
-          info.surface === 'flow' ||
-          info.surface === 'raise' ||
-          info.surface === 'cih' ||
-          info.surface === 'totum' ||
-          info.surface === 'aicafe'
+        : /(agentic|adk|aether|llm|genai|gemini|alphaevolve|\bai-)/.test(s) || info.surface === 'v3'
         ? 'agentic-ai'
-        : /(gdpr|ai-act|\beu-|ehds|sovereign|policy|presidency|atomium|ted|tow)/.test(s) ||
-          info.surface === 'ehds' ||
-          info.surface === 'ted' ||
-          info.surface === 'tow'
+        : /(gdpr|ai-act|\beu-|sovereign|policy|presidency|atomium)/.test(s)
         ? 'eu-policy'
         : /(bike|velo|cycl|bbc|car-free|voiture)/.test(s) || info.surface === 'bbbc'
         ? 'cycling'
@@ -220,17 +208,10 @@
         ? 'personal-words'
         : 'general';
 
-    var subGroup =
-      info.section === 'labs'
-        ? info.surface
-        : info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'v3' || info.surface === 'beyond'
-        ? info.surface
-        : pageContext;
-
     return {
       pageContext: pageContext,
       pillar: pillar,
-      contentGroup: info.section + '/' + subGroup
+      contentGroup: info.canonicalHost
     };
   }
 
@@ -316,6 +297,7 @@
       estate_domain: hostInfo.estateDomain,
       estate_section: hostInfo.section,
       site_surface: hostInfo.surface,
+      site_host: hostInfo.canonicalHost,
       stream_id: hostInfo.ga4StreamId,
       stream_label: hostInfo.ga4StreamLabel,
       page_context: ctx.pageContext,
@@ -342,11 +324,22 @@
 
     gtag('js', new Date());
 
-    var cfg = buildBaseParams();
-    cfg.cookie_domain = hostInfo.cookieDomain;
-    cfg.cookie_flags = 'SameSite=Lax;Secure';
+    var baseParams = buildBaseParams();
+    gtag('set', baseParams);
+
+    var cfg = {
+      send_page_view: false,
+      cookie_domain: hostInfo.cookieDomain,
+      cookie_flags: 'SameSite=Lax;Secure'
+    };
+    if (isInternal) cfg.traffic_type = 'internal';
+    if (debugMode) cfg.debug_mode = true;
 
     gtag('config', hostInfo.measurementId, cfg);
+
+    var initialPv = buildBaseParams();
+    initialPv.page_path = window.location.pathname;
+    gtag('event', 'page_view', initialPv);
 
     var s = document.createElement('script');
     s.async = true;

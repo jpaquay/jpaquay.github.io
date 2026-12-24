@@ -67,12 +67,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/blog/kids/2026-12-18-manon-kerstmis-nieuwjaarsbrief-2027/</loc>
-    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://web3.netdev.be/blog/2026-12-16-tool-diet-mcp-progressive-context-disclosure/</loc>
     <lastmod>2026-12-16T18:30:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
@@ -207,18 +201,6 @@
   <url>
     <loc>https://web3.netdev.be/blog/2026-08-30-albert-einstein-au-coq-sur-mer-pause-relativite/</loc>
     <lastmod>2026-08-30T16:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/blog/kids/2026-08-16-chloe-18-ans/</loc>
-    <lastmod>2026-08-16T00:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/blog/2026-08-12-solar-eclipse-roscoff-marina-du-bloscon/</loc>
-    <lastmod>2026-08-12T21:59:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -391,116 +373,92 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/blog/2020-02-26-flake-it-till-you-make-it/</loc>
-    <lastmod>2020-02-26T00:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://web3.netdev.be/blog/2020-02-01-covid/</loc>
     <lastmod>2020-02-01T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/blog/kids/2017-06-20-manon/</loc>
+    <loc>https://web3.netdev.be/blog/words/2013-04-30-julius/</loc>
     <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/blog/words/2013-04-30-julius/</loc>
-    <lastmod>2013-04-30T00:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://web3.netdev.be/blog/mbs/2012-12-23-estuary/</loc>
-    <lastmod>2012-12-23T00:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/blog/kids/2010-10-12-arthur/</loc>
-    <lastmod>2010-10-12T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/2008-12-23-brooklyn-march/</loc>
-    <lastmod>2008-12-23T00:00:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/blog/kids/2008-08-16-chloe/</loc>
-    <lastmod>2008-08-16T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/words/2005-02-29-saisons/</loc>
-    <lastmod>2005-03-01T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/words/2001-09-12-new-york/</loc>
-    <lastmod>2001-09-12T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/1993-12-23-balboa/</loc>
-    <lastmod>1993-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/1985-04-26-max-era-max/</loc>
-    <lastmod>1985-04-26T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/1982-12-23-and-why-is-the-world/</loc>
-    <lastmod>1982-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/1981-05-09-il-est-libre-max/</loc>
-    <lastmod>1981-05-09T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/1971-12-23-author-marion-brown/</loc>
-    <lastmod>1971-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/go/</loc>
-    <lastmod>1970-01-01T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/1964-12-23-saint-of-souvenirs/</loc>
-    <lastmod>1964-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/mbs/1957-12-23-the-fork-keeps-coming-back/</loc>
-    <lastmod>1957-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/words/1956-12-31-obsolescence/</loc>
-    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -681,30 +639,6 @@
   <url>
     <loc>https://web3.netdev.be/tags/workspace/</loc>
     <lastmod>2026-12-18T18:45:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/kids/</loc>
-    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/family/</loc>
-    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/christmas/</loc>
-    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/schaarbeek/</loc>
-    <lastmod>2026-12-18T16:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1033,7 +967,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/scale to zero/</loc>
+    <loc>https://web3.netdev.be/tags/scale%20to%20zero/</loc>
     <lastmod>2026-09-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1057,25 +991,25 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/cloud run/</loc>
+    <loc>https://web3.netdev.be/tags/cloud%20run/</loc>
     <lastmod>2026-09-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/ligne claire/</loc>
+    <loc>https://web3.netdev.be/tags/ligne%20claire/</loc>
     <lastmod>2026-09-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/ai cafe/</loc>
+    <loc>https://web3.netdev.be/tags/ai%20cafe/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/connected cup/</loc>
+    <loc>https://web3.netdev.be/tags/connected%20cup/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1087,7 +1021,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/spanner graph/</loc>
+    <loc>https://web3.netdev.be/tags/spanner%20graph/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1099,13 +1033,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/zero trust/</loc>
+    <loc>https://web3.netdev.be/tags/zero%20trust/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/open knowledge format/</loc>
+    <loc>https://web3.netdev.be/tags/open%20knowledge%20format/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1117,7 +1051,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/antigravity brain visualizer/</loc>
+    <loc>https://web3.netdev.be/tags/antigravity%20brain%20visualizer/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1135,7 +1069,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/google ai cafe/</loc>
+    <loc>https://web3.netdev.be/tags/google%20ai%20cafe/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1165,7 +1099,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/union saint-gilloise/</loc>
+    <loc>https://web3.netdev.be/tags/union%20saint-gilloise/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1177,7 +1111,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/google cloud/</loc>
+    <loc>https://web3.netdev.be/tags/google%20cloud/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1213,13 +1147,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/sovereign cloud/</loc>
+    <loc>https://web3.netdev.be/tags/sovereign%20cloud/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/open source/</loc>
+    <loc>https://web3.netdev.be/tags/open%20source/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1299,12 +1233,6 @@
   <url>
     <loc>https://web3.netdev.be/tags/philosophy/</loc>
     <lastmod>2026-08-30T16:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/france/</loc>
-    <lastmod>2026-08-12T21:59:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1465,6 +1393,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/tags/france/</loc>
+    <lastmod>2021-04-30T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/tags/health/</loc>
     <lastmod>2020-02-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -1478,73 +1412,73 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/marion-brown/</loc>
-    <lastmod>2012-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/2000s/</loc>
-    <lastmod>2008-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/1990s/</loc>
-    <lastmod>1993-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/paolo-conte/</loc>
-    <lastmod>1985-04-26T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/1980s/</loc>
-    <lastmod>1985-04-26T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/italy/</loc>
-    <lastmod>1985-04-26T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/herve-cristiani/</loc>
-    <lastmod>1981-05-09T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/1970s/</loc>
-    <lastmod>1971-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/1960s/</loc>
-    <lastmod>1964-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/1950s/</loc>
-    <lastmod>1957-12-23T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/gunther-anders/</loc>
-    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/germany/</loc>
-    <lastmod>1956-12-31T00:00:00.000Z</lastmod>
+    <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
