@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="cyber">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>/net/dev • Base Portal</title>
-  <meta name="description" content="Jerome CG Paquay's engineering gateway connecting netdev.be to the canonical blog on web3.netdev.be, the Garage labs, and the Aether cloud observatory.">
-  <meta name="theme-color" content="#faf6ee">
+  <title>/net/dev • Cyber Command-Deck Portal</title>
+  <meta name="description" content="Jerome CG Paquay's geek command-deck portal: interactive EU-sovereign Aether GenArch topology explorer, live blog dispatches from web3.netdev.be, Garage labs, and Bio/CLI.">
+  <meta name="theme-color" content="#060b09">
   <link rel="canonical" href="https://netdev.be/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico">
@@ -14,56 +14,41 @@
   <link rel="preconnect" href="https://web3.netdev.be" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Shared Estate Tokens & Portal Styles -->
+  <!-- Shared Estate Tokens & Cyber Command-Deck Styles -->
   <link rel="stylesheet" href="/estate-tokens.css">
   <link rel="stylesheet" href="/portal.css">
 
   <!-- Unified Estate Analytics Loader (nd-analytics.js v4.3, LCP-safe deferred) -->
   <script src="/nd-analytics.js" defer></script>
+  <script src="/portal-arch.js" defer></script>
   <script src="/portal.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
 
-  <!-- Unified Core Estate Top Nav -->
+  <!-- Terminal Prompt Header -->
   <header class="site-header">
     <div class="portal-container header-inner">
       <div class="brand-group">
-        <a href="https://netdev.be/" class="brand-link">
-          <span class="brand-mark" aria-hidden="true">/</span>
-          <span class="brand-title">/net/dev</span>
+        <a href="https://netdev.be/" class="brand-prompt" aria-label="/net/dev Command Deck Home">
+          <span class="prompt-user">root@</span><span class="prompt-host">netdev.be</span><span>:~$</span>
+          <span class="prompt-cursor" aria-hidden="true"></span>
         </a>
-        <span class="here-badge" aria-label="Current location">You are here: netdev.be · Base Portal</span>
+        <span class="header-clock" id="clock-ticker" aria-label="Brussels UTC telemetry clock">BRU // --:--:-- UTC</span>
       </div>
 
       <nav class="primary-nav" aria-label="Core Estate Navigation">
-        <a href="https://netdev.be/" class="nav-link is-active" aria-current="page">Home</a>
         <a href="https://web3.netdev.be/blog/" class="nav-link">Blog</a>
         <a href="https://web3.netdev.be/garage/" class="nav-link">Garage</a>
         <a href="https://v3.netdev.be/" class="nav-link">Aether</a>
-        <a href="https://web3.netdev.be/about/" class="nav-link">About</a>
+        <a href="/netdev.html" class="nav-link">Bio/CLI</a>
+        <button type="button" class="nav-link nav-link-btn" data-cmdk-trigger>Search ⌘K</button>
         <button type="button" class="nav-link nav-link-btn" data-contact-trigger>Contact</button>
       </nav>
 
       <div class="header-actions">
-        <button
-          type="button"
-          class="search-trigger-btn"
-          id="cmdk-trigger-btn"
-          data-cmdk-trigger
-          aria-label="Open quick search (Command K)"
-          title="Quick search (⌘K or /)"
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span class="search-trigger-label">Search</span>
-          <kbd class="search-trigger-kbd" aria-hidden="true">⌘K</kbd>
-        </button>
-
         <button
           type="button"
           class="motion-toggle-btn"
@@ -80,160 +65,202 @@
           <button
             type="button"
             class="theme-seg-btn"
-            data-theme-set="light"
+            data-theme-set="cyber"
             aria-pressed="true"
-            title="Light — Warm Ivory Ligne Claire"
-          >
-            <span aria-hidden="true">☀</span>
-            <span class="sr-only">Light theme</span>
-          </button>
-          <button
-            type="button"
-            class="theme-seg-btn"
-            data-theme-set="dark"
-            aria-pressed="false"
-            title="Dark — Midnight SRE Blueprint"
-          >
-            <span aria-hidden="true">☾</span>
-            <span class="sr-only">Dark theme</span>
-          </button>
+            title="Cyber — Obsidian Phosphor Emerald (Default)"
+          >Cyber</button>
           <button
             type="button"
             class="theme-seg-btn"
             data-theme-set="crt"
             aria-pressed="false"
             title="CRT — Amber Phosphor Terminal"
-          >
-            <span aria-hidden="true">▓</span>
-            <span class="sr-only">CRT terminal theme</span>
-          </button>
+          >CRT</button>
+          <button
+            type="button"
+            class="theme-seg-btn"
+            data-theme-set="light"
+            aria-pressed="false"
+            title="Light — Warm Ivory Ligne Claire"
+          >Light</button>
         </div>
 
         <span class="sr-only" aria-live="polite" id="theme-announcer"></span>
         <span class="sr-only" aria-live="polite" id="motion-announcer"></span>
       </div>
     </div>
+
+    <!-- Geek Console Strip: Telemetry + Lazy Atelier Micro-Toggles -->
+    <div class="geek-strip" aria-label="Geek Console Telemetry and Atelier Micro-Toggles">
+      <div class="portal-container geek-strip-inner">
+        <div class="geek-telemetry">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span><strong>NODE:</strong> FIREBASE // NETDEV.BE</span>
+          <span class="geek-sep" aria-hidden="true">·</span>
+          <span><strong>REGION:</strong> europe-west1 (BRU)</span>
+          <span class="geek-sep" aria-hidden="true">·</span>
+          <span><strong>SHELL:</strong> Zero-Iframe Command Deck</span>
+        </div>
+        <div class="geek-controls">
+          <button type="button" class="micro-btn" id="btn-audio" data-atelier-action="audio" aria-pressed="false" title="Toggle Web Audio CRT Degauss SFX">[SFX]</button>
+          <button type="button" class="micro-btn" id="btn-scanlines" data-atelier-action="scanlines" aria-pressed="false" title="Toggle CRT Scanline Flicker">[CRT]</button>
+          <button type="button" class="micro-btn micro-btn-danger" id="btn-panic" data-atelier-action="panic" title="Trigger Chromatic Glitch Shake">[OVERLOAD]</button>
+          <span class="atelier-status-msg" id="atelier-status-msg" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main id="main-content" class="portal-container portal-main">
-    <!-- Plain-Language Above-the-Fold Hero -->
+    <!-- Above-the-Fold Hero + Interactive Mini-Shell -->
     <section class="hero-card" aria-labelledby="portal-hero-title">
       <div class="hero-copy">
-        <p class="hero-kicker">/NET/DEV · BRUSSELS · BASE PORTAL</p>
+        <p class="hero-kicker">/NET/DEV // BRUSSELS · EUROPE-WEST1 · COMMAND DECK</p>
         <h1 id="portal-hero-title" class="hero-title">
-          Engineering essays, cloud architecture blueprints, and interactive labs.
+          EU-sovereign cloud engineering, live labs, and dispatches from the terminal.
         </h1>
         <p class="hero-subtitle">
-          This is the front door to Jerome CG Paquay’s public workspace. Read the latest technical articles on
-          <a href="https://web3.netdev.be/blog/">web3.netdev.be</a> or test 7 live engineering simulators in the Garage.
+          Jerome CG Paquay’s public command deck—inspect the Aether cloud-to-edge topology, read the latest essay on
+          <a href="https://web3.netdev.be/blog/">web3.netdev.be</a>, or launch 7 interactive simulators in the Garage.
         </p>
 
         <div class="hero-cta-row">
           <a id="hero-latest-cta" href="https://web3.netdev.be/blog/" class="btn-primary">
-            Read the latest post →
+            Read Latest Dispatch →
           </a>
           <a href="https://web3.netdev.be/garage/" class="btn-secondary">
             Enter the Garage →
           </a>
         </div>
         <p class="hero-latest-note" id="hero-latest-note" aria-live="polite">
-          Latest dispatch from web3.netdev.be
+          Syncing latest dispatch from web3.netdev.be/rss.xml…
         </p>
       </div>
 
-      <div class="hero-aside">
-        <div class="hero-quick-card">
-          <div class="quick-card-label">Direct Estate Routes</div>
-          <ul class="quick-routes-list">
-            <li><a href="/netdev.html">Bio &amp; Interactive CV (Classic) →</a></li>
-            <li><a href="/v2/">CV v2 &amp; Credly Portfolio →</a></li>
-            <li><a href="/web3/architecture.html">Aether 4-Layer Blueprint →</a></li>
-            <li><a href="https://web3.netdev.be/search/">Full Search &amp; Tag Matrix →</a></li>
-          </ul>
+      <!-- Interactive Mini-Terminal -->
+      <div class="mini-shell" aria-label="Interactive Estate Mini-Shell">
+        <div class="mini-shell-bar">
+          <span class="mini-shell-title">netdev-sh // interactive</span>
+          <span>type <code>help</code> or click a chip</span>
         </div>
-
-        <div class="atelier-control-bar">
-          <button
-            type="button"
-            class="atelier-toggle-btn"
-            id="atelier-toggle-btn"
-            aria-expanded="false"
-            aria-controls="atelier-drawer"
+        <div class="mini-shell-output" id="mini-shell-output" aria-live="polite">
+          <div class="shell-line-out">Ready. Try <code>ls</code>, <code>arch mcp</code>, <code>trace</code>, or <code>open garage</code>.</div>
+        </div>
+        <div class="mini-shell-chips" aria-label="Quick shell commands">
+          <button type="button" class="shell-chip" data-shell-cmd="help">help</button>
+          <button type="button" class="shell-chip" data-shell-cmd="ls">ls</button>
+          <button type="button" class="shell-chip" data-shell-cmd="whoami">whoami</button>
+          <button type="button" class="shell-chip" data-shell-cmd="arch mcp">arch mcp</button>
+          <button type="button" class="shell-chip" data-shell-cmd="trace">trace</button>
+          <button type="button" class="shell-chip" data-shell-cmd="open garage">open garage</button>
+          <button type="button" class="shell-chip" data-shell-cmd="konami">konami</button>
+        </div>
+        <form class="mini-shell-form" id="mini-shell-form">
+          <label for="mini-shell-input" class="sr-only">Enter mini-shell command</label>
+          <span class="mini-shell-prompt" aria-hidden="true">$</span>
+          <input
+            type="text"
+            id="mini-shell-input"
+            class="mini-shell-input"
+            placeholder="help | ls | whoami | open blog | arch edge|mcp|agentic|k3s|all | trace | konami"
+            autocomplete="off"
+            spellcheck="false"
           >
-            <span>Atelier Mode: <strong id="atelier-state-label">OFF</strong></span>
-            <span class="atelier-hint">CRT FX &amp; Telemetry</span>
-          </button>
-        </div>
+        </form>
       </div>
     </section>
 
-    <!-- Collapsible Atelier Mode Drawer (OFF by default; lazily loads /portal-atelier.js) -->
-    <section id="atelier-drawer" class="atelier-drawer" aria-label="Atelier Mode Telemetry and CRT Controls" hidden>
-      <div class="telemetry-bar">
-        <div class="telemetry-status">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span><strong>SYS_NODE:</strong> FIREBASE // NETDEV.BE PORTAL</span>
-          <span class="sep" aria-hidden="true">|</span>
-          <span><strong>BLOG:</strong> web3.netdev.be · <strong>AETHER:</strong> v3.netdev.be</span>
-          <span class="sep" aria-hidden="true">|</span>
-          <span id="clock-ticker">00:00:00 UTC</span>
-        </div>
-        <div class="telemetry-actions">
-          <button type="button" class="cyber-btn-sm" id="btn-audio" aria-pressed="false" title="Toggle Web Audio CRT Degauss SFX">SFX: OFF</button>
-          <button type="button" class="cyber-btn-sm" id="btn-scanlines" aria-pressed="false" title="Toggle CRT Scanline Flicker">CRT FX: OFF</button>
-          <button type="button" class="cyber-btn-sm cyber-btn-panic" id="btn-panic" title="Trigger System Chromatic Glitch Shake">SYS_OVERLOAD</button>
-          <button type="button" class="cyber-btn-sm" id="btn-waffle-easter" title="Open Belgian Technologist Easter Egg">Konami</button>
-          <span class="atelier-status-msg" id="atelier-status-msg" aria-live="polite"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Split-Screen Deck: Aether Preview + Curated X Snapshot & Soundtrack -->
+    <!-- Split-Screen Deck: Navigable GenArch Topology Explorer + Curated X & Soundtrack -->
     <div class="portal-deck">
-      <!-- LEFT DECK: AETHER OBSERVATORY PREVIEW CARD (Click-to-load iframe) -->
-      <section class="console-box" aria-label="Aether Observatory Preview">
+      <!-- LEFT DECK: INTERACTIVE GENARCH ARCHITECTURE EXPLORER (0 iframes) -->
+      <section class="console-box arch-explorer" id="aether-arch-section" aria-labelledby="arch-explorer-heading">
         <div class="console-header">
           <div class="console-title-group">
-            <span class="console-badge">AETHER // v3.netdev.be</span>
-            <span class="console-sub">Google Cloud Architecture Observatory</span>
+            <span class="console-badge" id="arch-explorer-heading">GENARCH TOPOLOGY // europe-west1</span>
+            <span class="console-sub">Interactive Zoom, Pan &amp; Flow Trace</span>
           </div>
           <div class="console-toolbar">
-            <a href="https://v3.netdev.be/" class="toolbar-link">Open v3 Aether ↗</a>
-            <a href="/web3/architecture.html" class="toolbar-link">Blueprint ↗</a>
+            <a href="https://v3.netdev.be/" class="toolbar-link">Aether Spec ↗</a>
+            <a href="/web3/architecture.html" class="toolbar-link">4-Layer Blueprint ↗</a>
           </div>
         </div>
 
-        <div class="aether-stage" id="portal-frame-wrapper">
-          <div class="aether-preview-card" id="aether-preview-card">
-            <p class="aether-kicker">INTERACTIVE ARCHITECTURE RENDERER</p>
-            <h2 class="aether-title">Aether Agentic Engineering Platform</h2>
-            <p class="aether-desc">
-              Explore the 5-stage evolutionary Google Cloud blueprint covering autonomous agent meshes,
-              MCP tool gateways, and sovereign cloud substrates. Preview inline below or open fullscreen.
-            </p>
-            <div class="aether-meta-pills">
-              <span class="meta-pill">5 Evolutionary Stages</span>
-              <span class="meta-pill">MCP Tool Gateway</span>
-              <span class="meta-pill">Zero Auto-Loaded Frame</span>
-            </div>
-            <div class="aether-actions">
-              <button type="button" class="btn-primary" id="btn-launch-aether">
-                Launch interactive preview
-              </button>
-              <a href="https://v3.netdev.be/" class="btn-secondary">
-                Open fullscreen ↗
-              </a>
-            </div>
-          </div>
+        <!-- Plane Navigation Tabs -->
+        <div class="arch-plane-tabs" id="arch-plane-tabs" role="tablist" aria-label="Architecture Planes">
+          <button type="button" class="arch-plane-btn" role="tab" data-plane="all" aria-selected="true">All Planes</button>
+          <button type="button" class="arch-plane-btn" role="tab" data-plane="edge" aria-selected="false">01 Edge</button>
+          <button type="button" class="arch-plane-btn" role="tab" data-plane="mcp" aria-selected="false">02 MCP + OAuth</button>
+          <button type="button" class="arch-plane-btn" role="tab" data-plane="agentic" aria-selected="false">03 Agentic + Data</button>
+          <button type="button" class="arch-plane-btn" role="tab" data-plane="k3s-slsa" aria-selected="false">04 Edge K3s + SLSA</button>
+        </div>
 
-          <div class="iframe-fallback" id="frame-fallback-hud" hidden>
-            <h3>Cross-Domain Frame Shield Active</h3>
-            <p>
-              Your browser policy prevented embedding <code>v3.netdev.be</code> inline. Open the observatory directly:
-            </p>
-            <div class="aether-actions">
-              <a href="https://v3.netdev.be/" class="btn-primary">Open v3 Aether ↗</a>
-              <a href="https://web3.netdev.be/" class="btn-secondary">Open web3 Blog ↗</a>
+        <div id="arch-stage-home">
+          <div id="arch-stage-bundle">
+            <!-- Zoom, Blueprint Tint, Fullscreen & Trace Flow Controls -->
+            <div class="arch-controls-bar">
+              <div class="arch-zoom-group" aria-label="Viewport zoom and display controls">
+                <button type="button" class="toolbar-btn" id="arch-zoom-out" title="Zoom out (-)">−</button>
+                <span class="arch-zoom-readout" id="arch-zoom-readout">100%</span>
+                <button type="button" class="toolbar-btn" id="arch-zoom-in" title="Zoom in (+)">+</button>
+                <button type="button" class="toolbar-btn" id="arch-zoom-reset" title="Reset camera (0)">Reset</button>
+                <button type="button" class="toolbar-btn" id="arch-tint-btn" aria-pressed="false" title="Toggle cyber blueprint tint">Blueprint Tint</button>
+                <button type="button" class="toolbar-btn" id="arch-fullscreen-btn" title="Open architecture explorer fullscreen">⛶ Fullscreen</button>
+              </div>
+              <div class="arch-flow-group" aria-label="Request flow trace controls">
+                <button type="button" class="micro-btn" id="arch-trace-btn" aria-pressed="false">▶ Trace Request Flow</button>
+                <button type="button" class="toolbar-btn" id="arch-trace-step" title="Advance one hop">Step →</button>
+              </div>
+            </div>
+
+            <!-- Interactive Pan/Zoom Stage -->
+            <div class="arch-stage-frame">
+              <div
+                class="arch-viewport"
+                id="arch-viewport"
+                tabindex="0"
+                role="application"
+                aria-label="Interactive Aether and /net/dev GenArch Architecture Diagram. Use arrow keys to pan, plus or minus to zoom, or select numbered component hotspots."
+              >
+                <div class="arch-canvas" id="arch-canvas">
+                  <img
+                    src="/assets/img/aether-genarch.webp"
+                    alt="Aether and /net/dev EU-sovereign Google Cloud and Brussels Edge K3s architecture topology in europe-west1"
+                    width="5456"
+                    height="3952"
+                    class="arch-img"
+                    id="arch-img"
+                    decoding="async"
+                  >
+                  <div class="arch-hotspots-layer" id="arch-hotspots-layer"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="arch-hint-bar">
+              <span id="arch-plane-desc">Drag to pan · Ctrl+Scroll or +/− to zoom · Arrow keys pan when focused</span>
+              <span id="arch-node-counter">10 nodes · Official GCP Icons</span>
+            </div>
+
+            <!-- Live Node Inspector + Trace Telemetry -->
+            <div class="arch-inspector" id="arch-inspector" aria-live="polite">
+              <div class="arch-inspector-top">
+                <div class="arch-inspector-badges">
+                  <span class="arch-pill" id="arch-insp-plane">OVERVIEW</span>
+                  <span class="arch-pill arch-pill-cyan" id="arch-insp-region">europe-west1</span>
+                </div>
+                <span class="arch-inspector-service" id="arch-insp-service">Loading topology coordinates…</span>
+              </div>
+              <h2 class="arch-inspector-title" id="arch-insp-title">Aether &amp; /net/dev Sovereign Cloud + Edge</h2>
+              <p class="arch-inspector-summary" id="arch-insp-summary">
+                Select any numbered component hotspot on the diagram or choose a plane tab above to inspect security boundaries, region pinning, and verified documentation.
+              </p>
+              <div class="arch-inspector-sec" id="arch-insp-sec">
+                Zero-trust posture: strict CSP, PKCE S256 OAuth, Model Armor fail-closed inspection, and outbound WireGuard Noise_IKpsk2.
+              </div>
+              <div class="arch-inspector-actions" id="arch-insp-actions">
+                <a href="https://v3.netdev.be/" class="cyber-btn-sm">Open Aether Spec ↗</a>
+              </div>
+              <div class="arch-trace-log" id="arch-trace-log" hidden></div>
             </div>
           </div>
         </div>
@@ -369,13 +396,26 @@
         <a href="https://web3.netdev.be/blog/">Blog</a>
         <a href="https://web3.netdev.be/garage/">Garage</a>
         <a href="https://v3.netdev.be/">Aether</a>
-        <a href="/netdev.html">Bio &amp; CV</a>
+        <a href="/netdev.html">Bio/CLI</a>
         <a href="/v2/">CV v2</a>
         <a href="/.well-known/security.txt">security.txt</a>
         <button type="button" data-nd-consent class="footer-consent-btn">Cookies</button>
       </div>
     </div>
   </footer>
+
+  <!-- Fullscreen Architecture Explorer Native Dialog -->
+  <dialog id="arch-fullscreen-dialog" class="portal-dialog arch-dialog" aria-labelledby="arch-fs-title">
+    <div class="arch-dialog-shell">
+      <div class="arch-dialog-head">
+        <span class="console-badge" id="arch-fs-title">GENARCH TOPOLOGY // FULLSCREEN EXPLORER (europe-west1)</span>
+        <form method="dialog" class="dialog-close-form">
+          <button type="submit" class="cmdk-esc-btn" aria-label="Exit fullscreen architecture explorer">ESC / CLOSE</button>
+        </form>
+      </div>
+      <div id="arch-fullscreen-slot" class="arch-dialog-slot"></div>
+    </div>
+  </dialog>
 
   <!-- Quick Search Native Dialog (Hydrated from https://web3.netdev.be/search-index.json) -->
   <dialog id="portal-search-dialog" class="portal-dialog cmdk-dialog" aria-labelledby="cmdk-title">
@@ -457,7 +497,7 @@
     </div>
   </dialog>
 
-  <!-- Secret Konami Code Belgian Waffle Dialog (Atelier Mode) -->
+  <!-- Secret Konami Code Belgian Waffle Dialog (Lazy Atelier Mode) -->
   <dialog id="konami-modal" class="portal-dialog secret-dialog" aria-labelledby="konami-title">
     <div class="secret-card">
       <div class="waffle-ascii" aria-hidden="true">🧇 ☕ 🏳️‍🌈 🛡️</div>

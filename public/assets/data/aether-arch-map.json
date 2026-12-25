@@ -1,0 +1,231 @@
+{
+  "image": "/assets/img/aether-genarch.webp",
+  "width": 5456,
+  "height": 3952,
+  "region": "europe-west1",
+  "planes": [
+    {
+      "id": "all",
+      "label": "All Planes",
+      "badge": "OVERVIEW",
+      "description": "End-to-end Aether & /net/dev topology from edge CDN through MCP Zero-Trust to GKE Autopilot & Brussels K3s.",
+      "camera": {
+        "x": 50.0,
+        "y": 50.0,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "edge",
+      "label": "01 Edge",
+      "badge": "TIER 1",
+      "description": "Public clients, Cloud DNS, Cloud Armor, Firebase Hosting CDN, and Cloud Run HTTPS ingress.",
+      "camera": {
+        "x": 22.76,
+        "y": 29.3,
+        "scale": 1.85
+      }
+    },
+    {
+      "id": "mcp",
+      "label": "02 MCP + OAuth",
+      "badge": "TIER 2",
+      "description": "Streamable HTTP MCP Gateway, Stateless OAuth 2.0 PKCE Broker, Model Armor EU, and Shared VPC Direct Egress.",
+      "camera": {
+        "x": 58.76,
+        "y": 23.79,
+        "scale": 2.05
+      }
+    },
+    {
+      "id": "agentic",
+      "label": "03 Agentic + Data",
+      "badge": "TIER 3",
+      "description": "Gemini Enterprise Agent Platform, Scion & FarmTable on GKE Autopilot ARM64, Firestore, Pub/Sub, GCS, Secret Manager.",
+      "camera": {
+        "x": 34.57,
+        "y": 70.75,
+        "scale": 1.72
+      }
+    },
+    {
+      "id": "k3s-slsa",
+      "label": "04 Edge K3s + SLSA",
+      "badge": "TIER 4",
+      "description": "SLSA L3 hermetic supply chain, SecOps/SCC observability, and outbound WireGuard + SPIFFE Brussels ARM64 K3s cluster.",
+      "camera": {
+        "x": 74.78,
+        "y": 54.61,
+        "scale": 1.85
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dns-ingress",
+      "label": "Cloud DNS & HTTPS Ingress",
+      "plane": "edge",
+      "service": "Cloud DNS + Cloud Run HTTPS Ingress",
+      "region": "europe-west1",
+      "summary": "Authoritative DNS for netdev.be and *.netdev.be routing browser, CLI (jerome.paquay.org), and MCP client traffic to EU edge endpoints.",
+      "securityNote": "DNSSEC-ready zones with strict TLS 1.3 edge termination and HSTS preload across all 11 estate properties.",
+      "link": "https://jerome.paquay.org/",
+      "linkLabel": "CLI & Bio Host (jerome.paquay.org)",
+      "leftPct": 24.71,
+      "topPct": 11.54,
+      "wPct": 11.8,
+      "hPct": 3.64
+    },
+    {
+      "id": "clients-edge",
+      "label": "Firebase Hosting & Cloud Armor CDN",
+      "plane": "edge",
+      "service": "Firebase Hosting CDN + Cloud Armor WAF",
+      "region": "europe-west1",
+      "summary": "Global Anycast edge serving netdev.be, web3.netdev.be, beyond.netdev.be, fb.netdev.be, and bg.netdev.be with zero-inline-script CSP headers.",
+      "securityNote": "Strict Content-Security-Policy (no 'unsafe-inline' in script-src), COOP/CORP isolation, and Cloud Armor L7 rate-limiting.",
+      "link": "https://beyond.netdev.be/",
+      "linkLabel": "Open beyond.netdev.be Edge App",
+      "leftPct": 24.71,
+      "topPct": 19.23,
+      "wPct": 17.52,
+      "hPct": 3.64,
+      "secondaryLink": "https://web3.netdev.be/garage/",
+      "secondaryLinkLabel": "Garage Labs (web3.netdev.be)"
+    },
+    {
+      "id": "mcp-gateway",
+      "label": "Streamable HTTP MCP Gateway",
+      "plane": "mcp",
+      "service": "Cloud Run (mcp.netdev.be)",
+      "region": "europe-west1",
+      "summary": "Zero-trust Streamable HTTP Model Context Protocol gateway exposing typed, least-privilege tool contracts for AI clients and remote agents.",
+      "securityNote": "Enforces Contract v1.0.0 schema validation, per-tool OAuth scopes, and fail-closed unauthenticated 401 challenges.",
+      "link": "https://mcp.netdev.be/",
+      "linkLabel": "Inspect mcp.netdev.be Endpoint",
+      "leftPct": 50.66,
+      "topPct": 11.54,
+      "wPct": 14.0,
+      "hPct": 3.64,
+      "secondaryLink": "https://v3.netdev.be/#-hub-and-spoke-cloud-run-mcp-gateway-mcpnetdevbe",
+      "secondaryLinkLabel": "Aether MCP Gateway Spec"
+    },
+    {
+      "id": "oauth-broker",
+      "label": "Stateless OAuth 2.0 PKCE Broker",
+      "plane": "mcp",
+      "service": "Stateless OAuth 2.0 PKCE Identity Broker",
+      "region": "europe-west1",
+      "summary": "Mints and verifies short-lived, scope-bound access tokens using PKCE S256 without storing persistent session state at the edge.",
+      "securityNote": "Zero long-lived bearer secrets in client environments; tokens bound to audience and explicit MCP tool capabilities.",
+      "link": "https://v3.netdev.be/#stateless-oauth-20-scope-broker",
+      "linkLabel": "Aether PKCE Broker Architecture",
+      "leftPct": 50.66,
+      "topPct": 19.23,
+      "wPct": 16.2,
+      "hPct": 3.64
+    },
+    {
+      "id": "model-armor",
+      "label": "Model Armor & Shared VPC Egress",
+      "plane": "mcp",
+      "service": "Model Armor EU + Shared VPC Direct Egress",
+      "region": "europe-west1",
+      "summary": "Performs fail-closed EU prompt-injection, DLP, and safety inspection before routing approved payloads over Shared VPC Direct Egress (private-ranges-only).",
+      "securityNote": "Fail-closed inspection policy with private-ranges-only VPC egress; blocks raw internet exfiltration from agent runtimes.",
+      "link": "https://web3.netdev.be/blog/2026-12-19-stop-letting-agents-scrape-buttons-webmcp-lint/",
+      "linkLabel": "Read WebMCP & Boundary Hardening",
+      "leftPct": 50.66,
+      "topPct": 26.92,
+      "wPct": 13.56,
+      "hPct": 11.34
+    },
+    {
+      "id": "gemini-platform",
+      "label": "Gemini Enterprise Agent Platform",
+      "plane": "agentic",
+      "service": "Agent Studio & Agent Runtime (europe-west1)",
+      "region": "europe-west1",
+      "summary": "EU-pinned Gemini Enterprise reasoning and orchestration layer coordinating multi-agent plans, tool invocations, and structured verification gates.",
+      "securityNote": "Data residency locked to europe-west1 (Belgium) with CMEK-eligible artifact handling and zero training retention.",
+      "link": "https://web3.netdev.be/blog/2026-12-18-gemini-universal-agent-daily-yearly-productivity/",
+      "linkLabel": "Read Agentic Platform Dispatch",
+      "leftPct": 24.71,
+      "topPct": 50.81,
+      "wPct": 16.64,
+      "hPct": 3.64
+    },
+    {
+      "id": "gke-scion",
+      "label": "Scion & FarmTable on GKE Autopilot",
+      "plane": "agentic",
+      "service": "GKE Autopilot ARM64 (Scion & FarmTable DAG)",
+      "region": "europe-west1",
+      "summary": "ARM64 GKE Autopilot execution fabric hosting Scion sandboxed worker pods and the FarmTable DAG spine for long-running agent sessions.",
+      "securityNote": "GKE Workload Identity, Binary Authorization enforcement, hardened pod profiles, and zero SSH access.",
+      "link": "https://web3.netdev.be/blog/2026-12-23-agents-are-sessions-millisecond-budget-remote-runners/",
+      "linkLabel": "Read Remote Runner Session Budget",
+      "leftPct": 24.71,
+      "topPct": 58.5,
+      "wPct": 19.72,
+      "hPct": 3.64
+    },
+    {
+      "id": "sovereign-data",
+      "label": "Sovereign EU Data & Lease Spine",
+      "plane": "agentic",
+      "service": "Firestore + Pub/Sub + GCS + Secret Manager",
+      "region": "europe-west1",
+      "summary": "Event-driven state and artifact backbone: Firestore tracks DAG run state, Pub/Sub coordinates async worker leases, GCS stores EU artifacts, and Secret Manager guards credentials.",
+      "securityNote": "All storage buckets and databases pinned to europe-west1 with IAM least privilege and automated secret rotation.",
+      "link": "https://web3.netdev.be/blog/2026-12-09-lean-cluster-storage-garage-s3-unified-kopia-k3s-backup/",
+      "linkLabel": "Read Sovereign Storage Architecture",
+      "leftPct": 24.71,
+      "topPct": 66.19,
+      "wPct": 16.2,
+      "hPct": 26.72
+    },
+    {
+      "id": "slsa-secops",
+      "label": "SLSA L3 Pipeline & SecOps SCC",
+      "plane": "k3s-slsa",
+      "service": "Cloud Build + Artifact Registry + BinAuth + SCC",
+      "region": "europe-west1",
+      "summary": "Hermetic SLSA Build Level 3 pipeline verifying signed provenance, Trivy HIGH=0 vulnerability gates, and Binary Authorization attestation alongside Cloud Logging/Monitoring/SCC.",
+      "securityNote": "Unverified or Trivy HIGH/CRITICAL images are cryptographically vetoed before GKE Autopilot or Cloud Run deployment.",
+      "link": "https://web3.netdev.be/blog/2026-12-13-sign-the-key-cryptographic-veto-pqc-eu-ai/",
+      "linkLabel": "Read Cryptographic Veto & SLSA L3",
+      "leftPct": 52.86,
+      "topPct": 50.81,
+      "wPct": 18.84,
+      "hPct": 11.34
+    },
+    {
+      "id": "brussels-k3s",
+      "label": "Brussels ARM64 Edge K3s Cluster",
+      "plane": "k3s-slsa",
+      "service": "Outbound Pull-Worker + WireGuard Noise_IKpsk2 + SPIFFE",
+      "region": "europe-west1",
+      "summary": "On-premises Brussels ARM64 K3s cluster connecting via outbound-only pull-worker leases over WireGuard (Noise_IKpsk2) and SPIFFE mTLS mesh.",
+      "securityNote": "Zero inbound firewall ports opened on-premises; mutual SPIFFE workload identity inside encrypted WireGuard tunnel.",
+      "link": "https://web3.netdev.be/blog/2026-12-21-keep-drafts-local-escalate-hard-diffs-belgium/",
+      "linkLabel": "Read Hybrid Local + Belgium Routing",
+      "leftPct": 80.5,
+      "topPct": 49.29,
+      "wPct": 16.2,
+      "hPct": 3.64
+    }
+  ],
+  "flow": [
+    "dns-ingress",
+    "clients-edge",
+    "mcp-gateway",
+    "oauth-broker",
+    "model-armor",
+    "gemini-platform",
+    "gke-scion",
+    "sovereign-data",
+    "brussels-k3s",
+    "slsa-secops"
+  ]
+}

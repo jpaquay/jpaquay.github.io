@@ -1,17 +1,23 @@
 /**
- * netdev.be Base Portal Client Runtime (portal.js)
- * - 3-way Light/Dark/CRT theme toggle + aria-live announcer
- * - Reduce Motion toggle (netdev_reduce_motion) + Atelier auto-disable
+ * netdev.be Geek Command-Deck Runtime (portal.js)
+ * - 3-way Cyber (default) / CRT / Light theme toggle + aria-live announcer (netdev_portal_theme)
+ * - Live BRU // UTC clock in header
+ * - Reduce Motion toggle (netdev_reduce_motion) auto-disabling [SFX]/[CRT]/[OVERLOAD]
+ * - Lazy loader for /portal-atelier.js on first micro-toggle click or konami command
+ * - Interactive Mini-Shell (help, ls, whoami, open, arch, trace, konami, clear)
  * - Native Quick Search <dialog> (⌘K / /) hydrated from https://web3.netdev.be/search-index.json
  * - Native Connect & Socials <dialog>
- * - Click-to-load Aether preview iframe + YouTube soundtrack facade + opt-in X timeline
+ * - Opt-in Live X Timeline + Click-to-play YouTube facade
  * - Live RSS console (web3.netdev.be/rss.xml + /rss.xml fallback) updating Hero CTA #1
- * - Lazy loader for /portal-atelier.js when Atelier Mode is activated
  */
 (function () {
   'use strict';
 
-  var ALLOWED_THEMES = { light: 'Light', dark: 'Dark', crt: 'CRT terminal' };
+  var ALLOWED_THEMES = {
+    cyber: { label: 'Cyber', color: '#060b09' },
+    crt: { label: 'CRT terminal', color: '#090704' },
+    light: { label: 'Light', color: '#faf6ee' }
+  };
   var ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be']);
   var SEARCH_INDEX_URL = 'https://web3.netdev.be/search-index.json';
   var SEARCH_FALLBACK_URL = 'https://web3.netdev.be/search/';
@@ -49,35 +55,40 @@
     return sanitizeUrl(href) || SEARCH_FALLBACK_URL;
   }
 
-  // 1. 3-Way Light / Dark / CRT Theme Engine + aria-live Announcement
+  // 1. Live BRU // UTC Header Clock
+  var clockEl = document.getElementById('clock-ticker');
+  function updateClock() {
+    if (!clockEl) return;
+    clockEl.textContent = 'BRU // ' + new Date().toISOString().substring(11, 19) + ' UTC';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // 2. 3-Way Cyber (default) / CRT / Light Theme Engine
   var themeBtns = Array.from(document.querySelectorAll('[data-theme-set]'));
   var themeAnnouncer = document.getElementById('theme-announcer');
+  var themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   function getSavedTheme() {
-    var saved = localStorage.getItem('netdev_theme') || localStorage.getItem('vp-theme');
+    var saved = localStorage.getItem('netdev_portal_theme');
     if (saved && ALLOWED_THEMES[saved]) return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'cyber';
   }
 
   function applyTheme(theme, announce) {
-    var safeTheme = ALLOWED_THEMES[theme] ? theme : 'light';
+    var safeTheme = ALLOWED_THEMES[theme] ? theme : 'cyber';
     document.documentElement.setAttribute('data-theme', safeTheme);
-    localStorage.setItem('netdev_theme', safeTheme);
-    localStorage.setItem('vp-theme', safeTheme === 'light' ? 'light' : 'dark');
+    localStorage.setItem('netdev_portal_theme', safeTheme);
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', ALLOWED_THEMES[safeTheme].color);
+    }
 
     themeBtns.forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-theme-set') === safeTheme ? 'true' : 'false');
     });
 
     if (announce && themeAnnouncer) {
-      themeAnnouncer.textContent = 'Theme switched to ' + ALLOWED_THEMES[safeTheme];
-    }
-
-    var iframe = document.getElementById('web3-iframe');
-    if (iframe && iframe.contentWindow) {
-      try {
-        iframe.contentWindow.postMessage({ type: 'set-theme', theme: safeTheme }, 'https://v3.netdev.be');
-      } catch (e) {}
+      themeAnnouncer.textContent = 'Theme switched to ' + ALLOWED_THEMES[safeTheme].label;
     }
   }
 
@@ -91,14 +102,14 @@
     });
   });
 
-  // 2. Reduce Motion Engine (netdev_reduce_motion) + Atelier Mode Auto-Disable
+  // 3. Reduce Motion Engine + Lazy Atelier Micro-Toggles ([SFX], [CRT], [OVERLOAD])
   var motionToggleBtn = document.getElementById('reduce-motion-toggle');
   var motionAnnouncer = document.getElementById('motion-announcer');
-  var atelierToggleBtn = document.getElementById('atelier-toggle-btn');
-  var atelierDrawer = document.getElementById('atelier-drawer');
-  var atelierStateLabel = document.getElementById('atelier-state-label');
+  var atelierBtns = Array.from(document.querySelectorAll('[data-atelier-action]'));
   var atelierStatusMsg = document.getElementById('atelier-status-msg');
   var atelierScriptLoaded = false;
+  var atelierScriptLoading = false;
+  var pendingAtelierActions = [];
 
   function getSavedReduceMotion() {
     var saved = localStorage.getItem('netdev_reduce_motion');
@@ -106,27 +117,21 @@
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function disableAtelierVisualFx(reasonText) {
-    document.body.classList.remove('crt-flicker', 'glitch-shake');
-    var scanBtn = document.getElementById('btn-scanlines');
-    if (scanBtn) {
-      scanBtn.setAttribute('aria-pressed', 'false');
-      scanBtn.textContent = 'CRT FX: OFF';
-    }
-    if (atelierDrawer && !atelierDrawer.hidden) {
-      atelierDrawer.hidden = true;
-    }
-    if (atelierToggleBtn) {
-      atelierToggleBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (atelierStateLabel) {
-      atelierStateLabel.textContent = 'OFF';
-    }
-    if (atelierStatusMsg && reasonText) {
-      atelierStatusMsg.textContent = reasonText;
-    }
-    if (window.NetdevAtelier && typeof window.NetdevAtelier.disableAll === 'function') {
-      window.NetdevAtelier.disableAll();
+  function syncAtelierDisabledState(disabled) {
+    atelierBtns.forEach(function (btn) {
+      btn.disabled = disabled;
+      btn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+    });
+    if (disabled) {
+      document.body.classList.remove('crt-flicker', 'glitch-shake');
+      if (window.NetdevAtelier && typeof window.NetdevAtelier.disableAll === 'function') {
+        window.NetdevAtelier.disableAll();
+      }
+      if (atelierStatusMsg) {
+        atelierStatusMsg.textContent = 'FX locked (Reduce Motion ON)';
+      }
+    } else if (atelierStatusMsg && atelierStatusMsg.textContent === 'FX locked (Reduce Motion ON)') {
+      atelierStatusMsg.textContent = '';
     }
   }
 
@@ -136,12 +141,39 @@
     if (motionToggleBtn) {
       motionToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     }
-    if (enabled) {
-      disableAtelierVisualFx('Disabled while Reduce Motion is active.');
-    }
+    syncAtelierDisabledState(enabled);
     if (announce && motionAnnouncer) {
       motionAnnouncer.textContent = enabled ? 'Reduce Motion enabled' : 'Reduce Motion disabled';
     }
+  }
+
+  function triggerAtelierAction(action) {
+    if (document.documentElement.dataset.reduceMotion === 'true' && action !== 'konami') {
+      if (atelierStatusMsg) atelierStatusMsg.textContent = 'FX locked (Reduce Motion ON)';
+      return;
+    }
+    if (atelierScriptLoaded && window.NetdevAtelier && typeof window.NetdevAtelier.trigger === 'function') {
+      window.NetdevAtelier.trigger(action);
+      return;
+    }
+    pendingAtelierActions.push(action);
+    if (atelierScriptLoading) return;
+    atelierScriptLoading = true;
+    var s = document.createElement('script');
+    s.src = '/portal-atelier.js';
+    s.defer = true;
+    s.onload = function () {
+      atelierScriptLoaded = true;
+      atelierScriptLoading = false;
+      var queue = pendingAtelierActions.slice();
+      pendingAtelierActions = [];
+      if (window.NetdevAtelier && typeof window.NetdevAtelier.trigger === 'function') {
+        queue.forEach(function (act) {
+          window.NetdevAtelier.trigger(act);
+        });
+      }
+    };
+    document.head.appendChild(s);
   }
 
   applyReduceMotion(getSavedReduceMotion(), false);
@@ -152,49 +184,131 @@
     });
   }
 
-  // 3. Collapsible Atelier Mode Drawer (OFF by default, lazy-loads /portal-atelier.js)
-  function ensureAtelierScript() {
-    if (atelierScriptLoaded) {
-      if (window.NetdevAtelier && typeof window.NetdevAtelier.onActivate === 'function') {
-        window.NetdevAtelier.onActivate();
-      }
-      return;
-    }
-    atelierScriptLoaded = true;
-    var s = document.createElement('script');
-    s.src = '/portal-atelier.js';
-    s.defer = true;
-    s.onload = function () {
-      if (window.NetdevAtelier && typeof window.NetdevAtelier.onActivate === 'function') {
-        window.NetdevAtelier.onActivate();
-      }
-    };
-    document.head.appendChild(s);
-  }
-
-  if (atelierToggleBtn && atelierDrawer) {
-    atelierToggleBtn.addEventListener('click', function () {
-      var isOpen = atelierToggleBtn.getAttribute('aria-expanded') === 'true';
-      if (!isOpen && document.documentElement.dataset.reduceMotion === 'true') {
-        applyReduceMotion(false, true);
-      }
-      var nextOpen = !isOpen;
-      atelierToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-      atelierDrawer.hidden = !nextOpen;
-      if (atelierStateLabel) {
-        atelierStateLabel.textContent = nextOpen ? 'ON' : 'OFF';
-      }
-      if (nextOpen) {
-        ensureAtelierScript();
-      } else {
-        disableAtelierVisualFx('');
-      }
+  atelierBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var action = btn.getAttribute('data-atelier-action');
+      if (action) triggerAtelierAction(action);
     });
-  }
+  });
 
-  // 4. Standardized Connect & Socials Native <dialog>
+  // 4. Interactive Mini-Shell
+  (function initMiniShell() {
+    var form = document.getElementById('mini-shell-form');
+    var input = document.getElementById('mini-shell-input');
+    var output = document.getElementById('mini-shell-output');
+    var chips = Array.from(document.querySelectorAll('[data-shell-cmd]'));
+    if (!form || !input || !output) return;
+
+    function appendLine(text, cls) {
+      var div = document.createElement('div');
+      div.className = cls || 'shell-line-out';
+      div.textContent = text;
+      output.appendChild(div);
+      while (output.children.length > 24) {
+        output.removeChild(output.firstChild);
+      }
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function navigateTo(url, label) {
+      appendLine('-> opening ' + label + ' (' + url + ')', 'shell-line-ok');
+      window.location.assign(url);
+    }
+
+    function runCommand(raw) {
+      var cmdLine = String(raw || '').trim();
+      if (!cmdLine) return;
+      appendLine('$ ' + cmdLine, 'shell-line-cmd');
+
+      var parts = cmdLine.toLowerCase().split(/\s+/);
+      var cmd = parts[0];
+      var arg = parts[1] || '';
+
+      if (cmd === 'help') {
+        appendLine('Commands: help | ls | whoami | open <blog|garage|aether|bio> | arch <edge|mcp|agentic|k3s|all> | trace | konami | clear');
+        return;
+      }
+      if (cmd === 'clear') {
+        output.replaceChildren();
+        return;
+      }
+      if (cmd === 'ls') {
+        appendLine('blog/ (web3.netdev.be)   garage/ (7 sims)   aether/ (v3.netdev.be)   bio.html (/netdev.html)   arch/ (GenArch europe-west1)', 'shell-line-ok');
+        return;
+      }
+      if (cmd === 'whoami') {
+        appendLine('Jerome CG Paquay (@jpaquay) · Practice CE · Google Cloud · Brussels (europe-west1)', 'shell-line-ok');
+        return;
+      }
+      if (cmd === 'open') {
+        if (arg === 'blog') return navigateTo('https://web3.netdev.be/blog/', 'Canonical Blog');
+        if (arg === 'garage') return navigateTo('https://web3.netdev.be/garage/', 'Garage Labs');
+        if (arg === 'aether') return navigateTo('https://v3.netdev.be/', 'Aether Platform');
+        if (arg === 'bio' || arg === 'cv') return navigateTo('/netdev.html', 'Bio & Interactive CV');
+        appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open bio');
+        return;
+      }
+      if (cmd === 'arch') {
+        var validPlanes = { all: 'all', edge: 'edge', mcp: 'mcp', agentic: 'agentic', k3s: 'k3s-slsa', 'k3s-slsa': 'k3s-slsa' };
+        var targetPlane = validPlanes[arg];
+        if (!targetPlane) {
+          appendLine('Usage: arch <edge|mcp|agentic|k3s|all>');
+          return;
+        }
+        if (window.NetdevArch && typeof window.NetdevArch.selectPlane === 'function') {
+          window.NetdevArch.selectPlane(targetPlane);
+          var archEl = document.getElementById('aether-arch-section');
+          if (archEl && archEl.scrollIntoView) {
+            archEl.scrollIntoView({
+              behavior: document.documentElement.dataset.reduceMotion === 'true' ? 'auto' : 'smooth',
+              block: 'nearest'
+            });
+          }
+          appendLine('Camera focused on plane [' + targetPlane + '].', 'shell-line-ok');
+        }
+        return;
+      }
+      if (cmd === 'trace') {
+        if (window.NetdevArch && typeof window.NetdevArch.startTrace === 'function') {
+          window.NetdevArch.startTrace();
+          var archSection = document.getElementById('aether-arch-section');
+          if (archSection && archSection.scrollIntoView) {
+            archSection.scrollIntoView({
+              behavior: document.documentElement.dataset.reduceMotion === 'true' ? 'auto' : 'smooth',
+              block: 'nearest'
+            });
+          }
+          appendLine('Request flow trace toggled on GenArch explorer.', 'shell-line-ok');
+        }
+        return;
+      }
+      if (cmd === 'konami') {
+        triggerAtelierAction('konami');
+        appendLine('Engaging Belgian Technologist Konami override...', 'shell-line-ok');
+        return;
+      }
+      appendLine('Command not found: "' + cmdLine + '". Type "help" for valid commands.');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = input.value;
+      input.value = '';
+      runCommand(val);
+    });
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var cmd = chip.getAttribute('data-shell-cmd');
+        if (cmd) runCommand(cmd);
+      });
+    });
+  })();
+
+  // 5. Standardized Connect & Socials Native <dialog> + Konami light-dismiss
   var contactModal = document.getElementById('contact-modal');
   enableDialogLightDismiss(contactModal);
+  enableDialogLightDismiss(document.getElementById('konami-modal'));
   document.addEventListener('click', function (e) {
     var trigger = e.target && e.target.closest ? e.target.closest('[data-contact-trigger]') : null;
     if (trigger && contactModal) {
@@ -203,7 +317,7 @@
     }
   });
 
-  // 5. Quick Search Native <dialog> (⌘K / / -> https://web3.netdev.be/search-index.json)
+  // 6. Quick Search Native <dialog> (⌘K / / -> https://web3.netdev.be/search-index.json)
   (function initQuickSearch() {
     var dialog = document.getElementById('portal-search-dialog');
     var input = document.getElementById('cmdk-input');
@@ -217,8 +331,8 @@
     var quickLinks = [
       { title: 'Blog Archive — web3.netdev.be', subtitle: 'Canonical engineering essays & Carnets d’Atelier', href: 'https://web3.netdev.be/blog/', badge: 'BLOG' },
       { title: 'Garage & 7 Interactive Simulators', subtitle: '9 public /net/dev properties & live sandboxes', href: 'https://web3.netdev.be/garage/', badge: 'GARAGE' },
-      { title: 'Aether Cloud Observatory', subtitle: '5-stage GCP Agentic Engineering Platform renderer', href: 'https://v3.netdev.be/', badge: 'AETHER' },
-      { title: 'About Jerome CG Paquay & CV', subtitle: 'Experience timeline, Credly badges & bio', href: 'https://web3.netdev.be/about/', badge: 'ABOUT' },
+      { title: 'Aether Cloud Observatory', subtitle: 'EU-Sovereign Agentic Platform blueprints', href: 'https://v3.netdev.be/', badge: 'AETHER' },
+      { title: 'Bio & Classic Interactive CLI', subtitle: 'jerome@netdev.be classic CV terminal', href: '/netdev.html', badge: 'BIO' },
       { title: 'Full Search & Tag Matrix', subtitle: 'Filter by language (EN/FR/NL), pillar, and tags', href: SEARCH_FALLBACK_URL, badge: 'SEARCH' }
     ];
 
@@ -422,34 +536,6 @@
       }
     });
   })();
-
-  // 6. Click-to-Load Aether Observatory Iframe (Zero auto-loaded iframe)
-  var btnLaunchAether = document.getElementById('btn-launch-aether');
-  var frameWrapper = document.getElementById('portal-frame-wrapper');
-  var previewCard = document.getElementById('aether-preview-card');
-  var fallbackHud = document.getElementById('frame-fallback-hud');
-
-  if (btnLaunchAether && frameWrapper && previewCard) {
-    btnLaunchAether.addEventListener('click', function () {
-      var iframe = document.createElement('iframe');
-      iframe.id = 'web3-iframe';
-      iframe.src = 'https://v3.netdev.be/';
-      iframe.title = 'v3.netdev.be — Aether AI & Cloud Observatory';
-      iframe.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope';
-      iframe.sandbox = 'allow-scripts allow-same-origin allow-popups allow-forms';
-      iframe.addEventListener('error', function () {
-        iframe.hidden = true;
-        if (fallbackHud) fallbackHud.hidden = false;
-      });
-      iframe.addEventListener('load', function () {
-        var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        try {
-          iframe.contentWindow.postMessage({ type: 'set-theme', theme: currentTheme }, 'https://v3.netdev.be');
-        } catch (e) {}
-      });
-      previewCard.replaceWith(iframe);
-    });
-  }
 
   // 7. Opt-in Live X Timeline Loader (Zero auto-loaded platform.x.com)
   var btnLoadX = document.getElementById('btn-load-x');

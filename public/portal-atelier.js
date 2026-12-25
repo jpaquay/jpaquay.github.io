@@ -1,39 +1,21 @@
 /**
- * netdev.be Portal Atelier Mode (portal-atelier.js)
- * Lazily loaded ONLY when the user expands Atelier Mode (OFF by default).
+ * netdev.be Portal Atelier FX Runtime (portal-atelier.js)
+ * Lazily loaded ONLY on first click of [SFX], [CRT], [OVERLOAD], or mini-shell `konami`.
  * Auto-disabled when Reduce Motion is enabled.
  */
 (function () {
   'use strict';
 
-  var clockEl = document.getElementById('clock-ticker');
   var btnAudio = document.getElementById('btn-audio');
   var btnScanlines = document.getElementById('btn-scanlines');
-  var btnPanic = document.getElementById('btn-panic');
-  var btnWaffle = document.getElementById('btn-waffle-easter');
   var modalEl = document.getElementById('konami-modal');
   var statusMsg = document.getElementById('atelier-status-msg');
 
   var audioCtx = null;
   var audioEnabled = false;
-  var clockTimer = null;
 
-  function updateClock() {
-    if (!clockEl) return;
-    clockEl.textContent = new Date().toISOString().substring(11, 19) + ' UTC';
-  }
-
-  function startClock() {
-    if (clockTimer !== null) return;
-    updateClock();
-    clockTimer = setInterval(updateClock, 1000);
-  }
-
-  function stopClock() {
-    if (clockTimer !== null) {
-      clearInterval(clockTimer);
-      clockTimer = null;
-    }
+  function isReducedMotion() {
+    return document.documentElement.dataset.reduceMotion === 'true';
   }
 
   function playCrtDegauss() {
@@ -61,61 +43,16 @@
   }
 
   function disableAll() {
-    stopClock();
     audioEnabled = false;
     if (btnAudio) {
       btnAudio.setAttribute('aria-pressed', 'false');
-      btnAudio.textContent = 'SFX: OFF';
+      btnAudio.textContent = '[SFX]';
     }
     document.body.classList.remove('crt-flicker', 'glitch-shake');
     if (btnScanlines) {
       btnScanlines.setAttribute('aria-pressed', 'false');
-      btnScanlines.textContent = 'CRT FX: OFF';
+      btnScanlines.textContent = '[CRT]';
     }
-  }
-
-  function onActivate() {
-    if (document.documentElement.dataset.reduceMotion === 'true') {
-      disableAll();
-      return;
-    }
-    startClock();
-    if (statusMsg) statusMsg.textContent = 'Atelier runtime ready.';
-  }
-
-  if (btnAudio) {
-    btnAudio.addEventListener('click', function () {
-      audioEnabled = !audioEnabled;
-      btnAudio.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
-      btnAudio.textContent = audioEnabled ? 'SFX: ON' : 'SFX: OFF';
-      if (audioEnabled) playCrtDegauss();
-    });
-  }
-
-  if (btnScanlines) {
-    btnScanlines.addEventListener('click', function () {
-      if (document.documentElement.dataset.reduceMotion === 'true') {
-        if (statusMsg) statusMsg.textContent = 'CRT FX blocked while Reduce Motion is active.';
-        return;
-      }
-      var active = document.body.classList.toggle('crt-flicker');
-      btnScanlines.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btnScanlines.textContent = active ? 'CRT FX: ON' : 'CRT FX: OFF';
-    });
-  }
-
-  if (btnPanic) {
-    btnPanic.addEventListener('click', function () {
-      if (document.documentElement.dataset.reduceMotion === 'true') {
-        if (statusMsg) statusMsg.textContent = 'Glitch FX blocked while Reduce Motion is active.';
-        return;
-      }
-      playCrtDegauss();
-      document.body.classList.add('glitch-shake');
-      setTimeout(function () {
-        document.body.classList.remove('glitch-shake');
-      }, 1200);
-    });
   }
 
   function openWaffleModal() {
@@ -124,15 +61,58 @@
     if (!modalEl.open) modalEl.showModal();
   }
 
-  if (btnWaffle) {
-    btnWaffle.addEventListener('click', openWaffleModal);
+  function trigger(action) {
+    if (isReducedMotion() && action !== 'konami') {
+      disableAll();
+      if (statusMsg) statusMsg.textContent = 'FX locked (Reduce Motion ON)';
+      return;
+    }
+
+    if (action === 'audio') {
+      audioEnabled = !audioEnabled;
+      if (btnAudio) {
+        btnAudio.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+        btnAudio.textContent = audioEnabled ? '[SFX: ON]' : '[SFX]';
+      }
+      if (audioEnabled) {
+        playCrtDegauss();
+        if (statusMsg) statusMsg.textContent = 'CRT Degauss SFX enabled';
+      } else if (statusMsg) {
+        statusMsg.textContent = 'SFX muted';
+      }
+      return;
+    }
+
+    if (action === 'scanlines') {
+      var active = document.body.classList.toggle('crt-flicker');
+      if (btnScanlines) {
+        btnScanlines.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btnScanlines.textContent = active ? '[CRT: ON]' : '[CRT]';
+      }
+      if (statusMsg) statusMsg.textContent = active ? 'Scanlines active' : 'Scanlines off';
+      return;
+    }
+
+    if (action === 'panic') {
+      playCrtDegauss();
+      document.body.classList.add('glitch-shake');
+      if (statusMsg) statusMsg.textContent = 'SYS_OVERLOAD pulse';
+      setTimeout(function () {
+        document.body.classList.remove('glitch-shake');
+      }, 1100);
+      return;
+    }
+
+    if (action === 'konami') {
+      openWaffleModal();
+    }
   }
 
   var konamiSeq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   var konamiIdx = 0;
   window.addEventListener('keydown', function (e) {
-    var drawer = document.getElementById('atelier-drawer');
-    if (!drawer || drawer.hidden) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.key.toLowerCase() === konamiSeq[konamiIdx].toLowerCase()) {
       konamiIdx++;
       if (konamiIdx === konamiSeq.length) {
@@ -145,8 +125,7 @@
   });
 
   window.NetdevAtelier = {
-    onActivate: onActivate,
+    trigger: trigger,
     disableAll: disableAll
   };
-  onActivate();
 })();
