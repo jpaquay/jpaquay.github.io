@@ -479,7 +479,7 @@
 
     var quickLinks = [
       { title: 'Blog Archive — web3.netdev.be', subtitle: 'Canonical engineering essays & Carnets d’Atelier', href: 'https://web3.netdev.be/blog/', badge: 'BLOG' },
-      { title: 'Garage & 7 Interactive Simulators', subtitle: '9 public /net/dev properties & live sandboxes', href: 'https://web3.netdev.be/garage/', badge: 'GARAGE' },
+      { title: 'Garage & 7 Interactive Simulators', subtitle: '10 public /net/dev properties & live sandboxes', href: 'https://web3.netdev.be/garage/', badge: 'GARAGE' },
       { title: 'Aether Cloud Observatory', subtitle: 'EU-Sovereign Agentic Platform blueprints', href: 'https://v3.netdev.be/', badge: 'AETHER' },
       { title: 'Bio / CLI — jerome.paquay.org/cli', subtitle: 'Interactive CLI & sovereign technologist profile', href: 'https://jerome.paquay.org/cli', badge: 'CLI' },
       { title: 'About Jerome & CV', subtitle: 'Practice CE profile, certifications & career history', href: 'https://web3.netdev.be/about/', badge: 'ABOUT' },
