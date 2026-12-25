@@ -487,49 +487,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/jerome-paquay/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/software-engineering/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/cloud-computing/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/kubernetes/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/gke/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://web3.netdev.be/tags/scion/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/software-factory/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/binary-authorization/</loc>
     <lastmod>2026-12-25T09:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -541,25 +499,19 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/debian/</loc>
+    <loc>https://web3.netdev.be/tags/kubernetes/</loc>
     <lastmod>2026-12-25T09:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/raspberry-pi/</loc>
+    <loc>https://web3.netdev.be/tags/software-factory/</loc>
     <lastmod>2026-12-25T09:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/chromebook/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/2020s/</loc>
+    <loc>https://web3.netdev.be/tags/cloud-architecture/</loc>
     <lastmod>2026-12-25T09:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -571,25 +523,43 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/belgium/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
+    <loc>https://web3.netdev.be/tags/jerome-paquay/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/europe/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
+    <loc>https://web3.netdev.be/tags/software-engineering/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/ligne-claire/</loc>
-    <lastmod>2026-12-25T09:00:00.000Z</lastmod>
+    <loc>https://web3.netdev.be/tags/cloud-computing/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/tech-governance/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/2020s/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/belgium/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/europe/</loc>
     <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -615,6 +585,18 @@
   <url>
     <loc>https://web3.netdev.be/tags/cloud-build/</loc>
     <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/ligne-claire/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/gke/</loc>
+    <lastmod>2026-12-23T08:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -842,6 +824,12 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/argocd/</loc>
+    <lastmod>2026-12-09T02:25:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/raspberry-pi/</loc>
     <lastmod>2026-12-09T02:25:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1339,6 +1327,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/tags/debian/</loc>
+    <lastmod>2026-07-08T07:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/chromebook/</loc>
+    <lastmod>2026-07-08T07:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/tags/usa/</loc>
     <lastmod>2026-07-04T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -1376,6 +1376,12 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/sigstore/</loc>
+    <lastmod>2026-01-19T08:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/binary-authorization/</loc>
     <lastmod>2026-01-19T08:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

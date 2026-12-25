@@ -5,7 +5,7 @@ subtitle: "An operator's introduction to Google Cloud's open-source Scion founda
 description: "Meet Scion (Apache 2.0 by Google Cloud): an open foundation for multi-agent collaboration across Docker, Podman, Kubernetes agent-sandbox, and Cloud Run. Explore Scion Core's 5 building blocks (Define, Run, Spawn, Notify, Sync), 3-dimension shared state model, Project + Chat + FarmTable human cockpit, keyless zero-wildcard cloud burst guardrails, and the emerging PRD -> TDD -> Spec -> Code flywheel."
 date: 2026-12-25 10:00:00 +0100
 categories: [AI Agents, Kubernetes, Cloud Architecture, DevOps, Brussels]
-tags: [jerome-paquay, software-engineering, cloud-computing, kubernetes, gke, scion, software-factory, binary-authorization, ai-agents, debian, raspberry-pi, chromebook, 2020s, brussels, belgium, europe, ligne-claire]
+tags: [scion, ai-agents, kubernetes, software-factory, cloud-architecture, brussels]
 author: Jerome CG Paquay
 image: /assets/img/posts/2026-12-25-scion-agentic-software-factory-multi-broker-control-plane-hero.webp
 heroImage: /assets/img/posts/2026-12-25-scion-agentic-software-factory-multi-broker-control-plane-hero.webp
@@ -17,9 +17,16 @@ social-share: true
 readtime: true
 ---
 
-Christmas Day arrives mild and overcast in Schaerbeek. Instead of postcard snow, it is `13.4 °C` outside under soft silver cloud cover. [`bg.netdev.be`](https://bg.netdev.be/) reads a high barometer at `1028.4 hPa` (gently easing `−1.1 hPa` over six hours), while [`fb.netdev.be`](https://fb.netdev.be/) scores cycling conditions at `97/100` (`Optimal`) for the white Ahooga parked in the room behind. Beside the table, my home `K3s` shelf—repurposed laptops running **Debian Linux** alongside **Raspberry Pi `arm64`** nodes, steered from a **Chromebook**—hums quietly.
+At `09:00 CET` on Christmas morning in Schaerbeek, it was `13.4 °C` under soft silver cloud cover. [`bg.netdev.be`](https://bg.netdev.be/) logged a high barometer at `1028.4 hPa` (gently easing `−1.1 hPa` over six hours), while [`fb.netdev.be`](https://fb.netdev.be/) scored cycling conditions at `97/100` (`Optimal`) for the white Ahooga parked in the room behind. Beside the table, my home `K3s` shelf—repurposed laptops running **Debian Linux** alongside **Raspberry Pi `arm64`** nodes, steered from a **Chromebook**—hummed quietly.
 
 Quiet holiday mornings expose fragile glue code. Most coding-agent setups still treat AI as **one noisy terminal session**, not **a coordinated team with shared state and clear human sightlines**. Earlier this week, we profiled [how a single remote session stays alive in Kubernetes](/2026-12-23-agents-are-sessions-millisecond-budget-remote-runners/) and why [dropping the coding thread before CI grades a PR](/2026-12-24-kill-the-context-window-fresh-zero-goldfish-audits/) kills review sycophancy. Today zooms out to the orchestration layer tying it together: [**Scion**](https://googlecloudplatform.github.io/scion/landing/) (`v0.4.0`, Apache 2.0 by Google Cloud—unaffiliated with the SCION network protocol), its building blocks, shared state model, human GUI, and the **design-driven `PRD → TDD → Spec → Code` flywheel** it unlocks.
+
+**Series Context & Observed-vs-Reference Honesty Note:** This is Part 3 of this week's agentic infrastructure series (after [Session Lifetime](/2026-12-23-agents-are-sessions-millisecond-budget-remote-runners/) and [Cold-Context Audits](/2026-12-24-kill-the-context-window-fresh-zero-goldfish-audits/)). Full `factory.yaml`, Terraform KMS BinAuthz HCL, and 7 failure modes live in the [**DEV.to Builder Companion**](https://dev.to/jpaquay/multi-broker-scion-v040-control-plane-on-gke-k3s-zero-wildcard-kms-binauthz-and-keyless-eu-7oa).
+
+- **Locally verified & runnable today:** `scion v0.4.0` CLI flags verified against the binary; standalone zero-dependency [`gateway_chargeback_guard.py`](/downloads/gateway_chargeback_guard.py) (`15/15` adversarial self-tests PASS on `Python 3.13`, `exit 0`; `$0.353700` exact arithmetic on a synthetic `148.2k` prompt / `92k` cached / `10.5k` output+thoughts turn; `0` leaked prompt bytes).
+- **Sanitized multi-broker smoke summary:** Across 3 consecutive bounded waves routed through a keyless `NO_CONTENT` EU gateway onto GKE Autopilot (`europe-west1`), observed `95–96%` prompt cache hit rate, `1:1:1` token/cost ledger parity across gateway, BigQuery, and Hub, `0` leaked prompt bytes, and `0` idle burst pods left running after merge reaping.
+- **Upstream specs / reference thresholds (unbenchmarked here):** GKE Standard `1.37+` Agent Substrate `< 1s` memory-fidelity suspend/resume, Autopilot `agent-sandbox` pod lifecycle timings, and the `~20–50` idle-heavy concurrent-agent Substrate crossover are upstream documented capabilities / architectural guidelines rather than load benchmarks measured in this post.
+{: .box-note}
 
 ![Belgian Ligne Claire mild 13 degrees Celsius Brussels Christmas workshop showing Jerome CG Paquay at an oak table with a sticker-bombed Chromebook and Debian Linux laptop orchestrating a local Debian and Raspberry Pi K3s shelf, a cobalt GKE ew1 burst rail, a brass ATTESTED wax seal, a 1028 hPa wall barometer, and his matte white Ahooga parked in the back room behind the open doorway overlooking wet slate Flemish rooftops](/assets/img/posts/2026-12-25-scion-agentic-software-factory-multi-broker-control-plane-hero.webp)
 *Mild 13 °C Christmas Day in Schaerbeek: `1028 hPa` on the wall barometer, slate roofs outside, and one control plane routing work cleanly between a local bench and an attested EU burst rail.*
@@ -31,12 +38,14 @@ Quiet holiday mornings expose fragile glue code. Most coding-agent setups still 
 *Scion* (`sci·on /ˈsīən/`) means a young shoot cut for grafting onto a rootstock. That captures why Google Cloud's open-source [**Scion**](https://googlecloudplatform.github.io/scion/landing/) project avoids vendor lock-in: bring your own harnesses (**Gemini CLI**, **Claude Code**, **Codex**, **OpenCode**, **Pi**, or custom bundles) and models, and graft them onto **five primitives**:
 
 1. **`01 Define` (Templates, Skill Bank & MCP):** Combine a *System Instruction* (role), *Agent Instructions* (team rules), versioned *Agent Skills* from a **Skill Bank** or connected GitHub registries, and declarative **MCP** tool servers.
-2. **`02 Run` (Portable Sandbox Runtimes):** Run the same template on **Docker**, **Podman**, **Apple Container**, **Kubernetes**, or **Cloud Run**—starting locally in four commands:
+2. **`02 Run` (Five Portable Sandbox Backends → Three Runtime Tiers):** Run the same template across five upstream sandbox backends (**Docker**, **Podman**, **Apple Container**, **Kubernetes**, or **Cloud Run**), mapped below onto three operational tiers—starting on Debian, Chromebook Crostini (`amd64`), or Raspberry Pi (`arm64`) in four commands:
    ```bash
-   brew install homebrew-scion/scion/scion
-   scion server start                  # Guided Workstation Hub + web UI
-   scion start debug "Fix the bug"     # Launch an isolated worker
-   scion attach debug                  # Join the live interactive session
+   # Linux amd64 / arm64 (Debian, Chromebook Crostini, Raspberry Pi); macOS: brew install homebrew-scion/scion/scion
+   ARCH="$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
+   curl -fsSL "https://github.com/GoogleCloudPlatform/scion/releases/download/v0.4.0/scion-linux-${ARCH}.tar.gz" | tar -xz -C ~/.local/bin scion
+   scion server start                              # Guided Workstation Hub + web UI
+   scion start debug "Fix the bug"                 # Launch an isolated worker named "debug" (default template)
+   scion attach debug                              # Join the live interactive session
    ```
 3. **`03 Spawn` (Adaptive Teams):** Authorized coordinators use the `scion` CLI to spin up specialists as sub-problems emerge instead of hardcoding brittle static graphs.
 4. **`04 Notify` (Reactive Wakeups):** Agents emit async progress signals; a coordinator sleeps at zero token burn and wakes when a child finishes, stalls, or asks for help.
@@ -69,14 +78,14 @@ On top of that shared state, a practical factory gives humans **three focused vi
 
 ## One Control Plane, Three Runtimes — and a Clean Security Spine
 
-Separating **coordination** from **untrusted execution** keeps privacy and cloud spend predictable across three tiers:
+Separating **coordination** from **untrusted execution** keeps privacy and cloud spend predictable by mapping Scion's five backends onto **three operational runtime tiers**:
 
 ![Google Cloud Dendrite diagram of the Multi-Broker Agentic Software Factory with Scion v0.4.0 showing Local K3s Control Plane, three runtime tiers across Local Podman/K3s, GKE Autopilot agent-sandbox, and opt-in GKE Standard 1.37+ Agent Substrate, Zero-Wildcard KMS BinAuthz supply chain, and Keyless EU Inference and BigQuery FinOps chargeback](/assets/img/posts/2026-12-25-scion-agentic-software-factory-multi-broker-control-plane-arch.webp)
 *Reference multi-broker topology: one Postgres-backed Scion Hub routing private work locally and burst waves onto attested, keyless Kubernetes sandboxes in `europe-west1`.*
 
-1. **Tier 1 — Local Broker (`Docker` / rootless `Podman` / home `K3s`):** Non-overridable lane for private repos (`0` cloud egress). Move the Hub from SQLite to **PostgreSQL** (`postgres:16-alpine`, backed up via [Kopia + Garage S3](/2026-12-09-lean-cluster-storage-garage-s3-unified-kopia-k3s-backup/)) once concurrent dispatch grows.
-2. **Tier 2 — Cloud Burst (`GKE Autopilot` + `kubernetes-sigs/agent-sandbox` or `Cloud Run`):** Elastic default. One dedicated `gVisor` pod per agent on demand, reaping to zero idle burst pods after merge.
-3. **Tier 3 — Opt-In Substrate (`GKE Standard 1.37+` Agent Substrate):** Keep **off** by default (Autopilot does not support Substrate). Standard `1.37+` adds `< 1s` memory-fidelity suspend/resume and SPIFFE mTLS (caveat: no raw WebSocket egress), paying back past **~20–50 idle-heavy concurrent agents**. **Never nest `AX` (`ax.io/v1alpha1`) inside Scion:** use Scion for human-steered teams and AX for headless GitOps batch fleets sharing one VPC and gateway.
+1. **Tier 1 — Local Broker (`Docker` / rootless `Podman` / `Apple Container` / home `K3s`):** Non-overridable lane for private repos (`0` cloud egress). Move the Hub from SQLite to **PostgreSQL** (`postgres:16-alpine`, backed up via [Kopia + Garage S3](/2026-12-09-lean-cluster-storage-garage-s3-unified-kopia-k3s-backup/)) once concurrent dispatch grows.
+2. **Tier 2 — Cloud Burst (`GKE Autopilot` + `kubernetes-sigs/agent-sandbox` or `Cloud Run`):** Elastic default. One dedicated `gVisor` pod per agent on demand, reaping to zero idle burst pods after merge (upstream `agent-sandbox` controller lifecycle).
+3. **Tier 3 — Opt-In Substrate (`GKE Standard 1.37+` Agent Substrate):** Keep **off** by default (Autopilot does not support Substrate). Upstream `1.37+` Substrate docs cite `< 1s` memory-fidelity suspend/resume and SPIFFE mTLS (caveat: no raw WebSocket egress), paying back as a reference heuristic past **~20–50 idle-heavy concurrent agents**. **Never nest `AX` (`ax.io/v1alpha1`) inside Scion:** nesting places two independent lifecycle reconcilers over the same burst pods—causing double-reaping races, split quota accounting, and orphaned workspaces when one controller suspends an agent the other believes it owns. Use Scion for human-steered teams and AX for headless GitOps batch fleets sharing one VPC and gateway.
 
 ### Three Guardrails Every Multi-Broker Team Needs
 
@@ -137,7 +146,7 @@ Driving coding agents ticket-by-ticket leaves the hardest bottleneck untouched: 
 
 ## Closing the Workshop Door
 
-Outside the tall steel windows, the damp Schaerbeek rooftops sit calm under a mild `13.4 °C` overcast sky with the barometer holding high at `1028 hPa`—right on cue for a `97/100` ride on the white Ahooga. Good agent infrastructure should feel like that: four commands to start on a laptop, calm shared state and human views as a team grows, and a clean path toward a design-driven `PRD → Code` flywheel.
+Outside the tall steel windows, that `09:00 CET` Christmas morning snapshot—wet Schaerbeek slate roofs under `13.4 °C` overcast sky, barometer at `1028 hPa`, and `97/100` for the white Ahooga—set an unhurried standard for the day. Good agent infrastructure should feel like that: four commands to start on a laptop, calm shared state and human views as a team grows, and a clean path toward a design-driven `PRD → Code` flywheel.
 
 ---
 
