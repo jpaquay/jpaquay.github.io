@@ -282,7 +282,7 @@
         if (arg === 'blog') return navigateTo('https://web3.netdev.be/blog/', 'Canonical Blog');
         if (arg === 'garage') return navigateTo('https://web3.netdev.be/garage/', 'Garage Labs');
         if (arg === 'aether') return navigateTo('https://v3.netdev.be/', 'Aether Platform');
-        if (arg === 'beyond' || arg === 'zerotrust') return navigateTo('https://beyond.netdev.be/', 'BeyondCorp Zero Trust');
+        if (arg === 'beyond' || arg === 'zerotrust') return navigateTo('https://beyond.netdev.be/', 'Beyond · Zero-Trust & SLSA L3');
         if (arg === 'bio' || arg === 'cli') return navigateTo('https://jerome.paquay.org/cli', 'Bio & Interactive CLI');
         if (arg === 'about' || arg === 'cv') return navigateTo('https://web3.netdev.be/about/', 'About Jerome & CV');
         appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open beyond | open cli | open about');
