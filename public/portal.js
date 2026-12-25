@@ -18,7 +18,7 @@
     crt: { label: 'CRT terminal', color: '#090704' },
     light: { label: 'Light', color: '#faf6ee' }
   };
-  var ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be']);
+  var ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be', 'jerome.paquay.org']);
   var SEARCH_INDEX_URL = 'https://web3.netdev.be/search-index.json';
   var SEARCH_FALLBACK_URL = 'https://web3.netdev.be/search/';
 
@@ -55,14 +55,25 @@
     return sanitizeUrl(href) || SEARCH_FALLBACK_URL;
   }
 
-  // 1. Live BRU // UTC Header Clock
+  // 1. Calm Brussels Local Header Clock (Europe/Brussels, no seconds)
   var clockEl = document.getElementById('clock-ticker');
+  var bruFormatter = typeof Intl !== 'undefined' && Intl.DateTimeFormat
+    ? new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Brussels',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+    : null;
   function updateClock() {
     if (!clockEl) return;
-    clockEl.textContent = 'BRU // ' + new Date().toISOString().substring(11, 19) + ' UTC';
+    var timeStr = bruFormatter
+      ? bruFormatter.format(new Date())
+      : new Date().toISOString().substring(11, 16);
+    clockEl.textContent = 'BRU · ' + timeStr;
   }
   updateClock();
-  setInterval(updateClock, 1000);
+  setInterval(updateClock, 30000);
 
   // 2. 3-Way Cyber (default) / CRT / Light Theme Engine
   var themeBtns = Array.from(document.querySelectorAll('[data-theme-set]'));
@@ -225,7 +236,7 @@
       var arg = parts[1] || '';
 
       if (cmd === 'help') {
-        appendLine('Commands: help | ls | whoami | open <blog|garage|aether|bio> | arch <edge|mcp|agentic|k3s|all> | trace | konami | clear');
+        appendLine('Commands: help | ls | whoami | open <blog|garage|aether|cli|about> | arch <edge|mcp|agentic|k3s|all> | trace | konami | clear');
         return;
       }
       if (cmd === 'clear') {
@@ -233,7 +244,7 @@
         return;
       }
       if (cmd === 'ls') {
-        appendLine('blog/ (web3.netdev.be)   garage/ (7 sims)   aether/ (v3.netdev.be)   bio.html (/netdev.html)   arch/ (GenArch europe-west1)', 'shell-line-ok');
+        appendLine('blog/ (web3.netdev.be)   garage/ (7 sims)   aether/ (v3.netdev.be)   cli/ (jerome.paquay.org/cli)   about/ (web3.netdev.be/about/)   arch/ (GenArch europe-west1)', 'shell-line-ok');
         return;
       }
       if (cmd === 'whoami') {
@@ -244,8 +255,9 @@
         if (arg === 'blog') return navigateTo('https://web3.netdev.be/blog/', 'Canonical Blog');
         if (arg === 'garage') return navigateTo('https://web3.netdev.be/garage/', 'Garage Labs');
         if (arg === 'aether') return navigateTo('https://v3.netdev.be/', 'Aether Platform');
-        if (arg === 'bio' || arg === 'cv') return navigateTo('/netdev.html', 'Bio & Interactive CV');
-        appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open bio');
+        if (arg === 'bio' || arg === 'cli') return navigateTo('https://jerome.paquay.org/cli', 'Bio & Interactive CLI');
+        if (arg === 'about' || arg === 'cv') return navigateTo('https://web3.netdev.be/about/', 'About Jerome & CV');
+        appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open cli | open about');
         return;
       }
       if (cmd === 'arch') {
@@ -332,7 +344,8 @@
       { title: 'Blog Archive — web3.netdev.be', subtitle: 'Canonical engineering essays & Carnets d’Atelier', href: 'https://web3.netdev.be/blog/', badge: 'BLOG' },
       { title: 'Garage & 7 Interactive Simulators', subtitle: '9 public /net/dev properties & live sandboxes', href: 'https://web3.netdev.be/garage/', badge: 'GARAGE' },
       { title: 'Aether Cloud Observatory', subtitle: 'EU-Sovereign Agentic Platform blueprints', href: 'https://v3.netdev.be/', badge: 'AETHER' },
-      { title: 'Bio & Classic Interactive CLI', subtitle: 'jerome@netdev.be classic CV terminal', href: '/netdev.html', badge: 'BIO' },
+      { title: 'Bio / CLI — jerome.paquay.org/cli', subtitle: 'Interactive CLI & sovereign technologist profile', href: 'https://jerome.paquay.org/cli', badge: 'CLI' },
+      { title: 'About Jerome & CV', subtitle: 'Practice CE profile, certifications & career history', href: 'https://web3.netdev.be/about/', badge: 'ABOUT' },
       { title: 'Full Search & Tag Matrix', subtitle: 'Filter by language (EN/FR/NL), pillar, and tags', href: SEARCH_FALLBACK_URL, badge: 'SEARCH' }
     ];
 

@@ -43,26 +43,85 @@
   --stamp-cobalt-soft: rgba(56, 189, 248, 0.14);
   --stamp-crimson: #fb7185;
   --stamp-crimson-soft: rgba(251, 113, 133, 0.15);
+  --danger-ink: #090d16;
 }
 
 [data-theme='crt'] {
+  color-scheme: dark;
+  --bg-page: #090704;
+  --bg-surface: #140f07;
+  --bg-subtle: #100c05;
+  --bg-chrome: rgba(9, 7, 4, 0.94);
+  --ink-1: #ffb000;
+  --ink-2: #d99b26;
+  --ink-3: #d99b26;
+
+  --border-hairline: rgba(255, 176, 0, 0.28);
+  --border-strong: rgba(255, 204, 51, 0.58);
+  --border-ink: rgba(255, 204, 51, 0.55);
+  --shadow-card: 0 10px 28px -14px rgba(255, 176, 0, 0.22);
+  --shadow-flagship: 0 10px 28px -14px rgba(255, 176, 0, 0.22);
+  --shadow-flagship-hover: 0 14px 32px -12px rgba(255, 204, 51, 0.3);
+
+  --accent: #ffcc33;
+  --accent-hover: #fde047;
+  --accent-soft: rgba(255, 204, 51, 0.14);
+  --accent-ink: #090704;
   --cyan: #ffcc33;
   --cyan-soft: rgba(255, 204, 51, 0.14);
   --amber: #ffb000;
   --amber-soft: rgba(255, 176, 0, 0.14);
   --grid-dot: rgba(255, 176, 0, 0.14);
   --grid-line: rgba(255, 204, 51, 0.06);
+
+  --stamp-emerald: #84cc16;
+  --stamp-emerald-soft: rgba(132, 204, 22, 0.14);
+  --stamp-amber: #fbbf24;
+  --stamp-amber-soft: rgba(251, 191, 36, 0.14);
+  --stamp-cobalt: #ffcc33;
+  --stamp-cobalt-soft: rgba(255, 204, 51, 0.14);
+  --stamp-crimson: #fb7185;
+  --stamp-crimson-soft: rgba(251, 113, 133, 0.15);
+  --danger-ink: #090d16;
 }
 
 [data-theme='light'] {
+  color-scheme: light;
+  --bg-page: #faf6ee;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #f2ece0;
+  --bg-chrome: rgba(250, 246, 238, 0.94);
+  --ink-1: #111827;
   --ink-2: #334155;
   --ink-3: #475569;
+
+  --border-hairline: rgba(30, 41, 59, 0.2);
+  --border-strong: rgba(3, 105, 161, 0.48);
+  --border-ink: #1e293b;
+  --shadow-card: 0 2px 10px -4px rgba(17, 24, 39, 0.12);
+  --shadow-flagship: 4px 4px 0 #1e293b;
+  --shadow-flagship-hover: 5px 5px 0 #0369a1;
+
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-soft: #e0f2fe;
+  --accent-ink: #ffffff;
   --cyan: #0369a1;
   --cyan-soft: #f0f9ff;
   --amber: #92400e;
   --amber-soft: #fffbeb;
   --grid-dot: rgba(3, 105, 161, 0.14);
   --grid-line: rgba(30, 41, 59, 0.045);
+
+  --stamp-emerald: #047857;
+  --stamp-emerald-soft: #ecfdf5;
+  --stamp-amber: #92400e;
+  --stamp-amber-soft: #fffbeb;
+  --stamp-cobalt: #0369a1;
+  --stamp-cobalt-soft: #f0f9ff;
+  --stamp-crimson: #b91c1c;
+  --stamp-crimson-soft: #fef2f2;
+  --danger-ink: #ffffff;
 }
 
 *,
@@ -194,6 +253,7 @@ code {
 
 .header-clock {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--cyan);
@@ -202,6 +262,7 @@ code {
   border: 1px solid var(--border-hairline);
   background: var(--bg-subtle);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .primary-nav {
@@ -407,7 +468,7 @@ code {
 
 .micro-btn-danger:hover:not(:disabled) {
   background: var(--stamp-crimson);
-  color: #090d16;
+  color: var(--danger-ink);
 }
 
 /* Atelier FX classes (lazy-loaded on first micro-toggle click) */
@@ -645,15 +706,9 @@ body.glitch-shake {
   font-weight: 700;
 }
 
-.mini-shell-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-1);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  outline: none;
+.mini-shell-input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.85;
 }
 
 /* Split-Screen Portal Deck */
@@ -857,27 +912,27 @@ body.glitch-shake {
 
 .arch-hotspot {
   position: absolute;
-  border: 2px solid rgba(3, 105, 161, 0.45);
+  border: 2px solid var(--border-strong);
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.08);
+  background: rgba(3, 105, 161, 0.08);
   cursor: pointer;
   padding: 0;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .arch-hotspot:hover {
-  border-color: #0284c7;
-  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
 }
 
 .arch-hotspot.is-active {
-  border-color: #059669;
-  background: rgba(0, 255, 136, 0.2);
-  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.35);
+  border-color: var(--stamp-emerald);
+  background: color-mix(in srgb, var(--stamp-emerald) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stamp-emerald) 30%, transparent);
 }
 
 .arch-hotspot.is-flow-visited {
-  border-color: #d97706;
+  border-color: var(--amber);
 }
 
 .arch-hotspot-pip {
@@ -888,21 +943,22 @@ body.glitch-shake {
   height: 20px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #060b09;
-  color: #00ff88;
-  border: 1.5px solid #00ff88;
+  background: var(--bg-surface);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
   font-family: var(--font-mono);
   font-size: 0.65rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.25);
 }
 
 .arch-hotspot.is-active .arch-hotspot-pip {
-  background: #00ff88;
-  color: #04120b;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border-ink);
 }
 
 .arch-hint-bar {
@@ -1117,7 +1173,7 @@ body.glitch-shake {
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
-  background: #060b09;
+  background: var(--bg-subtle);
   aspect-ratio: 16 / 9;
 }
 
