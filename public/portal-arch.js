@@ -21,6 +21,7 @@
   var planeTabsEl = document.getElementById('arch-plane-tabs');
   var viewportEl = document.getElementById('arch-viewport');
   var canvasEl = document.getElementById('arch-canvas');
+  var imgEl = document.getElementById('arch-img');
   var hotspotsLayerEl = document.getElementById('arch-hotspots-layer');
   var zoomOutBtn = document.getElementById('arch-zoom-out');
   var zoomInBtn = document.getElementById('arch-zoom-in');
@@ -47,6 +48,18 @@
   var traceLogEl = document.getElementById('arch-trace-log');
 
   if (!viewportEl || !canvasEl || !hotspotsLayerEl) return;
+
+  function markImageLoaded() {
+    viewportEl.classList.add('is-loaded');
+  }
+  if (imgEl) {
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      markImageLoaded();
+    } else {
+      imgEl.addEventListener('load', markImageLoaded, { once: true });
+      imgEl.addEventListener('error', markImageLoaded, { once: true });
+    }
+  }
 
   var mapData = null;
   var nodeById = {};

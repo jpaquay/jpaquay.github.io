@@ -18,7 +18,7 @@
     crt: { label: 'CRT terminal', color: '#090704' },
     light: { label: 'Light', color: '#faf6ee' }
   };
-  var ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be', 'jerome.paquay.org']);
+  var ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be', 'v3.netdev.be', 'beyond.netdev.be', 'jerome.paquay.org']);
   var SEARCH_INDEX_URL = 'https://web3.netdev.be/search-index.json';
   var SEARCH_FALLBACK_URL = 'https://web3.netdev.be/search/';
 
@@ -113,14 +113,41 @@
     });
   });
 
-  // 3. Reduce Motion Engine + Lazy Atelier Micro-Toggles ([SFX], [CRT], [OVERLOAD])
+  // 3. Reduce Motion Engine + Opt-in Atelier FX Drawer + Lazy Micro-Toggles ([SFX], [CRT], [OVERLOAD])
   var motionToggleBtn = document.getElementById('reduce-motion-toggle');
   var motionAnnouncer = document.getElementById('motion-announcer');
+  var atelierDrawerToggle = document.getElementById('atelier-drawer-toggle');
+  var atelierDrawer = document.getElementById('atelier-fx-drawer');
   var atelierBtns = Array.from(document.querySelectorAll('[data-atelier-action]'));
   var atelierStatusMsg = document.getElementById('atelier-status-msg');
   var atelierScriptLoaded = false;
   var atelierScriptLoading = false;
   var pendingAtelierActions = [];
+
+  function getSavedAtelierDrawerOpen() {
+    return localStorage.getItem('netdev_atelier_drawer_open') === 'true';
+  }
+
+  function applyAtelierDrawerState(open, persist) {
+    var isOpen = Boolean(open);
+    if (atelierDrawerToggle) {
+      atelierDrawerToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    if (atelierDrawer) {
+      atelierDrawer.hidden = !isOpen;
+    }
+    if (persist) {
+      localStorage.setItem('netdev_atelier_drawer_open', isOpen ? 'true' : 'false');
+    }
+  }
+
+  applyAtelierDrawerState(getSavedAtelierDrawerOpen(), false);
+  if (atelierDrawerToggle) {
+    atelierDrawerToggle.addEventListener('click', function () {
+      var currentlyOpen = atelierDrawerToggle.getAttribute('aria-expanded') === 'true';
+      applyAtelierDrawerState(!currentlyOpen, true);
+    });
+  }
 
   function getSavedReduceMotion() {
     var saved = localStorage.getItem('netdev_reduce_motion');
@@ -236,7 +263,7 @@
       var arg = parts[1] || '';
 
       if (cmd === 'help') {
-        appendLine('Commands: help | ls | whoami | open <blog|garage|aether|cli|about> | arch <edge|mcp|agentic|k3s|all> | trace | konami | clear');
+        appendLine('Commands: help | ls | whoami | open <blog|garage|aether|beyond|cli|about> | arch <edge|mcp|agentic|k3s|all> | trace | konami | clear');
         return;
       }
       if (cmd === 'clear') {
@@ -244,7 +271,7 @@
         return;
       }
       if (cmd === 'ls') {
-        appendLine('blog/ (web3.netdev.be)   garage/ (7 sims)   aether/ (v3.netdev.be)   cli/ (jerome.paquay.org/cli)   about/ (web3.netdev.be/about/)   arch/ (GenArch europe-west1)', 'shell-line-ok');
+        appendLine('blog/ (web3.netdev.be)   garage/ (7 sims)   aether/ (v3.netdev.be)   beyond/ (beyond.netdev.be)   cli/ (jerome.paquay.org/cli)   arch/ (GenArch europe-west1)', 'shell-line-ok');
         return;
       }
       if (cmd === 'whoami') {
@@ -255,9 +282,10 @@
         if (arg === 'blog') return navigateTo('https://web3.netdev.be/blog/', 'Canonical Blog');
         if (arg === 'garage') return navigateTo('https://web3.netdev.be/garage/', 'Garage Labs');
         if (arg === 'aether') return navigateTo('https://v3.netdev.be/', 'Aether Platform');
+        if (arg === 'beyond' || arg === 'zerotrust') return navigateTo('https://beyond.netdev.be/', 'BeyondCorp Zero Trust');
         if (arg === 'bio' || arg === 'cli') return navigateTo('https://jerome.paquay.org/cli', 'Bio & Interactive CLI');
         if (arg === 'about' || arg === 'cv') return navigateTo('https://web3.netdev.be/about/', 'About Jerome & CV');
-        appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open cli | open about');
+        appendLine('Unknown target "' + arg + '". Try: open blog | open garage | open aether | open beyond | open cli | open about');
         return;
       }
       if (cmd === 'arch') {

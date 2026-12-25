@@ -10,7 +10,7 @@ share-img: /assets/img/posts/2026-09-22-google-ai-cafe-brussels-okf-hero-banner.
 heroImage: /assets/img/posts/2026-09-22-google-ai-cafe-brussels-okf-hero-banner.webp
 image: /assets/img/posts/2026-09-22-google-ai-cafe-brussels-okf-hero-banner.webp
 categories: ["AI Agents", "Knowledge Engineering", "Cloud Architecture", "Brussels"]
-tags: ["OKF", "Open Knowledge Format", "Dream-RSI", "Antigravity Brain Visualizer", "WikiSkill", "skills.md", "ADK", "Connected Cup", "Google AI Cafe", "Brussels"]
+tags: ["OKF", "open-knowledge-format", "Dream-RSI", "antigravity-brain-visualizer", "WikiSkill", "skills.md", "ADK", "connected-cup", "google-ai-cafe", "Brussels"]
 description: "How the Open Knowledge Format (OKF) bridges individual agent introspection (Dream-RSI and Guillaume Laforge's Antigravity Brain Visualizer v0.6) with institutional memory compilation (WikiSkill, arXiv:2608.27454) and evolving skills.md contracts—plus where to grab a coffee and hack on it with us in Brussels this Friday."
 comments: true
 ---

@@ -1164,3 +1164,42 @@ p {
   text-decoration: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
+
+.nd-host-stamp {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4px;
+  border: 1px solid rgba(30, 41, 59, 0.22);
+  background: #f2ece0;
+  color: #334155;
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.nd-nav-mirror-active {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.dropdown-item[aria-current="page"] {
+  font-weight: 700 !important;
+  color: #0369a1 !important;
+}
+
+.nd-canonical-cue a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .nd-host-stamp {
+    display: none;
+  }
+}

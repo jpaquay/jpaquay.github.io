@@ -8,15 +8,15 @@ cover-img: /assets/img/posts/2026-09-20-gcp-security-baselining-waf-iap-codemend
 thumbnail-img: /assets/img/posts/2026-09-20-gcp-security-baselining-waf-iap-codemender-hero.webp
 share-img: /assets/img/posts/2026-09-20-conductor-5-canonical-tracks-blueprint.webp
 tags:
-  - Google Cloud
+  - google-cloud
   - Security
-  - Zero Trust
+  - zero-trust
   - WAF
   - IAP
   - CodeMender
   - Conductor
-  - Sovereign Cloud
-  - Open Source
+  - sovereign-cloud
+  - open-source
   - DevSecOps
   - Architecture
 comments: true

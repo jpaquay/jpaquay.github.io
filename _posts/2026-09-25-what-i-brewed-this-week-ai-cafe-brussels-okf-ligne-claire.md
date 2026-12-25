@@ -10,7 +10,7 @@ share-img: /assets/img/posts/2026-09-25-ai-cafe-brussels-25sep-ligne-claire-hero
 heroImage: /assets/img/posts/2026-09-25-ai-cafe-brussels-25sep-ligne-claire-hero.webp
 image: /assets/img/posts/2026-09-25-ai-cafe-brussels-25sep-ligne-claire-hero.webp
 categories: ["AI Agents", "Cloud Architecture", "Knowledge Engineering", "Brussels"]
-tags: ["AI Cafe", "Connected Cup", "ADK", "A2A", "Spanner Graph", "OKF", "Ligne Claire", "Brussels", "Zero Trust"]
+tags: ["ai-cafe", "connected-cup", "ADK", "A2A", "spanner-graph", "OKF", "ligne-claire", "Brussels", "zero-trust"]
 description: "A Brussels engineering notebook in ligne claire: building the Connected Cup Builder Hub with a 9-Bar Socratic AI Barista Coach and a COREPER II Qualified Majority Voting A2A simulator, compiling institutional memory into Cloud Spanner Graph with Varro and Cicero, and hardening our zero-trust IAP proxy."
 comments: true
 ---

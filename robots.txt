@@ -1,4 +1,3 @@
+# Mirror of canonical https://web3.netdev.be/sitemap.xml
 User-agent: *
-Allow: /
-
-Sitemap: https://web3.netdev.be/sitemap.xml
+Disallow: /

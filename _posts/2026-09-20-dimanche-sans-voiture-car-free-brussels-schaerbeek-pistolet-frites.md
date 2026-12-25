@@ -14,7 +14,7 @@ tags:
   - Culture
   - Cycling
   - Hockey
-  - Union Saint-Gilloise
+  - union-saint-gilloise
   - Gastronomy
 comments: true
 ---

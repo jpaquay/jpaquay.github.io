@@ -10,7 +10,7 @@ share-img: /assets/img/posts/2026-09-28-gke-scale-to-zero-netdev-edge-mission-co
 heroImage: /assets/img/posts/2026-09-28-gke-scale-to-zero-netdev-edge-mission-control-hero.webp
 image: /assets/img/posts/2026-09-28-gke-scale-to-zero-netdev-edge-mission-control-hero.webp
 categories: ["Cloud Architecture", "AI Agents", "Kubernetes", "SRE"]
-tags: ["GKE", "Scale to Zero", "Kubernetes", "WireGuard", "Tailscale", "A2A", "OpenTelemetry", "Cloud Run", "Ligne Claire", "Brussels"]
+tags: ["GKE", "scale-to-zero", "Kubernetes", "WireGuard", "Tailscale", "A2A", "OpenTelemetry", "cloud-run", "ligne-claire", "Brussels"]
 description: "How Google Kubernetes Engine (GKE) 1.37 native scale-to-zero (KEP-2021, AutoscalingMetric PromQL, and active/standby capacity buffers) converges with our netdev-edge WireGuard/SPIFFE hybrid substrate and our 12-agent A2A OpenTelemetry Mission Control."
 comments: true
 ---

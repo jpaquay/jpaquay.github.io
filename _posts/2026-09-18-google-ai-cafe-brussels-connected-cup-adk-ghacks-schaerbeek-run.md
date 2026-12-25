@@ -8,7 +8,7 @@ cover-img: /assets/img/posts/2026-09-18-google-ai-cafe-brussels-adk-ghacks-schae
 thumbnail-img: /assets/img/posts/2026-09-18-google-ai-cafe-brussels-adk-ghacks-schaerbeek-run-hero.webp
 share-img: /assets/img/posts/2026-09-18-google-ai-cafe-brussels-adk-ghacks-schaerbeek-run-hero.webp
 tags:
-  - Google Cloud
+  - google-cloud
   - AI
   - Agents
   - ADK
@@ -16,7 +16,7 @@ tags:
   - Schaerbeek
   - Running
   - Community
-  - Open Source
+  - open-source
 comments: true
 ---
 

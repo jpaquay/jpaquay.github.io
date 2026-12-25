@@ -288,6 +288,14 @@ code {
   color: var(--accent);
 }
 
+.nav-link[aria-current='page'],
+.nav-link.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  font-weight: 700;
+}
+
 .nav-link-btn {
   background: transparent;
   border: 0;
@@ -302,7 +310,8 @@ code {
 }
 
 .search-trigger-btn,
-.motion-toggle-btn {
+.motion-toggle-btn,
+.atelier-drawer-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -318,9 +327,17 @@ code {
 }
 
 .search-trigger-btn:hover,
-.motion-toggle-btn:hover {
+.motion-toggle-btn:hover,
+.atelier-drawer-btn:hover {
   border-color: var(--border-strong);
   color: var(--accent);
+}
+
+.atelier-drawer-btn[aria-expanded='true'] {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .search-trigger-kbd {
@@ -370,10 +387,14 @@ code {
   color: var(--accent-ink);
 }
 
-/* Geek Console Telemetry & Micro-Toggle Strip */
+/* Collapsible Atelier FX Drawer (opt-in, default collapsed) */
 .geek-strip {
-  border-bottom: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--border-hairline);
   background: var(--bg-surface);
+}
+
+.geek-strip.atelier-drawer[hidden] {
+  display: none !important;
 }
 
 .geek-strip-inner {
@@ -558,8 +579,35 @@ body.glitch-shake {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.65rem 1rem;
   margin-bottom: 0.55rem;
+}
+
+.hero-secondary-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.hero-text-link {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  font-weight: 500;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.hero-text-link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.hero-link-sep {
+  color: var(--border-strong);
 }
 
 .btn-primary,
@@ -861,18 +909,64 @@ body.glitch-shake {
   position: relative;
   display: flex;
   flex-direction: column;
+  background: var(--bg-subtle);
 }
 
 .arch-viewport {
   position: relative;
   width: 100%;
-  height: 450px;
+  aspect-ratio: 5456 / 3952;
+  max-height: 520px;
+  min-height: 300px;
   overflow: hidden;
-  background: #f8fafc;
+  background-color: var(--bg-subtle);
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px, 96px 96px, 96px 96px;
   cursor: grab;
   user-select: none;
   touch-action: none;
   outline: none;
+}
+
+.arch-stage-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.arch-placeholder-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.arch-placeholder-sub {
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+.arch-viewport.is-loaded .arch-stage-placeholder {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .arch-viewport:active {
@@ -884,7 +978,7 @@ body.glitch-shake {
 }
 
 .arch-viewport.is-blueprint-tint {
-  background: #061412;
+  background-color: #061412;
 }
 
 .arch-viewport.is-blueprint-tint .arch-img {
@@ -895,6 +989,8 @@ body.glitch-shake {
   position: absolute;
   top: 0;
   left: 0;
+  width: 100%;
+  height: 100%;
   transform-origin: 0 0;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -907,6 +1003,7 @@ body.glitch-shake {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   pointer-events: none;
 }
 
@@ -1104,6 +1201,8 @@ body.glitch-shake {
 
 .arch-dialog-slot .arch-viewport {
   height: min(62dvh, 660px);
+  aspect-ratio: auto;
+  max-height: none;
 }
 
 /* Social Snapshot & Soundtrack */
@@ -1756,6 +1855,7 @@ body.glitch-shake {
     grid-template-columns: 1fr;
   }
   .arch-viewport {
-    height: 330px;
+    min-height: 240px;
+    max-height: 360px;
   }
 }

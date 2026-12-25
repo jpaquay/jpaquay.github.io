@@ -73,15 +73,7 @@
 
   <!-- Load script to handle comment form submission -->
   <!-- doing something a bit funky here because I want to be careful not to include JQuery twice! -->
-  <script>
-    if (typeof jQuery === 'undefined') {
-      var jqFallback = document.createElement('script');
-      jqFallback.src = 'https://code.jquery.com/jquery-3.7.1.slim.min.js';
-      jqFallback.integrity = 'sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz';
-      jqFallback.crossOrigin = 'anonymous';
-      document.head.appendChild(jqFallback);
-    }
-  </script>
+  <script src="{{ '/assets/js/jquery-fallback.js' | relative_url }}" data-jquery-src="https://code.jquery.com/jquery-3.7.1.slim.min.js" data-jquery-sri="sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz"></script>
   <script src="{{ "/assets/js/staticman.js" | relative_url }}"></script>
 </div>
 {% endif %}

@@ -25,6 +25,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://web3.netdev.be/downloads/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/changelog/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/privacy/</loc>
+    <lastmod>2026-12-24T07:30:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://web3.netdev.be/search/</loc>
     <lastmod>2026-12-24T07:30:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -397,7 +415,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/blog/words/2005-02-29-saisons/</loc>
+    <loc>https://web3.netdev.be/blog/words/2005-02-28-saisons/</loc>
     <lastmod>2017-06-20T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -967,7 +985,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/scale%20to%20zero/</loc>
+    <loc>https://web3.netdev.be/tags/scale-to-zero/</loc>
     <lastmod>2026-09-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -991,25 +1009,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/cloud%20run/</loc>
-    <lastmod>2026-09-28T00:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/ligne%20claire/</loc>
-    <lastmod>2026-09-28T00:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/ai%20cafe/</loc>
+    <loc>https://web3.netdev.be/tags/ai-cafe/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/connected%20cup/</loc>
+    <loc>https://web3.netdev.be/tags/connected-cup/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1021,7 +1027,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/spanner%20graph/</loc>
+    <loc>https://web3.netdev.be/tags/spanner-graph/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1033,13 +1039,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/zero%20trust/</loc>
+    <loc>https://web3.netdev.be/tags/zero-trust/</loc>
     <lastmod>2026-09-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/open%20knowledge%20format/</loc>
+    <loc>https://web3.netdev.be/tags/open-knowledge-format/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1051,7 +1057,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/antigravity%20brain%20visualizer/</loc>
+    <loc>https://web3.netdev.be/tags/antigravity-brain-visualizer/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1069,7 +1075,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/google%20ai%20cafe/</loc>
+    <loc>https://web3.netdev.be/tags/google-ai-cafe/</loc>
     <lastmod>2026-09-22T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1099,7 +1105,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/union%20saint-gilloise/</loc>
+    <loc>https://web3.netdev.be/tags/union-saint-gilloise/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1111,7 +1117,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/google%20cloud/</loc>
+    <loc>https://web3.netdev.be/tags/google-cloud/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1147,13 +1153,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/sovereign%20cloud/</loc>
+    <loc>https://web3.netdev.be/tags/sovereign-cloud/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://web3.netdev.be/tags/open%20source/</loc>
+    <loc>https://web3.netdev.be/tags/open-source/</loc>
     <lastmod>2026-09-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -1274,12 +1280,6 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/tags/cosign/</loc>
-    <lastmod>2026-07-17T07:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://web3.netdev.be/tags/zero-trust/</loc>
     <lastmod>2026-07-17T07:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

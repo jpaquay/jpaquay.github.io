@@ -40,15 +40,30 @@
       </div>
 
       <nav class="primary-nav" aria-label="Core Estate Navigation">
+        <a href="https://netdev.be/" class="nav-link is-active" aria-current="page">netdev.be</a>
         <a href="https://web3.netdev.be/blog/" class="nav-link">Blog</a>
         <a href="https://web3.netdev.be/garage/" class="nav-link">Garage</a>
         <a href="https://v3.netdev.be/" class="nav-link">Aether</a>
+        <a href="https://beyond.netdev.be/" class="nav-link">Beyond</a>
         <a href="https://jerome.paquay.org/cli" class="nav-link" target="_blank" rel="noopener noreferrer">Bio/CLI ↗</a>
         <button type="button" class="nav-link nav-link-btn" data-cmdk-trigger>Search ⌘K</button>
         <button type="button" class="nav-link nav-link-btn" data-contact-trigger>Contact</button>
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="atelier-drawer-btn"
+          id="atelier-drawer-toggle"
+          data-atelier-drawer-toggle
+          aria-expanded="false"
+          aria-controls="atelier-fx-drawer"
+          title="Toggle Atelier FX &amp; Telemetry Drawer"
+        >
+          <span aria-hidden="true">⚙</span>
+          <span>Atelier FX</span>
+        </button>
+
         <button
           type="button"
           class="motion-toggle-btn"
@@ -90,8 +105,8 @@
       </div>
     </div>
 
-    <!-- Geek Console Strip: Telemetry + Lazy Atelier Micro-Toggles -->
-    <div class="geek-strip" aria-label="Geek Console Telemetry and Atelier Micro-Toggles">
+    <!-- Collapsible Atelier FX & Telemetry Drawer (Opt-in, default collapsed) -->
+    <div class="geek-strip atelier-drawer" id="atelier-fx-drawer" aria-label="Atelier FX and Telemetry Drawer" hidden>
       <div class="portal-container geek-strip-inner">
         <div class="geek-telemetry">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -128,9 +143,13 @@
           <a id="hero-latest-cta" href="https://web3.netdev.be/blog/" class="btn-primary">
             Read Latest Dispatch →
           </a>
-          <a href="https://web3.netdev.be/garage/" class="btn-secondary">
-            Enter the Garage →
-          </a>
+          <div class="hero-secondary-links" aria-label="Secondary estate links">
+            <a href="https://web3.netdev.be/garage/" class="hero-text-link">Enter the Garage →</a>
+            <span class="hero-link-sep" aria-hidden="true">·</span>
+            <a href="https://v3.netdev.be/" class="hero-text-link">Aether Spec ↗</a>
+            <span class="hero-link-sep" aria-hidden="true">·</span>
+            <a href="https://beyond.netdev.be/" class="hero-text-link">Zero Trust ↗</a>
+          </div>
         </div>
         <p class="hero-latest-note" id="hero-latest-note" aria-live="polite">
           Syncing latest dispatch from web3.netdev.be/rss.xml…
@@ -221,6 +240,10 @@
                 role="application"
                 aria-label="Interactive Aether and /net/dev GenArch Architecture Diagram. Use arrow keys to pan, plus or minus to zoom, or select numbered component hotspots."
               >
+                <div class="arch-stage-placeholder" id="arch-stage-placeholder" aria-hidden="true">
+                  <span class="arch-placeholder-badge">GENARCH // EUROPE-WEST1</span>
+                  <span class="arch-placeholder-sub">Aether Sovereign Cloud &amp; Brussels Edge Topology (5456×3952)</span>
+                </div>
                 <div class="arch-canvas" id="arch-canvas">
                   <img
                     src="/assets/img/aether-genarch.webp"
@@ -229,6 +252,8 @@
                     height="3952"
                     class="arch-img"
                     id="arch-img"
+                    loading="eager"
+                    fetchpriority="high"
                     decoding="async"
                   >
                   <div class="arch-hotspots-layer" id="arch-hotspots-layer"></div>
@@ -396,8 +421,10 @@
         <a href="https://web3.netdev.be/blog/">Blog</a>
         <a href="https://web3.netdev.be/garage/">Garage</a>
         <a href="https://v3.netdev.be/">Aether</a>
+        <a href="https://beyond.netdev.be/">Beyond</a>
         <a href="https://jerome.paquay.org/cli" target="_blank" rel="noopener noreferrer">Bio/CLI ↗</a>
         <a href="https://web3.netdev.be/about/">About</a>
+        <a href="https://web3.netdev.be/privacy/">Privacy</a>
         <a href="/.well-known/security.txt">security.txt</a>
         <button type="button" data-nd-consent class="footer-consent-btn">Cookies</button>
       </div>
@@ -469,9 +496,9 @@
       </div>
 
       <div class="contact-social-grid">
-        <a href="mailto:jpaquay+hugo@gmail.com" class="contact-social-item">
+        <a href="mailto:hello@netdev.be" class="contact-social-item">
           <span class="contact-social-label">Email</span>
-          <span class="contact-social-handle">jpaquay+hugo@gmail.com</span>
+          <span class="contact-social-handle">hello@netdev.be</span>
         </a>
         <a href="https://linkedin.com/in/jeromepaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
           <span class="contact-social-label">LinkedIn</span>

@@ -47,6 +47,12 @@
             {% if page.readtime %}
               {% include readtime.html %}
             {% endif %}
+            {%- capture canonical_url -%}{% include canonical-url.html %}{%- endcapture -%}
+            {%- assign canonical_url = canonical_url | strip -%}
+            <span class="post-meta nd-canonical-cue">
+              <span class="d-none d-md-inline middot">&middot;</span>
+              <a href="{{ canonical_url }}">Canonical on web3.netdev.be ↗</a>
+            </span>
           {% endif %}
         </div>
       </div>
