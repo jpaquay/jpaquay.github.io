@@ -380,11 +380,13 @@ a:hover {
 .vp-avatar-wrapper {
   position: relative;
   z-index: 1;
-  width: 140px;
-  height: 140px;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+  aspect-ratio: 1;
   margin: 0 auto 16px;
-  border-radius: 50%;
-  padding: 4px;
+  border-radius: 20px;
+  padding: 3px;
   background: var(--vp-c-brand-gradient);
 }
 
@@ -392,8 +394,30 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50%;
+  border-radius: 17px;
   border: 3px solid var(--vp-c-bg-soft);
+  transition: transform 0.35s ease;
+}
+
+.vp-avatar-wrapper:hover .vp-avatar-img {
+  transform: scale(1.03) rotate(1deg);
+}
+
+.vp-avatar-badge {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--vp-c-bg);
+  border: 2px solid var(--vp-c-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  z-index: 3;
+  box-shadow: var(--vp-shadow-2);
 }
 
 .vp-hero-card-info {
@@ -1548,7 +1572,7 @@ a:hover {
 
 .vp-credly-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: 16px;
 }
 

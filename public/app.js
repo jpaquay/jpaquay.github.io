@@ -626,32 +626,32 @@ function initAIArchPlayground() {
     'doc-ai': {
       ingest: { val: 'GCS Secure Bucket', desc: 'Customer PDF/Document store with KMS Encryption.', badge: 'Cloud Storage' },
       compute: { val: 'GKE Autopilot + Ray', desc: 'Distributed container scaling with auto-provisioned GPUs.', badge: 'GKE Autopilot' },
-      model: { val: 'Gemini 3.5 Pro', desc: '1M Token Context Window & Multimodal Reasoning.', badge: 'Vertex AI' },
+      model: { val: 'Gemini Pro', desc: '1M+ Token Context Window & Multimodal Reasoning.', badge: 'Agent Platform' },
       sec: { val: 'BeyondCorp + IAM', desc: 'Context-aware access, Secret Manager, DLP data masking.', badge: 'BeyondCorp' },
-      metrics: { model: 'Gemini 3.5 Pro', latency: '42 ms', tps: '1,250 doc/sec', cost: '98% Optimal' },
+      metrics: { model: 'Gemini Pro', latency: '42 ms', tps: '1,250 doc/sec', cost: '98% Optimal' },
       logIcon: '⚡',
-      logTitle: '[Gemini 3.5 AI Pipeline]',
-      logText: 'Initialized EU Public Sector Document Pipeline. Gemini 3.5 Pro active with zero-data retention security policy.'
+      logTitle: '[Gemini AI Pipeline]',
+      logText: 'Initialized EU Public Sector Document Pipeline. Gemini Pro active with zero-data retention security policy.'
     },
     'multimodal': {
       ingest: { val: 'Pub/Sub Realtime Stream', desc: 'High-throughput video & image payload stream.', badge: 'Pub/Sub' },
       compute: { val: 'Cloud Run v2 GPU', desc: 'Serverless microservice scaling to 0 when idle.', badge: 'Cloud Run' },
-      model: { val: 'Gemini 3.5 Flash', desc: 'Low-latency native audio/video multimodal stream.', badge: 'Vertex AI Flash' },
+      model: { val: 'Gemini Flash', desc: 'Low-latency native audio/video multimodal stream.', badge: 'Agent Platform' },
       sec: { val: 'VPC Service Controls', desc: 'Perimeter isolation preventing data exfiltration.', badge: 'VPC Security' },
-      metrics: { model: 'Gemini 3.5 Flash', latency: '14 ms', tps: '8,400 stream/sec', cost: '99.4% Efficient' },
+      metrics: { model: 'Gemini Flash', latency: '14 ms', tps: '8,400 stream/sec', cost: '99.4% Efficient' },
       logIcon: '🎥',
-      logTitle: '[Gemini 3.5 Multimodal Stream]',
+      logTitle: '[Gemini Multimodal Stream]',
       logText: 'Real-time video stream connected. Sub-20ms inference latency achieved via Cloud Run GPU endpoints!'
     },
     'code-refactor': {
       ingest: { val: 'Jujutsu / Git Repository', desc: 'Monorepo source code & CL change inspection.', badge: 'Git/Jujutsu' },
-      compute: { val: 'ADK Agent Runtime', desc: 'Multi-agent orchestration engine & tool executor.', badge: 'Agent Engine' },
-      model: { val: 'Gemini 3.5 Pro Code', desc: 'Deep reasoning model for automated code refactoring.', badge: 'Vertex AI Code' },
+      compute: { val: 'ADK Agent Runtime', desc: 'Multi-agent orchestration engine & tool executor.', badge: 'Agent Runtime' },
+      model: { val: 'Gemini Pro', desc: 'Deep reasoning model for automated code refactoring.', badge: 'Agent Studio' },
       sec: { val: 'Binary Authorization', desc: 'Cryptographic container provenance verification.', badge: 'SecOps' },
-      metrics: { model: 'Gemini 3.5 Pro Code', latency: '65 ms', tps: '450 refactor/min', cost: '95% Cost-Effective' },
+      metrics: { model: 'Gemini Pro', latency: '65 ms', tps: '450 refactor/min', cost: '95% Cost-Effective' },
       logIcon: '🤖',
       logTitle: '[ADK Agentic Workflow]',
-      logText: 'Autonomous refactoring pipeline active. Gemini 3.5 Pro analyzing dependency tree and writing unit tests.'
+      logText: 'Autonomous refactoring pipeline active. Gemini Pro analyzing dependency tree and writing unit tests.'
     }
   };
 
@@ -701,7 +701,7 @@ function initTuringBadge() {
   const badge = document.getElementById('turing-badge');
   if (badge) {
     badge.addEventListener('click', () => {
-      alert("🤖 CAPTCHA Verification:\n✓ Jerome Paquay is 100% confirmed Human (Passed Turing Test).");
+      alert("🤖 CAPTCHA Verification:\n✓ Jerome CG Paquay is 100% confirmed Human (Passed Turing Test).");
     });
   }
 }

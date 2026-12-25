@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   renderTraits();
 
-  // --- 5. Google Cloud & Gemini 3.5 AI Flow Sandbox with Visibility-Gated Telemetry ---
+  // --- 5. Google Cloud & Gemini AI Flow Sandbox with Visibility-Gated Telemetry ---
   const archBtns = document.querySelectorAll('[data-arch-scenario]');
   const archModelVal = document.getElementById('arch-model-val');
   const archLatencyVal = document.getElementById('arch-metric-latency');
@@ -158,27 +158,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const scenarioConfigs = {
     'doc-ai': {
-      model: 'Gemini 3.5 Pro',
+      model: 'Gemini Pro',
       baseLatency: 42,
       baseTps: 1250,
       tpsUnit: 'doc/sec',
       cost: '98% Optimal',
       icon: '⚡',
-      title: '[Gemini 3.5 AI Pipeline]',
-      log: 'Initialized EU Public Sector Document Pipeline. Gemini 3.5 Pro active with zero-data retention security policy.'
+      title: '[Gemini AI Pipeline]',
+      log: 'Initialized EU Public Sector Document Pipeline. Gemini Pro active with zero-data retention security policy.'
     },
     'multimodal': {
-      model: 'Gemini 3.5 Flash',
+      model: 'Gemini Flash',
       baseLatency: 14,
       baseTps: 8400,
       tpsUnit: 'frames/sec',
       cost: '99.4% Optimal',
       icon: '🎥',
       title: '[Real-time Multimodal Stream]',
-      log: 'Streaming sub-20ms audio/video directly to Gemini 3.5 Flash via Vertex AI Low-Latency Sockets.'
+      log: 'Streaming sub-20ms audio/video directly to Gemini Flash via Agent Platform Low-Latency Sockets.'
     },
     'code-refactor': {
-      model: 'Gemini 3.5 Pro (1M Token)',
+      model: 'Gemini Pro (1M+ Token)',
       baseLatency: 68,
       baseTps: 450,
       tpsUnit: 'files/min',
