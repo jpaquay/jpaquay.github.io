@@ -280,6 +280,10 @@ defaults:
     values:
       layout: "page"
 
+# Include hidden directories needed by standards
+include:
+  - ".well-known"
+
 # Exclude these files from production site
 exclude:
   - CHANGELOG.md

@@ -1,10 +1,15 @@
-<nav class="navbar navbar-expand-xl navbar-light fixed-top navbar-custom {% if page.nav-short %}top-nav-short-permanent{% else %}top-nav-regular{% endif %}">
+<a href="#main-content" class="nd-skip-link sr-only sr-only-focusable">Skip to content</a>
 
-  {%- if site.title-img -%}
-    <a class="navbar-brand navbar-brand-logo" href="{{ '/' | absolute_url }}"><img alt="{{ site.title }} Logo" src="{{ site.title-img | relative_url}}"/></a>
-  {%- elsif site.title -%}
-    <a class="navbar-brand" href="{{ '/' | absolute_url }}">{{ site.title }}</a>
-  {%- endif -%}
+<nav class="navbar navbar-expand-xl navbar-light fixed-top navbar-custom {% if page.nav-short %}top-nav-short-permanent{% else %}top-nav-regular{% endif %}" aria-label="Primary and Core Estate Navigation">
+
+  <div class="d-flex align-items-center flex-wrap">
+    {%- if site.title-img -%}
+      <a class="navbar-brand navbar-brand-logo" href="{{ '/' | absolute_url }}"><img alt="{{ site.title }} Logo" src="{{ site.title-img | relative_url}}"/></a>
+    {%- elsif site.title -%}
+      <a class="navbar-brand" href="{{ '/' | absolute_url }}">{{ site.title }}</a>
+    {%- endif -%}
+    <span class="nd-here-badge d-none d-md-inline-block">You are here: blog.netdev.be · Mirror</span>
+  </div>
 
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
@@ -12,28 +17,34 @@
 
   <div class="collapse navbar-collapse" id="main-navbar">
     <ul class="navbar-nav ml-auto">
-      {%- for link in site.navbar-links -%}
-        {%- if link[1].first %}
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{ link[0] }}</a>
-            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
-              {%- for childlink in link[1] -%}
-                {%- for linkparts in childlink %}
-                  <a class="dropdown-item" href="{{ linkparts[1] | relative_url }}">{{ linkparts[0] }}</a>
-                {%- endfor -%}
-              {%- endfor %}
-            </div>
-          </li>
-        {% else %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ link[1] | relative_url }}">{{ link[0] }}</a>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
+      <li class="nav-item">
+        <a class="nav-link" href="https://netdev.be/">Home</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="https://web3.netdev.be/blog/">Blog</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="https://web3.netdev.be/garage/">Garage</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="https://v3.netdev.be/">Aether</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="https://web3.netdev.be/about/">About</a>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="navbarMirrorDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Mirror</a>
+        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarMirrorDropdown">
+          <a class="dropdown-item" href="{{ '/' | relative_url }}">Mirror Feed (/)</a>
+          <a class="dropdown-item" href="{{ '/aboutme' | relative_url }}">Mirror AboutMe</a>
+          <a class="dropdown-item" href="{{ '/tags' | relative_url }}">Mirror Tags</a>
+          <a class="dropdown-item" href="https://web3.netdev.be/search/">Canonical Search ↗</a>
+        </div>
+      </li>
       {% if site.post_search %}
         <li class="nav-item">
           <a class="nav-link" id="nav-search-link" href="#" title="Search">
-            <span id="nav-search-icon" class="fa fa-search"></span>
+            <span id="nav-search-icon" class="fa fa-search" aria-hidden="true"></span>
             <span id="nav-search-text">Search</span>
           </a>
         </li>

@@ -1,0 +1,6 @@
+Contact: mailto:security@netdev.be
+Contact: https://github.com/jpaquay/jpaquay.github.io/security/advisories/new
+Expires: 2027-12-25T00:00:00Z
+Preferred-Languages: en, fr, nl
+Canonical: https://blog.netdev.be/.well-known/security.txt
+Policy: https://github.com/jpaquay/jpaquay.github.io/blob/master/SECURITY.md

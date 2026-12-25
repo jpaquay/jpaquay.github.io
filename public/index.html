@@ -1,1008 +1,341 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <!-- Unified Estate Analytics Loader (nd-analytics.js v4.0) -->
-  <script src="/nd-analytics.js" defer></script>
-
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>/net/dev • Base Portal</title>
-  <meta name="description" content="Groovin' vibes, technical notes & Web3 vault — official portal landing page connecting netdev.be to web3.netdev.be.">
-  <meta name="theme-color" content="#060908">
-  <link rel="preconnect" href="https://platform.x.com">
-  <link rel="preconnect" href="https://syndication.twitter.com">
-  <link rel="preconnect" href="https://web3.netdev.be">
-  <style>
-    :root {
-      --bg-base: #060908;
-      --bg-card: rgba(12, 19, 15, 0.82);
-      --border-neon: #00ff66;
-      --border-dim: rgba(0, 255, 102, 0.22);
-      --pink-glitch: #ff0055;
-      --cyan-cyber: #00e5ff;
-      --amber-alert: #ffb703;
-      --text-main: #e2f1e8;
-      --text-muted: #7ca38e;
-      --font-mono: "Fira Code", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-    }
-
-    [data-theme="light"] {
-      --bg-base: #f8fafc;
-      --bg-card: #ffffff;
-      --border-neon: #059669;
-      --border-dim: rgba(5, 150, 105, 0.25);
-      --pink-glitch: #d97706;
-      --cyan-cyber: #0284c7;
-      --amber-alert: #d97706;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-    }
-
-    .vp-theme-toggle {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dim);
-      color: var(--text-main);
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 50%;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      vertical-align: middle;
-      margin-left: 6px;
-    }
-    .vp-theme-toggle:hover {
-      border-color: var(--border-neon);
-      transform: scale(1.08);
-    }
-    .vp-theme-toggle .sun-icon { display: none; }
-    .vp-theme-toggle .moon-icon { display: block; }
-    [data-theme="light"] .vp-theme-toggle .sun-icon { display: block; }
-    [data-theme="light"] .vp-theme-toggle .moon-icon { display: none; }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: var(--font-mono);
-      font-size: 14px;
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Lean CRT Scanlines Overlays (Off by default, active only when crt-flicker is enabled) */
-    body.crt-flicker::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(255,255,255,0),
-        rgba(255,255,255,0) 50%,
-        rgba(0, 0, 0, 0.28) 50%,
-        rgba(0, 0, 0, 0.28)
-      );
-      background-size: 100% 4px;
-      pointer-events: none;
-      z-index: 9998;
-    }
-
-    /* Ambient CRT Flicker animation toggle */
-    .crt-flicker {
-      animation: crtFlicker 0.14s infinite;
-    }
-
-    @keyframes crtFlicker {
-      0% { opacity: 0.99; }
-      50% { opacity: 0.96; }
-      100% { opacity: 1; }
-    }
-
-    /* Chromatic Glitch Shake for SYS_OVERLOAD button */
-    .glitch-shake {
-      animation: glitchAnim 0.35s cubic-bezier(.25, .46, .45, .94) both infinite;
-    }
-
-    @keyframes glitchAnim {
-      0% { transform: translate(0); clip-path: inset(0 0 0 0); }
-      20% { transform: translate(-3px, 2px); filter: hue-rotate(90deg); }
-      40% { transform: translate(-2px, -2px); }
-      60% { transform: translate(3px, 2px); filter: invert(0.1); }
-      80% { transform: translate(2px, -1px); }
-      100% { transform: translate(0); }
-    }
-
-    /* Top Cybernetic Status Bar */
-    .telemetry-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-dim);
-      padding: 8px 18px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .telemetry-status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--border-neon);
-      box-shadow: 0 0 10px var(--border-neon);
-      animation: pulseGlow 1.2s infinite ease-in-out;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.45; }
-    }
-
-    .telemetry-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .cyber-btn-sm {
-      background: transparent;
-      border: 1px solid var(--border-neon);
-      color: var(--border-neon);
-      font-family: inherit;
-      font-size: 10px;
-      padding: 4px 10px;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      transition: all 0.15s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .cyber-btn-sm:hover {
-      background: var(--border-neon);
-      color: #000;
-      box-shadow: 0 0 12px var(--border-neon);
-    }
-
-    .cyber-btn-panic {
-      border-color: var(--pink-glitch);
-      color: var(--pink-glitch);
-    }
-
-    .cyber-btn-panic:hover {
-      background: var(--pink-glitch);
-      color: #fff;
-      box-shadow: 0 0 14px var(--pink-glitch);
-    }
-
-    /* Main Container */
-    .portal-wrapper {
-      max-width: 1720px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* Header Section with ASCII Art & Banner */
-    .portal-header {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dim);
-      border-left: 4px solid var(--border-neon);
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .ascii-banner {
-      font-size: 9px;
-      line-height: 1.1;
-      color: var(--border-neon);
-      white-space: pre;
-      user-select: none;
-      overflow-x: auto;
-    }
-
-    .portal-info {
-      max-width: 680px;
-    }
-
-    .portal-tag {
-      display: inline-block;
-      background: rgba(0, 255, 102, 0.12);
-      border: 1px solid var(--border-neon);
-      color: var(--border-neon);
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 2px;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-
-    .portal-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-      letter-spacing: -0.02em;
-    }
-
-    .portal-subtitle {
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    .portal-subtitle strong {
-      color: var(--cyan-cyber);
-    }
-
-    .warp-hero-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: linear-gradient(135deg, rgba(0,255,102,0.18), rgba(0,229,255,0.18));
-      border: 2px solid var(--border-neon);
-      color: var(--border-neon);
-      padding: 10px 18px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      transition: all 0.2s ease;
-      box-shadow: 0 0 15px rgba(0,255,102,0.15);
-    }
-
-    .warp-hero-btn:hover {
-      background: var(--border-neon);
-      color: var(--bg-card);
-      transform: translateY(-2px);
-      box-shadow: 0 0 24px var(--border-neon);
-    }
-
-    /* Split-Screen Cyber Deck */
-    .portal-deck {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 1100px) {
-      .portal-deck {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Cyber Console Box Frame */
-    .console-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dim);
-      display: flex;
-      flex-direction: column;
-      height: 780px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .console-header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-dim);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .console-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .console-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .dot.red { background: #ff5f56; }
-    .dot.yellow { background: #ffbd2e; }
-    .dot.green { background: #27c93f; }
-
-    .console-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--cyan-cyber);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .console-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .console-toolbar a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 11px;
-      padding: 2px 8px;
-      border: 1px solid var(--border-dim);
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-
-    .console-toolbar a:hover {
-      color: var(--border-neon);
-      border-color: var(--border-neon);
-    }
-
-    /* Embedded Iframe Container */
-    .iframe-wrapper {
-      flex: 1;
-      width: 100%;
-      background: var(--bg-base);
-      position: relative;
-    }
-
-    .iframe-wrapper iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: var(--bg-base);
-    }
-
-    .iframe-fallback {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      background: var(--bg-card);
-      z-index: 1;
-    }
-
-    /* Twitter / X Social Console */
-    .twitter-scroll-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      background: var(--bg-card);
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-neon) var(--bg-card);
-    }
-
-    .twitter-scroll-area::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .twitter-scroll-area::-webkit-scrollbar-thumb {
-      background: var(--border-neon);
-    }
-
-    /* Fallback Cyber Card Stream for X Posts */
-    .x-dispatch-card {
-      background: var(--bg-base);
-      border: 1px solid var(--border-dim);
-      border-left: 3px solid var(--cyan-cyber);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      transition: border-color 0.2s;
-    }
-
-    .x-dispatch-card:hover {
-      border-color: var(--border-neon);
-    }
-
-    .x-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .x-content {
-      font-size: 12px;
-      color: var(--text-main);
-    }
-
-    .x-tag {
-      color: var(--border-neon);
-    }
-
-    /* Secret Konami Waffle Modal */
-    .secret-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-    }
-
-    .secret-overlay.active {
-      display: flex;
-    }
-
-    .secret-card {
-      background: var(--bg-card);
-      border: 2px solid var(--amber-alert);
-      box-shadow: 0 0 35px var(--amber-alert);
-      max-width: 520px;
-      text-align: center;
-      padding: 28px;
-    }
-
-    .waffle-ascii {
-      font-size: 2.4rem;
-      margin-bottom: 12px;
-    }
-
-    /* Live Blog RSS Feed Console (web3.netdev.be/rss.xml) */
-    .console-box.rss-console {
-      margin-top: 16px;
-      height: auto;
-      min-height: 220px;
-      overflow: visible;
-    }
-
-    .rss-console [hidden] {
-      display: none !important;
-    }
-
-    .console-toolbar button.toolbar-btn {
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      padding: 2px 8px;
-      border: 1px solid var(--border-dim);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .console-toolbar button.toolbar-btn:hover:not(:disabled) {
-      color: var(--border-neon);
-      border-color: var(--border-neon);
-    }
-
-    .console-toolbar button.toolbar-btn:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
-
-    .rss-status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      padding: 2px 7px;
-      border: 1px solid var(--border-dim);
-      color: var(--border-neon);
-      background: rgba(0, 255, 102, 0.08);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-    }
-
-    [data-theme="light"] .rss-status-badge {
-      background: rgba(5, 150, 105, 0.08);
-    }
-
-    .rss-status-badge.is-fallback {
-      color: var(--amber-alert);
-      border-color: var(--amber-alert);
-      background: rgba(255, 183, 3, 0.09);
-    }
-
-    .rss-status-badge.is-error {
-      color: var(--pink-glitch);
-      border-color: var(--pink-glitch);
-      background: rgba(255, 0, 85, 0.09);
-    }
-
-    .rss-count-pill {
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .rss-feed-body {
-      padding: 14px;
-      background: var(--bg-card);
-    }
-
-    .rss-feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .rss-entry-card {
-      display: grid;
-      grid-template-columns: 126px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg-base);
-      border: 1px solid var(--border-dim);
-      border-left: 3px solid var(--cyan-cyber);
-      padding: 12px 14px;
-      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .rss-entry-card.is-latest {
-      border-left-color: var(--border-neon);
-    }
-
-    .rss-entry-card:hover {
-      border-color: var(--border-neon);
-      transform: translateX(2px);
-      box-shadow: 0 0 12px rgba(0, 255, 102, 0.12);
-    }
-
-    [data-theme="light"] .rss-entry-card:hover {
-      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.12);
-    }
-
-    .rss-entry-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 11px;
-      color: var(--text-muted);
-      border-right: 1px solid var(--border-dim);
-      padding-right: 12px;
-    }
-
-    .rss-entry-idx {
-      font-size: 10px;
-      color: var(--cyan-cyber);
-      letter-spacing: 0.06em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .rss-latest-tag {
-      font-size: 9px;
-      font-weight: 700;
-      padding: 1px 5px;
-      background: var(--border-neon);
-      color: #000;
-      letter-spacing: 0.05em;
-    }
-
-    [data-theme="light"] .rss-latest-tag {
-      color: #fff;
-    }
-
-    .rss-entry-date {
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 11px;
-    }
-
-    .rss-entry-age {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .rss-entry-main {
-      min-width: 0;
-    }
-
-    .rss-entry-title {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 4px;
-    }
-
-    .rss-entry-title a {
-      color: var(--text-main);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .rss-entry-title a:hover {
-      color: var(--border-neon);
-      text-decoration: underline;
-    }
-
-    .rss-entry-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .rss-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .rss-tag {
-      font-size: 10px;
-      color: var(--border-neon);
-      border: 1px solid var(--border-dim);
-      background: rgba(0, 255, 102, 0.06);
-      padding: 1px 6px;
-      letter-spacing: 0.02em;
-    }
-
-    [data-theme="light"] .rss-tag {
-      background: rgba(5, 150, 105, 0.07);
-    }
-
-    .rss-tag-more {
-      color: var(--text-muted);
-      background: transparent;
-    }
-
-    .rss-entry-cta {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .rss-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-dim);
-    }
-
-    .rss-footer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .rss-load-btn {
-      background: linear-gradient(135deg, rgba(0, 255, 102, 0.14), rgba(0, 229, 255, 0.14));
-      border: 1px solid var(--border-neon);
-      color: var(--border-neon);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 14px;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      transition: all 0.15s ease;
-    }
-
-    .rss-load-btn:hover:not(:disabled) {
-      background: var(--border-neon);
-      color: #000;
-      box-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
-    }
-
-    [data-theme="light"] .rss-load-btn:hover:not(:disabled) {
-      color: #fff;
-    }
-
-    .rss-load-btn:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-
-    .rss-status-line {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .rss-skeleton {
-      height: 68px;
-      background: var(--bg-base);
-      border: 1px solid var(--border-dim);
-      border-left: 3px solid var(--border-dim);
-      opacity: 0.55;
-      animation: rssPulse 1.4s ease-in-out infinite;
-    }
-
-    @keyframes rssPulse {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.7; }
-    }
-
-    .rss-error-box {
-      padding: 18px;
-      background: var(--bg-base);
-      border: 1px solid var(--pink-glitch);
-      color: var(--text-main);
-      font-size: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    @media (max-width: 760px) {
-      .rss-console .console-header {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .rss-entry-card {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-
-      .rss-entry-meta {
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-        border-right: none;
-        border-bottom: 1px solid var(--border-dim);
-        padding-right: 0;
-        padding-bottom: 6px;
-      }
-
-      .rss-entry-cta {
-        justify-self: start;
-      }
-    }
-  </style>
+  <meta name="description" content="Jerome CG Paquay's engineering gateway connecting netdev.be to the canonical blog on web3.netdev.be, the Garage labs, and the Aether cloud observatory.">
+  <meta name="theme-color" content="#faf6ee">
+  <link rel="canonical" href="https://netdev.be/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="alternate" type="application/rss+xml" title="/net/dev Blog RSS" href="https://web3.netdev.be/rss.xml">
+
+  <link rel="preconnect" href="https://web3.netdev.be" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Shared Estate Tokens & Portal Styles -->
+  <link rel="stylesheet" href="/estate-tokens.css">
+  <link rel="stylesheet" href="/portal.css">
+
+  <!-- Unified Estate Analytics Loader (nd-analytics.js v4.3, LCP-safe deferred) -->
+  <script src="/nd-analytics.js" defer></script>
+  <script src="/portal.js" defer></script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
-  <!-- Telemetry Top Bar -->
-  <div class="telemetry-bar">
-    <div class="telemetry-status">
-      <span class="pulse-dot"></span>
-      <span><strong>SYS_NODE:</strong> FIREBASE // NETDEV.BE PORTAL</span>
-      <span style="color:var(--text-muted);">|</span>
-      <span><strong>BLOG:</strong> web3.netdev.be · <strong>AETHER:</strong> v3.netdev.be</span>
-      <span style="color:var(--text-muted);">|</span>
-      <span id="clock-ticker">00:00:00 UTC</span>
+  <!-- Unified Core Estate Top Nav -->
+  <header class="site-header">
+    <div class="portal-container header-inner">
+      <div class="brand-group">
+        <a href="https://netdev.be/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">/</span>
+          <span class="brand-title">/net/dev</span>
+        </a>
+        <span class="here-badge" aria-label="Current location">You are here: netdev.be · Base Portal</span>
+      </div>
+
+      <nav class="primary-nav" aria-label="Core Estate Navigation">
+        <a href="https://netdev.be/" class="nav-link is-active" aria-current="page">Home</a>
+        <a href="https://web3.netdev.be/blog/" class="nav-link">Blog</a>
+        <a href="https://web3.netdev.be/garage/" class="nav-link">Garage</a>
+        <a href="https://v3.netdev.be/" class="nav-link">Aether</a>
+        <a href="https://web3.netdev.be/about/" class="nav-link">About</a>
+        <button type="button" class="nav-link nav-link-btn" data-contact-trigger>Contact</button>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="search-trigger-btn"
+          id="cmdk-trigger-btn"
+          data-cmdk-trigger
+          aria-label="Open quick search (Command K)"
+          title="Quick search (⌘K or /)"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="search-trigger-label">Search</span>
+          <kbd class="search-trigger-kbd" aria-hidden="true">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="motion-toggle-btn"
+          id="reduce-motion-toggle"
+          data-reduce-motion-toggle
+          aria-pressed="false"
+          title="Toggle Reduce Motion"
+        >
+          <span aria-hidden="true">⏸</span>
+          <span class="motion-toggle-label">Reduce Motion</span>
+        </button>
+
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button
+            type="button"
+            class="theme-seg-btn"
+            data-theme-set="light"
+            aria-pressed="true"
+            title="Light — Warm Ivory Ligne Claire"
+          >
+            <span aria-hidden="true">☀</span>
+            <span class="sr-only">Light theme</span>
+          </button>
+          <button
+            type="button"
+            class="theme-seg-btn"
+            data-theme-set="dark"
+            aria-pressed="false"
+            title="Dark — Midnight SRE Blueprint"
+          >
+            <span aria-hidden="true">☾</span>
+            <span class="sr-only">Dark theme</span>
+          </button>
+          <button
+            type="button"
+            class="theme-seg-btn"
+            data-theme-set="crt"
+            aria-pressed="false"
+            title="CRT — Amber Phosphor Terminal"
+          >
+            <span aria-hidden="true">▓</span>
+            <span class="sr-only">CRT terminal theme</span>
+          </button>
+        </div>
+
+        <span class="sr-only" aria-live="polite" id="theme-announcer"></span>
+        <span class="sr-only" aria-live="polite" id="motion-announcer"></span>
+      </div>
     </div>
-    <div class="telemetry-actions">
-      <button class="cyber-btn-sm" id="btn-audio" title="Toggle Web Audio CRT Degauss & Hum">🔊 SFX: OFF</button>
-      <button class="cyber-btn-sm" id="btn-scanlines" title="Toggle Scanline Flicker">📺 CRT FX</button>
-      <button class="cyber-btn-sm cyber-btn-panic" id="btn-panic" title="Trigger System Chromatic Aberration">⚡ SYS_OVERLOAD</button>
-      <a href="https://netdev.be/netdev.html" class="cyber-btn-sm" title="/net/dev Bio & Interactive CV">🌮 BIO</a>
-      <button class="vp-theme-toggle" id="theme-toggle-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
-        <svg class="sun-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg class="moon-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
+  </header>
 
-  <!-- Main Portal Layout -->
-  <div class="portal-wrapper">
+  <main id="main-content" class="portal-container portal-main">
+    <!-- Plain-Language Above-the-Fold Hero -->
+    <section class="hero-card" aria-labelledby="portal-hero-title">
+      <div class="hero-copy">
+        <p class="hero-kicker">/NET/DEV · BRUSSELS · BASE PORTAL</p>
+        <h1 id="portal-hero-title" class="hero-title">
+          Engineering essays, cloud architecture blueprints, and interactive labs.
+        </h1>
+        <p class="hero-subtitle">
+          This is the front door to Jerome CG Paquay’s public workspace. Read the latest technical articles on
+          <a href="https://web3.netdev.be/blog/">web3.netdev.be</a> or test 7 live engineering simulators in the Garage.
+        </p>
 
-    <!-- Splashy ASCII Banner Header -->
-    <header class="portal-header">
-      <div>
-        <span class="portal-tag">🏳️‍🌈 /NET/DEV GATEWAY • V3.0</span>
-        <h1 class="portal-title">Groovin' vibes, technical notes &amp; Web3 vault</h1>
-        <p class="portal-subtitle">
-          Canonical engineering blog &amp; Garage live at <strong><code>web3.netdev.be</code></strong>; live Aether observatory runs at <strong><code>v3.netdev.be</code></strong>.
+        <div class="hero-cta-row">
+          <a id="hero-latest-cta" href="https://web3.netdev.be/blog/" class="btn-primary">
+            Read the latest post →
+          </a>
+          <a href="https://web3.netdev.be/garage/" class="btn-secondary">
+            Enter the Garage →
+          </a>
+        </div>
+        <p class="hero-latest-note" id="hero-latest-note" aria-live="polite">
+          Latest dispatch from web3.netdev.be
         </p>
       </div>
 
-      <a href="https://web3.netdev.be/" target="_self" class="warp-hero-btn">
-        <span>WARP TO WEB3 BLOG FULLSCREEN</span>
-        <span>🚀</span>
-      </a>
-    </header>
+      <div class="hero-aside">
+        <div class="hero-quick-card">
+          <div class="quick-card-label">Direct Estate Routes</div>
+          <ul class="quick-routes-list">
+            <li><a href="/netdev.html">Bio &amp; Interactive CV (Classic) →</a></li>
+            <li><a href="/v2/">CV v2 &amp; Credly Portfolio →</a></li>
+            <li><a href="/web3/architecture.html">Aether 4-Layer Blueprint →</a></li>
+            <li><a href="https://web3.netdev.be/search/">Full Search &amp; Tag Matrix →</a></li>
+          </ul>
+        </div>
 
-    <!-- Split-Screen Live Deck -->
+        <div class="atelier-control-bar">
+          <button
+            type="button"
+            class="atelier-toggle-btn"
+            id="atelier-toggle-btn"
+            aria-expanded="false"
+            aria-controls="atelier-drawer"
+          >
+            <span>Atelier Mode: <strong id="atelier-state-label">OFF</strong></span>
+            <span class="atelier-hint">CRT FX &amp; Telemetry</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Atelier Mode Drawer (OFF by default; lazily loads /portal-atelier.js) -->
+    <section id="atelier-drawer" class="atelier-drawer" aria-label="Atelier Mode Telemetry and CRT Controls" hidden>
+      <div class="telemetry-bar">
+        <div class="telemetry-status">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span><strong>SYS_NODE:</strong> FIREBASE // NETDEV.BE PORTAL</span>
+          <span class="sep" aria-hidden="true">|</span>
+          <span><strong>BLOG:</strong> web3.netdev.be · <strong>AETHER:</strong> v3.netdev.be</span>
+          <span class="sep" aria-hidden="true">|</span>
+          <span id="clock-ticker">00:00:00 UTC</span>
+        </div>
+        <div class="telemetry-actions">
+          <button type="button" class="cyber-btn-sm" id="btn-audio" aria-pressed="false" title="Toggle Web Audio CRT Degauss SFX">SFX: OFF</button>
+          <button type="button" class="cyber-btn-sm" id="btn-scanlines" aria-pressed="false" title="Toggle CRT Scanline Flicker">CRT FX: OFF</button>
+          <button type="button" class="cyber-btn-sm cyber-btn-panic" id="btn-panic" title="Trigger System Chromatic Glitch Shake">SYS_OVERLOAD</button>
+          <button type="button" class="cyber-btn-sm" id="btn-waffle-easter" title="Open Belgian Technologist Easter Egg">Konami</button>
+          <span class="atelier-status-msg" id="atelier-status-msg" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split-Screen Deck: Aether Preview + Curated X Snapshot & Soundtrack -->
     <div class="portal-deck">
-
-      <!-- LEFT DECK: LIVE EMBEDDED V3.NETDEV.BE AETHER PORTAL -->
-      <section class="console-box" aria-label="Live v3.netdev.be Aether Portal Frame">
+      <!-- LEFT DECK: AETHER OBSERVATORY PREVIEW CARD (Click-to-load iframe) -->
+      <section class="console-box" aria-label="Aether Observatory Preview">
         <div class="console-header">
           <div class="console-title-group">
-            <div class="console-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <span class="console-label">LIVE PORTAL // v3.netdev.be (Aether)</span>
+            <span class="console-badge">AETHER // v3.netdev.be</span>
+            <span class="console-sub">Google Cloud Architecture Observatory</span>
           </div>
           <div class="console-toolbar">
-            <a href="https://v3.netdev.be/" target="_self">Open v3 Aether ↗</a>
-            <a href="https://web3.netdev.be/" target="_self">Canonical Blog (web3) ↗</a>
-            <a href="https://netdev.be/web3/architecture.html" target="_self">Aether Platform Architecture ↗</a>
+            <a href="https://v3.netdev.be/" class="toolbar-link">Open v3 Aether ↗</a>
+            <a href="/web3/architecture.html" class="toolbar-link">Blueprint ↗</a>
           </div>
         </div>
 
-        <div class="iframe-wrapper" id="portal-frame-wrapper">
-          <iframe
-            id="web3-iframe"
-            src="https://v3.netdev.be/"
-            title="v3.netdev.be — Aether AI &amp; Cloud Observatory"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
-          </iframe>
-          <div class="iframe-fallback" id="frame-fallback-hud" style="display:none;">
-            <span style="font-size:2rem; margin-bottom:8px;">🛰️</span>
-            <h3 style="color:var(--border-neon); margin-bottom:6px; font-size:15px;">CROSS-DOMAIN FRAME SHIELD ACTIVE</h3>
-            <p style="color:var(--text-muted); font-size:12px; max-width:440px; margin-bottom:14px;">
-              Your browser policy or security shield prevented direct iframe embed of <code>v3.netdev.be</code> (Aether). Click below to open v3 Aether or the canonical blog on <code>web3.netdev.be</code>:
+        <div class="aether-stage" id="portal-frame-wrapper">
+          <div class="aether-preview-card" id="aether-preview-card">
+            <p class="aether-kicker">INTERACTIVE ARCHITECTURE RENDERER</p>
+            <h2 class="aether-title">Aether Agentic Engineering Platform</h2>
+            <p class="aether-desc">
+              Explore the 5-stage evolutionary Google Cloud blueprint covering autonomous agent meshes,
+              MCP tool gateways, and sovereign cloud substrates. Preview inline below or open fullscreen.
             </p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-              <a href="https://v3.netdev.be/" target="_self" class="warp-hero-btn" style="padding:10px 22px; font-size:13px;">
-                <span>OPEN V3 AETHER</span> <span>🛰️</span>
+            <div class="aether-meta-pills">
+              <span class="meta-pill">5 Evolutionary Stages</span>
+              <span class="meta-pill">MCP Tool Gateway</span>
+              <span class="meta-pill">Zero Auto-Loaded Frame</span>
+            </div>
+            <div class="aether-actions">
+              <button type="button" class="btn-primary" id="btn-launch-aether">
+                Launch interactive preview
+              </button>
+              <a href="https://v3.netdev.be/" class="btn-secondary">
+                Open fullscreen ↗
               </a>
-              <a href="https://web3.netdev.be/" target="_self" class="warp-hero-btn" style="padding:10px 22px; font-size:13px;">
-                <span>OPEN WEB3 BLOG</span> <span>🚀</span>
-              </a>
+            </div>
+          </div>
+
+          <div class="iframe-fallback" id="frame-fallback-hud" hidden>
+            <h3>Cross-Domain Frame Shield Active</h3>
+            <p>
+              Your browser policy prevented embedding <code>v3.netdev.be</code> inline. Open the observatory directly:
+            </p>
+            <div class="aether-actions">
+              <a href="https://v3.netdev.be/" class="btn-primary">Open v3 Aether ↗</a>
+              <a href="https://web3.netdev.be/" class="btn-secondary">Open web3 Blog ↗</a>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- RIGHT DECK: X DISPATCH SNAPSHOT & CLICK-TO-PLAY YOUTUBE FACADE -->
-      <section class="console-box" aria-label="X Twitter Dispatches Snapshot and Video">
+      <!-- RIGHT DECK: CURATED X SNAPSHOT (Opt-in Live Timeline) + YOUTUBE FACADE -->
+      <section class="console-box" aria-label="Curated X Snapshot and Soundtrack">
         <div class="console-header">
           <div class="console-title-group">
-            <div class="console-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <span class="console-label">X / @jpaquay · CURATED SNAPSHOT</span>
+            <span class="console-badge">X / @jpaquay</span>
+            <span class="console-sub">Curated Snapshot (2026-12-24)</span>
           </div>
           <div class="console-toolbar">
-            <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);" title="Shown if live X timeline widget is blocked">Snapshot: 2026-12-24</span>
-            <a href="#web3-rss-section" title="Jump to live web3.netdev.be blog RSS feed">RSS ↓</a>
-            <a href="https://x.com/jpaquay" target="_blank" rel="noopener noreferrer">Follow @jpaquay ↗</a>
+            <button type="button" class="toolbar-btn" id="btn-load-x">Load live X timeline</button>
+            <a href="https://x.com/jpaquay" target="_blank" rel="noopener noreferrer" class="toolbar-link">Follow ↗</a>
           </div>
         </div>
 
-        <div class="twitter-scroll-area">
-          <!-- Official publish.x.com Timeline Embed -->
-          <a class="twitter-timeline" href="https://x.com/jpaquay?ref_src=twsrc%5Etfw">Posts by jpaquay</a> <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+        <div class="social-scroll-area">
+          <div id="x-live-slot" class="x-live-slot" hidden></div>
+          <p class="x-status-line" id="x-status-line" aria-live="polite" hidden></p>
 
-          <!-- Curated Snapshot Cards (explicit dates + links; auto-hidden if live X widget renders) -->
-          <div id="x-fallback-stream" style="margin-top: 10px;">
-            <p style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin:0 0 8px 0;">
-              CURATED STATIC SNAPSHOT (AS OF 2026-12-24) · LIVE X TIMELINE LOADS ABOVE WHEN PERMITTED
-            </p>
+          <div id="x-fallback-stream">
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • CANONICAL BLOG</span>
+                <span>@jpaquay · CANONICAL BLOG</span>
                 <time datetime="2026-12-24">2026-12-24</time>
               </div>
               <p class="x-content">
-                Canonical essays on agentic engineering, Goldfish audits, and cloud-native security now live at <a href="https://web3.netdev.be/blog/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be/blog</a> (with full RSS &amp; llms.txt parity).
+                Canonical essays on agentic engineering, Goldfish audits, and cloud-native security live at
+                <a href="https://web3.netdev.be/blog/">web3.netdev.be/blog</a> (with full RSS &amp; llms.txt parity).
               </p>
             </article>
 
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • GARAGE LABS</span>
+                <span>@jpaquay · GARAGE LABS</span>
                 <time datetime="2026-12-18">2026-12-18</time>
               </div>
               <p class="x-content">
-                13 /net/dev properties (9 public apps + 4 IAP backstage galleries) &amp; 7 interactive engineering simulators live at <a href="https://web3.netdev.be/garage/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be/garage</a>.
+                9 public /net/dev properties &amp; 7 interactive simulators live at
+                <a href="https://web3.netdev.be/garage/">web3.netdev.be/garage</a>.
               </p>
             </article>
 
             <article class="x-dispatch-card">
               <div class="x-meta">
-                <span>@jpaquay • SHELFBOX VISION</span>
+                <span>@jpaquay · SHELFBOX VISION</span>
                 <time datetime="2026-12-14">2026-12-14</time>
               </div>
               <p class="x-content">
-                Read the Pass-0 Gemini Decision 2 bookcase triage write-up or explore the Read-Only Sample Shelf at <a href="https://web3.netdev.be/blog/2026-12-14-shelfbox-gemini-decision-2-pass0-bookcase-vision/" style="color:var(--border-neon); text-decoration:underline;">web3.netdev.be</a> &amp; <a href="https://shelfbox.netdev.be/" style="color:var(--border-neon); text-decoration:underline;">shelfbox.netdev.be</a>.
+                Read the Pass-0 Gemini Decision 2 bookcase triage write-up or explore the Read-Only Sample Shelf at
+                <a href="https://web3.netdev.be/blog/2026-12-14-shelfbox-gemini-decision-2-pass0-bookcase-vision/">web3.netdev.be</a>
+                &amp; <a href="https://shelfbox.netdev.be/">shelfbox.netdev.be</a>.
               </p>
             </article>
           </div>
 
-          <!-- YOUTUBE CLICK-TO-PLAY FACADE (avoids dark broken autoplay frame) -->
-          <div class="youtube-player-card" style="margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-              <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:1px;">▶ SOUNDTRACK // CLICK TO PLAY (YOUTUBE)</span>
-              <a href="https://www.youtube.com/watch?v=UGtKGX8B9hU" target="_blank" rel="noopener noreferrer" style="font-size:10px; color:var(--border-neon); font-family:var(--font-mono); text-decoration:underline;">Open on YouTube ↗</a>
+          <!-- Click-to-Play YouTube Soundtrack Facade -->
+          <div class="youtube-player-card">
+            <div class="yt-header">
+              <span class="yt-label">SOUNDTRACK // CLICK TO PLAY (YOUTUBE)</span>
+              <a href="https://www.youtube.com/watch?v=UGtKGX8B9hU" target="_blank" rel="noopener noreferrer" class="yt-ext-link">Open on YouTube ↗</a>
             </div>
-            <div id="yt-facade-UGtKGX8B9hU" style="position:relative; border-radius:6px; overflow:hidden; border:1px solid var(--border-subtle); background:#0b1120; aspect-ratio:16/9;">
+            <div id="yt-facade-UGtKGX8B9hU" class="yt-facade">
               <button
                 type="button"
                 id="btn-play-yt"
+                class="yt-play-btn"
                 aria-label="Play YouTube video: Le Cafe - Oldelaf | FUTURE"
-                style="all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative;">
+              >
                 <img
                   src="https://i.ytimg.com/vi/UGtKGX8B9hU/hqdefault.jpg"
                   alt="Le Cafe - Oldelaf | FUTURE — YouTube thumbnail"
+                  width="480"
+                  height="360"
                   loading="lazy"
-                  style="width:100%; height:100%; object-fit:cover; display:block; opacity:0.9;">
-                <span style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:linear-gradient(180deg, rgba(11,17,32,0.15) 0%, rgba(11,17,32,0.72) 100%); color:#f8fafc; text-align:center; padding:12px;">
-                  <span style="width:52px; height:36px; border-radius:10px; background:#dc2626; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,0.45);">▶</span>
-                  <strong style="font-size:12px; font-family:var(--font-mono); letter-spacing:0.4px;">Le Cafe - Oldelaf | FUTURE</strong>
+                  decoding="async"
+                >
+                <span class="yt-overlay">
+                  <span class="yt-play-badge" aria-hidden="true">▶</span>
+                  <strong class="yt-title">Le Cafe - Oldelaf | FUTURE</strong>
                 </span>
               </button>
             </div>
           </div>
         </div>
       </section>
-
     </div>
 
     <!-- BOTTOM DECK: LIVE WEB3 BLOG RSS FEED (5 entries + Load More) -->
     <section class="console-box rss-console" id="web3-rss-section" aria-label="Live Web3 Blog RSS Feed">
       <div class="console-header">
         <div class="console-title-group">
-          <div class="console-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <span class="console-label">LIVE BLOG RSS // web3.netdev.be/rss.xml</span>
+          <span class="console-badge">LIVE BLOG RSS // web3.netdev.be/rss.xml</span>
           <span class="rss-status-badge" id="rss-status-badge">FETCHING...</span>
           <span class="rss-count-pill" id="rss-count-pill"></span>
         </div>
         <div class="console-toolbar">
           <button type="button" class="toolbar-btn" id="rss-refresh-btn" title="Reload live RSS feed from web3.netdev.be">⟳ Refresh</button>
-          <a href="https://web3.netdev.be/rss.xml" target="_self" title="Raw XML RSS Feed">rss.xml ↗</a>
-          <a href="https://web3.netdev.be/blog/" target="_self" title="Browse full Astro blog index">All Posts ↗</a>
+          <a href="https://web3.netdev.be/rss.xml" class="toolbar-link" title="Raw XML RSS Feed">rss.xml ↗</a>
+          <a href="https://web3.netdev.be/blog/" class="toolbar-link" title="Browse full Astro blog index">All Posts ↗</a>
         </div>
       </div>
 
@@ -1024,551 +357,119 @@
         </div>
       </div>
     </section>
+  </main>
 
-  </div>
-
-  <!-- Secret Konami Code Belgian Waffle Modal -->
-  <div class="secret-overlay" id="konami-modal" role="dialog" aria-modal="true">
-    <div class="secret-card">
-      <div class="waffle-ascii">🧇 ☕ 🏳️‍🌈 🛡️</div>
-      <h2 style="color:var(--amber-alert); margin-bottom:10px;">HAKUNA MATATA KONAMI MODE UNLOCKED!</h2>
-      <p style="font-size:12px; color:var(--text-main); margin-bottom:16px;">
-        "Hakuna matata — take it easy, there are no worries."<br>
-        You have activated 10x Belgian Technologist Override.
+  <footer class="portal-footer">
+    <div class="portal-container footer-inner">
+      <p class="footer-colophon">
+        <strong>/net/dev</strong> · Jerome CG Paquay · Brussels, Belgium ·
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
       </p>
-      <button class="cyber-btn-sm" id="close-secret" style="border-color:var(--amber-alert); color:var(--amber-alert);">DISMISS OVERRIDE</button>
+      <div class="footer-links">
+        <a href="https://web3.netdev.be/blog/">Blog</a>
+        <a href="https://web3.netdev.be/garage/">Garage</a>
+        <a href="https://v3.netdev.be/">Aether</a>
+        <a href="/netdev.html">Bio &amp; CV</a>
+        <a href="/v2/">CV v2</a>
+        <a href="/.well-known/security.txt">security.txt</a>
+        <button type="button" data-nd-consent class="footer-consent-btn">Cookies</button>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- Erratic Lean Web Audio & Telemetry Engine -->
-  <script>
-    (function () {
-      'use strict';
+  <!-- Quick Search Native Dialog (Hydrated from https://web3.netdev.be/search-index.json) -->
+  <dialog id="portal-search-dialog" class="portal-dialog cmdk-dialog" aria-labelledby="cmdk-title">
+    <div class="cmdk-shell">
+      <div class="cmdk-header">
+        <h2 id="cmdk-title" class="sr-only">Quick search and navigation</h2>
+        <label for="cmdk-input" class="sr-only">Search posts, tags, and topics</label>
+        <svg class="cmdk-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="cmdk-input"
+          type="search"
+          class="cmdk-input"
+          placeholder="Search posts, tags, or topics (e.g. PQC, Brussels, MCP)..."
+          autocomplete="off"
+        >
+        <form method="dialog" class="dialog-close-form">
+          <button type="submit" class="cmdk-esc-btn" aria-label="Close search palette">ESC</button>
+        </form>
+      </div>
 
-      // Auto-hide static fallback cards as soon as publish.x.com widget renders
-      window.twttr = (function(d, s, id) {
-        var t = window.twttr || {};
-        t._e = t._e || [];
-        t.ready = t.ready || function(f) { t._e.push(f); };
-        return t;
-      }(document, "script", "twitter-wjs"));
-      window.twttr.ready(function (twttr) {
-        if (twttr && twttr.events && twttr.events.bind) {
-          twttr.events.bind('rendered', function () {
-            var fb = document.getElementById('x-fallback-stream');
-            if (fb) fb.style.display = 'none';
-          });
-        }
-      });
+      <div class="cmdk-meta-bar">
+        <span id="cmdk-status" class="cmdk-status">Type to search web3.netdev.be posts &amp; topics</span>
+        <span class="cmdk-kbd-hints" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>↵</kbd> open</span>
+      </div>
 
-      const ytFacade = document.getElementById('yt-facade-UGtKGX8B9hU');
-      const ytBtn = document.getElementById('btn-play-yt');
-      if (ytFacade && ytBtn) {
-        ytBtn.addEventListener('click', () => {
-          const iframe = document.createElement('iframe');
-          iframe.width = '100%';
-          iframe.height = '100%';
-          iframe.style.cssText = 'width:100%;height:100%;border:0;display:block;';
-          iframe.src = 'https://www.youtube-nocookie.com/embed/UGtKGX8B9hU?autoplay=1&rel=0';
-          iframe.title = 'Le Cafe - Oldelaf | FUTURE (YouTube)';
-          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-          iframe.allowFullscreen = true;
-          ytFacade.replaceChildren(iframe);
-        });
-      }
+      <div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
 
-      // 0. Dark / Light Theme Engine
-      const themeToggleBtn = document.getElementById('theme-toggle-btn');
-      const getSavedTheme = () => {
-        return localStorage.getItem('vp-theme') || 
-          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      };
-      const applyTheme = (theme) => {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('vp-theme', theme);
+      <div class="cmdk-footer">
+        <a id="cmdk-full-search-link" href="https://web3.netdev.be/search/" class="cmdk-footer-link">
+          Open full Search &amp; Tag Matrix on web3.netdev.be →
+        </a>
+        <span class="cmdk-footer-hint">Shortcut: <kbd>⌘K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </dialog>
 
-        // Propagate theme to v3.netdev.be iframe (explicit target origin)
-        const iframe = document.getElementById('web3-iframe');
-        if (iframe && iframe.contentWindow) {
-          try {
-            iframe.contentWindow.postMessage({ type: 'set-theme', theme: theme }, 'https://v3.netdev.be');
-          } catch(e) {}
-        }
-      };
-      applyTheme(getSavedTheme());
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', () => {
-          const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-          const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-          applyTheme(newTheme);
-        });
-      }
+  <!-- Standardized Connect & Socials Native Dialog -->
+  <dialog id="contact-modal" class="portal-dialog contact-dialog" aria-labelledby="contact-modal-title">
+    <div class="contact-modal-body">
+      <div class="contact-modal-header">
+        <div>
+          <span class="hero-kicker">Brussels · Europe-West1</span>
+          <h2 class="contact-modal-title" id="contact-modal-title">Connect &amp; Socials</h2>
+        </div>
+        <form method="dialog" class="dialog-close-form">
+          <button type="submit" class="dialog-close-btn" aria-label="Close contact dialog">&times;</button>
+        </form>
+      </div>
 
-      // 1. Live UTC Clock
-      const clockEl = document.getElementById('clock-ticker');
-      function updateClock() {
-        const d = new Date();
-        clockEl.textContent = d.toISOString().substring(11, 19) + ' UTC';
-      }
-      setInterval(updateClock, 1000);
-      updateClock();
+      <div class="contact-social-grid">
+        <a href="mailto:jpaquay+hugo@gmail.com" class="contact-social-item">
+          <span class="contact-social-label">Email</span>
+          <span class="contact-social-handle">jpaquay+hugo@gmail.com</span>
+        </a>
+        <a href="https://linkedin.com/in/jeromepaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
+          <span class="contact-social-label">LinkedIn</span>
+          <span class="contact-social-handle">/in/jeromepaquay</span>
+        </a>
+        <a href="https://github.com/jpaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
+          <span class="contact-social-label">GitHub</span>
+          <span class="contact-social-handle">@jpaquay</span>
+        </a>
+        <a href="https://x.com/jpaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
+          <span class="contact-social-label">X / Twitter</span>
+          <span class="contact-social-handle">@jpaquay</span>
+        </a>
+        <a href="https://dev.to/jpaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
+          <span class="contact-social-label">DEV.to</span>
+          <span class="contact-social-handle">@jpaquay</span>
+        </a>
+        <a href="https://web3.netdev.be/about/" class="contact-social-item">
+          <span class="contact-social-label">About &amp; CV</span>
+          <span class="contact-social-handle">web3.netdev.be/about</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
 
-      // 2. Web Audio API CRT Degauss Sound Generator (Zero external audio dependency)
-      let audioCtx = null;
-      let audioEnabled = false;
-      const btnAudio = document.getElementById('btn-audio');
-
-      function playCrtDegauss() {
-        if (!audioEnabled) return;
-        try {
-          if (!audioCtx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioCtx();
-          }
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(420, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.28);
-
-          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.32);
-        } catch (e) {
-          console.warn('Audio Context error:', e);
-        }
-      }
-
-      btnAudio.addEventListener('click', function () {
-        audioEnabled = !audioEnabled;
-        btnAudio.textContent = audioEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
-        if (audioEnabled) playCrtDegauss();
-      });
-
-      // 3. SYS_OVERLOAD Chromatic Aberration Panic Trigger
-      const btnPanic = document.getElementById('btn-panic');
-      btnPanic.addEventListener('click', function () {
-        playCrtDegauss();
-        document.body.classList.add('glitch-shake');
-        setTimeout(function () {
-          document.body.classList.remove('glitch-shake');
-        }, 1200);
-      });
-
-      // 4. CRT Flicker Toggle
-      const btnScanlines = document.getElementById('btn-scanlines');
-      btnScanlines.addEventListener('click', function () {
-        document.body.classList.toggle('crt-flicker');
-      });
-
-      // 5. Konami Code Secret Mode (↑ ↑ ↓ ↓ ← → ← → B A)
-      const konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-      let konamiIdx = 0;
-      const modalEl = document.getElementById('konami-modal');
-
-      window.addEventListener('keydown', function (e) {
-        if (e.key.toLowerCase() === konamiSeq[konamiIdx].toLowerCase()) {
-          konamiIdx++;
-          if (konamiIdx === konamiSeq.length) {
-            playCrtDegauss();
-            modalEl.classList.add('active');
-            konamiIdx = 0;
-          }
-        } else {
-          konamiIdx = 0;
-        }
-      });
-
-      document.getElementById('close-secret').addEventListener('click', function () {
-        modalEl.classList.remove('active');
-      });
-
-      // 6. Live Web3 Blog RSS Feed (5 entries + Load More)
-      (function initWeb3RssFeed() {
-        const PAGE_SIZE = 5;
-        const MAX_TAGS = 4;
-        const FETCH_TIMEOUT_MS = 8000;
-        const ALLOWED_HOSTS = new Set(['web3.netdev.be', 'blog.netdev.be', 'netdev.be']);
-        const FEED_SOURCES = [
-          { url: 'https://web3.netdev.be/rss.xml', label: 'LIVE • WEB3', mode: 'cors', credentials: 'omit', fallback: false },
-          { url: '/rss.xml', label: 'MIRROR • LOCAL', mode: 'same-origin', credentials: 'same-origin', fallback: true }
-        ];
-
-        const sectionEl = document.getElementById('web3-rss-section');
-        const listEl = document.getElementById('rss-feed-list');
-        const badgeEl = document.getElementById('rss-status-badge');
-        const countPillEl = document.getElementById('rss-count-pill');
-        const footerEl = document.getElementById('rss-footer');
-        const statusLineEl = document.getElementById('rss-status-line');
-        const loadMoreBtn = document.getElementById('rss-load-more');
-        const collapseBtn = document.getElementById('rss-collapse-btn');
-        const refreshBtn = document.getElementById('rss-refresh-btn');
-
-        if (!listEl || !badgeEl || !footerEl || !loadMoreBtn || !collapseBtn) return;
-
-        let allItems = [];
-        let visibleCount = 0;
-        let activeSourceLabel = '';
-        let feedLastBuild = '';
-        let loadSeq = 0;
-
-        function sanitizeFeedUrl(rawUrl) {
-          if (!rawUrl || typeof rawUrl !== 'string') return null;
-          try {
-            const parsed = new URL(rawUrl.trim());
-            if (parsed.protocol !== 'https:') return null;
-            if (!ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())) return null;
-            return parsed.href;
-          } catch (e) {
-            return null;
-          }
-        }
-
-        function cleanText(raw, maxLen) {
-          const text = String(raw || '').replace(/\s+/g, ' ').trim();
-          if (!maxLen || text.length <= maxLen) return text;
-          return text.slice(0, maxLen - 1).trimEnd() + '…';
-        }
-
-        function formatIsoDate(dateObj) {
-          if (!dateObj || Number.isNaN(dateObj.getTime())) return '—';
-          return dateObj.toISOString().slice(0, 10);
-        }
-
-        function formatRelativeAge(dateObj) {
-          if (!dateObj || Number.isNaN(dateObj.getTime())) return '';
-          const diffMs = Date.now() - dateObj.getTime();
-          if (diffMs < 0) return 'upcoming';
-          const days = Math.floor(diffMs / 86400000);
-          if (days === 0) {
-            const hours = Math.floor(diffMs / 3600000);
-            return hours < 1 ? 'just now' : hours + 'h ago';
-          }
-          if (days === 1) return '1d ago';
-          if (days < 14) return days + 'd ago';
-          if (days < 60) return Math.floor(days / 7) + 'w ago';
-          if (days < 365) return Math.floor(days / 30) + 'mo ago';
-          return Math.floor(days / 365) + 'y ago';
-        }
-
-        function directChildText(parent, tagName) {
-          const el = parent.getElementsByTagName(tagName)[0];
-          return el ? el.textContent || '' : '';
-        }
-
-        function parseRssXml(xmlText) {
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(xmlText, 'application/xml');
-          if (doc.getElementsByTagName('parsererror').length > 0) {
-            throw new Error('Malformed XML payload');
-          }
-          const channelEl = doc.getElementsByTagName('channel')[0];
-          const rawBuildDate = channelEl ? directChildText(channelEl, 'lastBuildDate') : '';
-          const parsedBuild = rawBuildDate ? new Date(rawBuildDate) : null;
-          const buildLabel = parsedBuild && !Number.isNaN(parsedBuild.getTime())
-            ? parsedBuild.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
-            : '';
-
-          const itemNodes = Array.from(doc.getElementsByTagName('item'));
-          const parsedItems = [];
-          for (const node of itemNodes) {
-            const title = cleanText(directChildText(node, 'title'), 180);
-            const rawLink = directChildText(node, 'link');
-            const safeLink = sanitizeFeedUrl(rawLink);
-            if (!title || !safeLink) continue;
-
-            const description = cleanText(directChildText(node, 'description'), 280);
-            const rawDate = cleanText(directChildText(node, 'pubDate'));
-            const dateObj = rawDate ? new Date(rawDate) : null;
-            const catNodes = Array.from(node.getElementsByTagName('category'));
-            const categories = [];
-            const seenCats = new Set();
-            for (const catNode of catNodes) {
-              const label = cleanText(catNode.textContent, 40);
-              const key = label.toLowerCase();
-              if (label && !seenCats.has(key)) {
-                seenCats.add(key);
-                categories.push(label);
-              }
-            }
-
-            parsedItems.push({
-              title: title,
-              link: safeLink,
-              description: description,
-              dateObj: dateObj,
-              categories: categories
-            });
-          }
-
-          if (parsedItems.length === 0) {
-            throw new Error('Empty RSS channel');
-          }
-          return { items: parsedItems, buildLabel: buildLabel };
-        }
-
-        async function fetchWithTimeout(source, forceReload) {
-          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timerId = controller ? setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS) : null;
-          try {
-            const options = {
-              method: 'GET',
-              mode: source.mode,
-              credentials: source.credentials,
-              headers: { 'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9' }
-            };
-            if (forceReload) options.cache = 'reload';
-            if (controller) options.signal = controller.signal;
-            const resp = await fetch(source.url, options);
-            if (!resp.ok) {
-              throw new Error('HTTP ' + resp.status);
-            }
-            return await resp.text();
-          } finally {
-            if (timerId !== null) clearTimeout(timerId);
-          }
-        }
-
-        function setBadge(text, stateClass) {
-          badgeEl.textContent = text;
-          badgeEl.classList.remove('is-fallback', 'is-error');
-          if (stateClass) badgeEl.classList.add(stateClass);
-        }
-
-        function createEntryCard(entry, index, total) {
-          const article = document.createElement('article');
-          article.className = index === 0 ? 'rss-entry-card is-latest' : 'rss-entry-card';
-          article.setAttribute('role', 'article');
-          article.setAttribute('aria-posinset', String(index + 1));
-          article.setAttribute('aria-setsize', String(total));
-
-          // Left gutter: index + date + age
-          const meta = document.createElement('div');
-          meta.className = 'rss-entry-meta';
-
-          const idxRow = document.createElement('div');
-          idxRow.className = 'rss-entry-idx';
-          const idxNum = document.createElement('span');
-          idxNum.textContent = '#' + String(index + 1).padStart(2, '0');
-          idxRow.appendChild(idxNum);
-          if (index === 0) {
-            const latestPill = document.createElement('span');
-            latestPill.className = 'rss-latest-tag';
-            latestPill.textContent = 'LATEST';
-            idxRow.appendChild(latestPill);
-          }
-          meta.appendChild(idxRow);
-
-          const timeEl = document.createElement('time');
-          timeEl.className = 'rss-entry-date';
-          timeEl.textContent = formatIsoDate(entry.dateObj);
-          if (entry.dateObj && !Number.isNaN(entry.dateObj.getTime())) {
-            timeEl.setAttribute('datetime', entry.dateObj.toISOString());
-          }
-          meta.appendChild(timeEl);
-
-          const ageText = formatRelativeAge(entry.dateObj);
-          if (ageText) {
-            const ageEl = document.createElement('span');
-            ageEl.className = 'rss-entry-age';
-            ageEl.textContent = ageText;
-            meta.appendChild(ageEl);
-          }
-          article.appendChild(meta);
-
-          // Center body: title + description + categories
-          const main = document.createElement('div');
-          main.className = 'rss-entry-main';
-
-          const heading = document.createElement('h3');
-          heading.className = 'rss-entry-title';
-          const titleLink = document.createElement('a');
-          titleLink.href = entry.link;
-          titleLink.target = '_self';
-          titleLink.textContent = entry.title;
-          heading.appendChild(titleLink);
-          main.appendChild(heading);
-
-          if (entry.description) {
-            const desc = document.createElement('p');
-            desc.className = 'rss-entry-desc';
-            desc.textContent = entry.description;
-            main.appendChild(desc);
-          }
-
-          if (entry.categories.length > 0) {
-            const tagsWrap = document.createElement('div');
-            tagsWrap.className = 'rss-tags';
-            const shownCats = entry.categories.slice(0, MAX_TAGS);
-            for (const cat of shownCats) {
-              const tagEl = document.createElement('span');
-              tagEl.className = 'rss-tag';
-              tagEl.textContent = '#' + cat;
-              tagsWrap.appendChild(tagEl);
-            }
-            const extraCount = entry.categories.length - shownCats.length;
-            if (extraCount > 0) {
-              const moreEl = document.createElement('span');
-              moreEl.className = 'rss-tag rss-tag-more';
-              moreEl.textContent = '+' + extraCount;
-              tagsWrap.appendChild(moreEl);
-            }
-            main.appendChild(tagsWrap);
-          }
-          article.appendChild(main);
-
-          // Right action button
-          const cta = document.createElement('a');
-          cta.className = 'cyber-btn-sm rss-entry-cta';
-          cta.href = entry.link;
-          cta.target = '_self';
-          cta.setAttribute('aria-label', 'Read ' + entry.title);
-          cta.textContent = 'READ →';
-          article.appendChild(cta);
-
-          return article;
-        }
-
-        function updateControls() {
-          const total = allItems.length;
-          const remaining = Math.max(0, total - visibleCount);
-          if (countPillEl) {
-            countPillEl.textContent = visibleCount + ' / ' + total;
-          }
-
-          const buildSuffix = feedLastBuild ? ' • feed built ' + feedLastBuild : '';
-          statusLineEl.textContent = 'Showing ' + visibleCount + ' of ' + total + ' posts (' + activeSourceLabel + ')' + buildSuffix;
-
-          if (remaining > 0) {
-            const nextBatch = Math.min(PAGE_SIZE, remaining);
-            loadMoreBtn.hidden = false;
-            loadMoreBtn.disabled = false;
-            loadMoreBtn.textContent = 'LOAD MORE (+' + nextBatch + ') · ' + remaining + ' LEFT';
-          } else {
-            loadMoreBtn.hidden = true;
-          }
-
-          collapseBtn.hidden = visibleCount <= PAGE_SIZE;
-          footerEl.hidden = false;
-        }
-
-        function renderSlice(fromIdx, toIdx, replace) {
-          const frag = document.createDocumentFragment();
-          for (let i = fromIdx; i < toIdx; i++) {
-            frag.appendChild(createEntryCard(allItems[i], i, allItems.length));
-          }
-          if (replace) {
-            listEl.replaceChildren(frag);
-          } else {
-            listEl.appendChild(frag);
-          }
-          visibleCount = toIdx;
-          updateControls();
-        }
-
-        function renderSkeleton() {
-          const frag = document.createDocumentFragment();
-          for (let i = 0; i < PAGE_SIZE; i++) {
-            const sk = document.createElement('div');
-            sk.className = 'rss-skeleton';
-            sk.setAttribute('aria-hidden', 'true');
-            frag.appendChild(sk);
-          }
-          listEl.replaceChildren(frag);
-          listEl.setAttribute('aria-busy', 'true');
-        }
-
-        function renderErrorState() {
-          const box = document.createElement('div');
-          box.className = 'rss-error-box';
-
-          const msg = document.createElement('span');
-          msg.textContent = 'Unable to load the live RSS stream from web3.netdev.be right now.';
-          box.appendChild(msg);
-
-          const actions = document.createElement('div');
-          actions.className = 'rss-footer-actions';
-
-          const retryBtn = document.createElement('button');
-          retryBtn.type = 'button';
-          retryBtn.className = 'cyber-btn-sm';
-          retryBtn.textContent = '⟳ RETRY';
-          retryBtn.addEventListener('click', function () { loadFeed(true); });
-          actions.appendChild(retryBtn);
-
-          const directLink = document.createElement('a');
-          directLink.className = 'cyber-btn-sm';
-          directLink.href = 'https://web3.netdev.be/blog/';
-          directLink.target = '_self';
-          directLink.textContent = 'OPEN BLOG ↗';
-          actions.appendChild(directLink);
-
-          box.appendChild(actions);
-          listEl.replaceChildren(box);
-          listEl.setAttribute('aria-busy', 'false');
-          footerEl.hidden = true;
-          if (countPillEl) countPillEl.textContent = '';
-          setBadge('OFFLINE', 'is-error');
-        }
-
-        async function loadFeed(forceReload) {
-          const seq = ++loadSeq;
-          if (refreshBtn) refreshBtn.disabled = true;
-          setBadge(forceReload ? 'SYNCING...' : 'FETCHING...', '');
-          if (forceReload || allItems.length === 0) renderSkeleton();
-
-          for (const source of FEED_SOURCES) {
-            try {
-              const xmlText = await fetchWithTimeout(source, forceReload);
-              const parsed = parseRssXml(xmlText);
-              if (seq !== loadSeq) return;
-              allItems = parsed.items;
-              feedLastBuild = parsed.buildLabel;
-              activeSourceLabel = source.label;
-              setBadge(source.label, source.fallback ? 'is-fallback' : '');
-              listEl.setAttribute('aria-busy', 'false');
-              const initialCount = Math.min(PAGE_SIZE, allItems.length);
-              renderSlice(0, initialCount, true);
-              if (refreshBtn) refreshBtn.disabled = false;
-              return;
-            } catch (err) {
-              console.warn('RSS feed attempt failed for', source.url, err && err.message ? err.message : err);
-            }
-          }
-
-          if (seq !== loadSeq) return;
-          renderErrorState();
-          if (refreshBtn) refreshBtn.disabled = false;
-        }
-
-        loadMoreBtn.addEventListener('click', function () {
-          if (visibleCount >= allItems.length) return;
-          const nextCount = Math.min(visibleCount + PAGE_SIZE, allItems.length);
-          renderSlice(visibleCount, nextCount, false);
-        });
-
-        collapseBtn.addEventListener('click', function () {
-          const resetCount = Math.min(PAGE_SIZE, allItems.length);
-          renderSlice(0, resetCount, true);
-          if (sectionEl && typeof sectionEl.scrollIntoView === 'function') {
-            sectionEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-
-        if (refreshBtn) {
-          refreshBtn.addEventListener('click', function () {
-            loadFeed(true);
-          });
-        }
-
-        loadFeed(false);
-      })();
-    })();
-  </script>
+  <!-- Secret Konami Code Belgian Waffle Dialog (Atelier Mode) -->
+  <dialog id="konami-modal" class="portal-dialog secret-dialog" aria-labelledby="konami-title">
+    <div class="secret-card">
+      <div class="waffle-ascii" aria-hidden="true">🧇 ☕ 🏳️‍🌈 🛡️</div>
+      <h2 id="konami-title" class="secret-title">HAKUNA MATATA KONAMI MODE UNLOCKED</h2>
+      <p class="secret-copy">
+        "Hakuna matata — take it easy, there are no worries."<br>
+        Belgian Technologist Atelier Mode engaged.
+      </p>
+      <form method="dialog">
+        <button type="submit" class="btn-secondary">Dismiss Override</button>
+      </form>
+    </div>
+  </dialog>
 </body>
 </html>

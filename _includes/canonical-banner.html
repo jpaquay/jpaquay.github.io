@@ -1,0 +1,7 @@
+{%- capture mirror_canonical -%}{% include canonical-url.html %}{%- endcapture -%}
+{%- assign mirror_canonical = mirror_canonical | strip -%}
+<div class="nd-canonical-banner" role="note" aria-label="Canonical edition notice">
+  <span class="nd-here-badge">You are here: blog.netdev.be · Mirror</span>
+  <span class="nd-canonical-label">Canonical URL:</span>
+  <a href="{{ mirror_canonical }}" class="nd-canonical-badge">{{ mirror_canonical }}</a>
+</div>

@@ -4,7 +4,7 @@ layout: base
 
 {% include header.html type="page" %}
 
-<div class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}" role="main">
+<div id="main-content" class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}" role="main">
   <div class="row">
     <div class="{% if page.full-width %} col {% else %} col-xl-11 mx-auto col-lg-11 mx-auto {% endif %}">
       {% if page.before-content %}
