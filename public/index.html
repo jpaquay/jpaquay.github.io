@@ -495,11 +495,39 @@
         </form>
       </div>
 
+      <form class="contact-form" data-nd-contact-form novalidate>
+        <div class="nd-hp" aria-hidden="true">
+          <label for="portal-contact-website">Website</label>
+          <input type="text" id="portal-contact-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="contact-form-row">
+          <div class="contact-field">
+            <label for="portal-contact-name">Your name</label>
+            <input type="text" id="portal-contact-name" name="name" required minlength="2" autocomplete="name" aria-invalid="false">
+          </div>
+          <div class="contact-field">
+            <label for="portal-contact-subject">Subject</label>
+            <input type="text" id="portal-contact-subject" name="subject" required minlength="2" aria-invalid="false">
+          </div>
+        </div>
+        <div class="contact-field">
+          <label for="portal-contact-message">Message</label>
+          <textarea id="portal-contact-message" name="message" rows="3" required minlength="10" aria-invalid="false"></textarea>
+        </div>
+        <div class="contact-form-actions">
+          <button type="submit" class="btn-primary">Compose Email →</button>
+          <button type="button" class="btn-secondary" data-nd-copy-composed hidden>Copy Message</button>
+        </div>
+        <p class="contact-status" role="status" aria-live="polite" data-nd-contact-status></p>
+      </form>
+
+      <div class="contact-reveal-row">
+        <button type="button" class="btn-secondary contact-reveal-btn" data-nd-reveal-email>Reveal Email Address</button>
+        <span class="revealed-email-wrap" data-nd-revealed-email></span>
+        <noscript><span class="contact-noscript">hello [at] netdev [dot] be</span></noscript>
+      </div>
+
       <div class="contact-social-grid">
-        <a href="mailto:hello@netdev.be" class="contact-social-item">
-          <span class="contact-social-label">Email</span>
-          <span class="contact-social-handle">hello@netdev.be</span>
-        </a>
         <a href="https://linkedin.com/in/jeromepaquay" target="_blank" rel="noopener noreferrer" class="contact-social-item">
           <span class="contact-social-label">LinkedIn</span>
           <span class="contact-social-handle">/in/jeromepaquay</span>

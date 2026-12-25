@@ -345,7 +345,7 @@
     });
   })();
 
-  // 5. Standardized Connect & Socials Native <dialog> + Konami light-dismiss
+  // 5. Standardized Connect & Socials Native <dialog> + Zero-Backend Composer + Reveal
   var contactModal = document.getElementById('contact-modal');
   enableDialogLightDismiss(contactModal);
   enableDialogLightDismiss(document.getElementById('konami-modal'));
@@ -356,6 +356,115 @@
       if (!contactModal.open) contactModal.showModal();
     }
   });
+  if (contactModal && /[?&]contact=1\b/.test(window.location.search)) {
+    contactModal.showModal();
+  }
+
+  (function initPortalContactWidgets() {
+    var EMAIL_CIPHER = [109, 106, 113, 113, 116, 69, 115, 106, 121, 105, 106, 123, 51, 103, 106];
+    function decodeEmail() {
+      return EMAIL_CIPHER.map(function (c) { return String.fromCharCode(c - 5); }).join('');
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nd-reveal-email]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var wrap = btn.parentElement && btn.parentElement.querySelector('[data-nd-revealed-email]');
+        if (!wrap) return;
+        var email = decodeEmail();
+        wrap.textContent = '';
+
+        var link = document.createElement('a');
+        link.className = 'revealed-email-link';
+        link.href = 'mailto:' + email;
+        link.textContent = email;
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-email-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy email address');
+        copyBtn.addEventListener('click', function () {
+          copyText(email).then(function () {
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 2000);
+          });
+        });
+
+        wrap.appendChild(link);
+        wrap.appendChild(copyBtn);
+        btn.hidden = true;
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nd-contact-form]'), function (form) {
+      var statusEl = form.querySelector('[data-nd-contact-status]');
+      var copyBtn = form.querySelector('[data-nd-copy-composed]');
+      var lastComposed = '';
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var hp = form.querySelector('input[name="website"]');
+        if (hp && hp.value.trim()) {
+          if (statusEl) statusEl.textContent = 'Thanks — message ready.';
+          return;
+        }
+        var nameEl = form.querySelector('input[name="name"]');
+        var subjEl = form.querySelector('input[name="subject"]');
+        var msgEl = form.querySelector('textarea[name="message"]');
+        var fields = [
+          { el: nameEl, min: 2, label: 'Please enter your name (2+ chars).' },
+          { el: subjEl, min: 2, label: 'Please enter a subject (2+ chars).' },
+          { el: msgEl, min: 10, label: 'Please enter a message (10+ chars).' }
+        ];
+        for (var i = 0; i < fields.length; i++) {
+          var f = fields[i];
+          var val = f.el ? f.el.value.trim() : '';
+          var invalid = val.length < f.min;
+          if (f.el) f.el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+          if (invalid) {
+            if (statusEl) statusEl.textContent = f.label;
+            if (f.el) f.el.focus();
+            return;
+          }
+        }
+
+        var email = decodeEmail();
+        var nameVal = nameEl.value.trim();
+        var subjVal = subjEl.value.trim();
+        var bodyVal = msgEl.value.trim() + '\n\n— ' + nameVal + ' (via ' + window.location.hostname + ')';
+        lastComposed = 'To: ' + email + '\nSubject: ' + subjVal + '\n\n' + bodyVal;
+        if (copyBtn) copyBtn.hidden = false;
+        if (statusEl) statusEl.textContent = 'Opening mail client — or copy the composed message below.';
+        window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subjVal) + '&body=' + encodeURIComponent(bodyVal);
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          if (!lastComposed) return;
+          copyText(lastComposed).then(function () {
+            copyBtn.textContent = 'Copied ✓';
+            if (statusEl) statusEl.textContent = 'Composed message copied to clipboard.';
+            setTimeout(function () { copyBtn.textContent = 'Copy Message'; }, 2000);
+          });
+        });
+      }
+    });
+  })();
 
   // 6. Quick Search Native <dialog> (⌘K / / -> https://web3.netdev.be/search-index.json)
   (function initQuickSearch() {

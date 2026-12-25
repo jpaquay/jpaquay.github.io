@@ -977,7 +977,9 @@ readtime: true
 <p class="nd-hero-lead">Building trusted relationships with people by listening to their needs and meeting them where they are in their transformation. Solving tough engineering problems and accelerating organizations to the next step in digitalization.</p>
 
 <div class="nd-actions">
-<a href="mailto:hello@netdev.be" class="nd-btn nd-btn-primary">✉️ Email Jerome</a>
+<button type="button" class="nd-btn nd-btn-primary" data-nd-reveal-email>✉️ Reveal Email</button>
+<span class="nd-revealed-email" data-nd-revealed-email></span>
+<noscript><span class="nd-btn nd-btn-secondary">hello [at] netdev [dot] be</span></noscript>
 <a href="https://web3.netdev.be/garage/#simulators" target="_self" class="nd-btn nd-btn-secondary">⚡ Interactive Labs</a>
 <div class="nd-socials" aria-label="Social Links">
 <a href="https://github.com/jpaquay" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" class="nd-social-circle">

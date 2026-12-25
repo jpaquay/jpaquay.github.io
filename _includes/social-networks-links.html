@@ -17,13 +17,14 @@
 
   {%- if network[0] == "email" -%}
   <li class="list-inline-item">
-    <a href="mailto:{{ network[1] }}" title="Email me">
+    <button type="button" class="btn btn-link p-0 border-0" data-nd-reveal-email data-nd-reveal-mode="open" title="Reveal and email Jerome" aria-label="Email Jerome (human click to compose)">
       <svg class="svg-social-icon" width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" style="vertical-align:middle;">
         <circle cx="16" cy="16" r="16" fill="currentColor"/>
         <path fill="#ffffff" transform="translate(4, 4)" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
       </svg>
       <span class="sr-only">Email me</span>
-    </a>
+    </button>
+    <noscript><span class="sr-only">hello [at] netdev [dot] be</span></noscript>
   </li>
   {%- endif -%}
 
