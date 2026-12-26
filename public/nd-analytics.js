@@ -65,7 +65,9 @@
     'quiz.netdev.be':             { section: 'netdev', surface: 'sheetquiz' },
     '24dec.quizz.netdev.be':      { section: 'netdev', surface: 'sheetquiz' },
     'host.24dec.quizz.netdev.be': { section: 'netdev', surface: 'sheetquiz' },
-    'shelfbox.netdev.be':         { section: 'netdev', surface: 'shelfbox' }
+    'shelfbox.netdev.be':         { section: 'netdev', surface: 'shelfbox' },
+    'dj.netdev.be':               { section: 'netdev', surface: 'djayjay' },
+    'djay.netdev.be':             { section: 'netdev', surface: 'djayjay' }
   };
 
   var ALLOWED_EVENTS = {
@@ -178,7 +180,7 @@
     }
 
     var pageContext = 'page';
-    if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'shelfbox') {
+    if (info.surface === 'barogroove' || info.surface === 'bbbc' || info.surface === 'sheetquiz' || info.surface === 'shelfbox' || info.surface === 'djayjay') {
       pageContext = 'app';
     } else if (info.surface === 'v3' || info.surface === 'beyond') {
       pageContext = 'showcase';
@@ -205,7 +207,7 @@
         ? 'eu-policy'
         : /(bike|velo|cycl|bbc|car-free|voiture)/.test(s) || info.surface === 'bbbc'
         ? 'cycling'
-        : /(barogroove|music|lastfm|daylist)/.test(s) || info.surface === 'barogroove'
+        : /(barogroove|music|lastfm|daylist)/.test(s) || info.surface === 'barogroove' || info.surface === 'djayjay'
         ? 'music'
         : /^\/blog\/words\//.test(s)
         ? 'personal-words'
