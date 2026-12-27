@@ -272,7 +272,7 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/2026-06-18-the-agentic-engineering-paradigm-shift/</loc>
-    <lastmod>2026-06-18T00:00:00.000Z</lastmod>
+    <lastmod>2026-06-18T07:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -284,13 +284,13 @@
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/2026-04-10-green-floops-and-quantum-proof-cloud/</loc>
-    <lastmod>2026-04-10T00:00:00.000Z</lastmod>
+    <lastmod>2026-04-10T07:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://web3.netdev.be/blog/2026-03-24-sre-co-pilots-and-self-healing-cloud/</loc>
-    <lastmod>2026-03-24T00:00:00.000Z</lastmod>
+    <lastmod>2026-03-24T11:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1395,6 +1395,42 @@
   <url>
     <loc>https://web3.netdev.be/tags/prophecy/</loc>
     <lastmod>2026-07-04T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/spec-driven-development/</loc>
+    <lastmod>2026-06-18T07:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/sustainability/</loc>
+    <lastmod>2026-04-10T07:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/green-ops/</loc>
+    <lastmod>2026-04-10T07:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/observability/</loc>
+    <lastmod>2026-03-24T11:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/governance/</loc>
+    <lastmod>2026-03-24T11:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://web3.netdev.be/tags/dora/</loc>
+    <lastmod>2026-03-24T11:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
