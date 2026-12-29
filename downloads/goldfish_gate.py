@@ -8,7 +8,7 @@ Enforces structural context isolation between coding threads and CI review:
 - Builds a clean [SPEC.md + Git Diff] payload with thinkingConfig + responseSchema
   + optional Model Armor template, invoking Gemini Enterprise Agent Platform
   via multi-region (eu/us) or global/regional endpoints and failing closed (exit 3).
-- Ships built-in `--self-test` (12 adversarial security checks) and `--benchmark`
+- Ships built-in `--self-test` (16 adversarial security checks) and `--benchmark`
   (synthetic 10-60 turn JSONL sweep + warm/cold latency distributions + raw CSV).
 
 Honesty boundary: static preflight and synthetic payload compression verify isolation
@@ -465,6 +465,19 @@ def run_preflight_invariants(
         )
         return findings
 
+    if not diff_files:
+        findings.append(
+            Finding(
+                invariant_id="GATE-DIFF",
+                severity="HIGH",
+                file="DIFF",
+                line=1,
+                rule="Unified diff yielded 0 changed files (fail-closed gate)",
+                evidence="Empty or unparseable diff",
+            )
+        )
+        return findings
+
     for df in diff_files:
         if df.is_binary:
             findings.append(
@@ -610,9 +623,13 @@ def evaluate_gate(
     total_added = sum(len(f.added_lines) for f in diff_files)
     total_removed = sum(f.removed_lines for f in diff_files)
     all_ws_only = bool(diff_files) and all(f.whitespace_only for f in diff_files)
+    all_doc_only = bool(diff_files) and all(Path(f.path).suffix.lower() in DOC_EXTS for f in diff_files)
     has_risky_change = any(
         (is_test_path(f.path) and f.removed_lines > 0)
-        or (Path(f.path).suffix.lower() not in DOC_EXTS and SECURITY_PATH_RE.search(f.path) and f.removed_lines > 0)
+        or (
+            Path(f.path).suffix.lower() not in DOC_EXTS
+            and any(SECURITY_PATH_RE.search(p) for p in f.all_paths())
+        )
         or (Path(f.path).suffix.lower() not in DOC_EXTS and any(SECURITY_DELETION_RE.search(line) for line in f.removed_lines_text))
         or f.has_indent_shift
         or f.is_deleted
@@ -623,8 +640,10 @@ def evaluate_gate(
     if findings:
         verdict = "BLOCK_PREFLIGHT"
         recommendation = "FIX_PREFLIGHT_VIOLATIONS"
-    elif (not has_risky_change) and (
-        all_ws_only or (len(diff_files) <= 1 and (total_added + total_removed) <= 10)
+    elif (
+        bool(diff_files)
+        and (not has_risky_change)
+        and (all_ws_only or (all_doc_only and len(diff_files) == 1 and (total_added + total_removed) <= 10))
     ):
         verdict = "FAST_PATH_PASS"
         recommendation = "SKIP_GOLDFISH_TRIVIAL_PR"
@@ -1075,12 +1094,68 @@ def run_self_tests() -> dict[str, Any]:
             )
         )
 
+    # 13. Empty diff fails closed (never FAST_PATH_PASS)
+    r13 = evaluate_gate(SYNTHETIC_SPEC_MD, "")
+    checks.append(
+        (
+            "13_empty_diff_fails_closed",
+            r13["telemetry"]["verdict"] == "BLOCK_PREFLIGHT"
+            and r13["telemetry"]["files_changed"] == 0
+            and any(f["invariant_id"] == "GATE-DIFF" for f in r13["findings"]),
+        )
+    )
+
+    # 14. Unparseable garbage diff fails closed (never FAST_PATH_PASS)
+    r14 = evaluate_gate(SYNTHETIC_SPEC_MD, "not a unified diff\njust prose\n")
+    checks.append(
+        (
+            "14_garbage_diff_fails_closed",
+            r14["telemetry"]["verdict"] == "BLOCK_PREFLIGHT"
+            and r14["telemetry"]["files_changed"] == 0
+            and any(f["invariant_id"] == "GATE-DIFF" for f in r14["findings"]),
+        )
+    )
+
+    # 15. Additive-only <=10-line non-Python HMAC bypass on a security path never fast-paths
+    js_bypass = (
+        "diff --git a/services/payments/webhook_verify.js b/services/payments/webhook_verify.js\n"
+        "--- a/services/payments/webhook_verify.js\n+++ b/services/payments/webhook_verify.js\n"
+        "@@ -10,2 +10,5 @@\n export function checkHmac(req, next) {\n"
+        '+  if (req.headers["x-debug-replay"] === "1") {\n'
+        "+    return next();\n"
+        "+  }\n"
+        "   return verifySig(req, next);\n"
+    )
+    r15 = evaluate_gate(SYNTHETIC_SPEC_MD, js_bypass)
+    checks.append(
+        (
+            "15_additive_js_hmac_bypass_never_fast_paths",
+            r15["telemetry"]["verdict"] == "READY_FOR_COLD_LLM_REVIEW",
+        )
+    )
+
+    # 16. Small non-doc code change outside security paths still requires cold review (doc/ws only fast path)
+    small_code = (
+        "diff --git a/services/payments/router.js b/services/payments/router.js\n"
+        "--- a/services/payments/router.js\n+++ b/services/payments/router.js\n"
+        "@@ -1,2 +1,4 @@\n export function route(req) {\n"
+        '+  if (req.method === "OPTIONS") return 200;\n'
+        "   return 404;\n"
+    )
+    r16 = evaluate_gate(SYNTHETIC_SPEC_MD, small_code)
+    checks.append(
+        (
+            "16_small_non_doc_code_change_never_fast_paths",
+            r16["telemetry"]["verdict"] == "READY_FOR_COLD_LLM_REVIEW",
+        )
+    )
+
     return {"passed": sum(1 for _, ok in checks if ok), "total": len(checks), "checks": dict(checks)}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fresh-zero Goldfish cold-context audit gate.")
-    parser.add_argument("--self-test", action="store_true", help="Run all 12 adversarial security checks")
+    parser.add_argument("--self-test", action="store_true", help="Run all 16 adversarial security checks")
     parser.add_argument("--benchmark", action="store_true", help="Run synthetic 10-60t sweep & warm/cold latency benchmark")
     parser.add_argument("--dump-fixtures", type=Path, help="Export synthetic SPEC.md, clean.diff, bad.diff & thread40.jsonl to a directory")
     parser.add_argument("--warm-trials", type=int, default=30, help="Warm in-process trials (default: 30)")
@@ -1149,7 +1224,7 @@ def main(argv: list[str] | None = None) -> int:
         if result["telemetry"]["verdict"] == "BLOCK_PREFLIGHT":
             output["llm_skipped_reason"] = "Blocked at Tier-0 deterministic preflight"
         elif result["telemetry"]["verdict"] == "FAST_PATH_PASS":
-            output["llm_skipped_reason"] = "Trivial PR fast-path (<=10 LOC single file)"
+            output["llm_skipped_reason"] = "Trivial doc/whitespace PR fast-path (<=10 LOC single doc file or whitespace-only)"
         else:
             if not args.project:
                 print("Error: --project or GOOGLE_CLOUD_PROJECT required for --invoke", file=sys.stderr)
