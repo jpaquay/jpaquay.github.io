@@ -44,6 +44,7 @@ import statistics
 import sys
 import tempfile
 import time
+import urllib.parse
 from typing import Any
 
 # =============================================================================
@@ -79,6 +80,26 @@ UNSAFE_CONTENT_RE = re.compile(
     r"(?i)(<\s*script\b|<\s*iframe\b|javascript\s*:|data\s*:\s*text/html|\bon(?:error|load|click|mouseover)\s*=)"
 )
 FORBIDDEN_PATH_SEGMENTS = frozenset({"__proto__", "constructor", "prototype", ".."})
+
+# WHY (patch, finding 4): @path writes are allowlisted to the exact data-model
+# keys the catalog/template legitimately uses. Anything else (/admin/role,
+# encoded __proto__, /dossier/statutes/0 array-index overwrite) is rejected,
+# so arbitrary-path write cannot be used as a pollution primitive.
+WRITABLE_DATA_PATHS = frozenset(
+    {
+        "/dossier/ref",
+        "/dossier/zone",
+        "/dossier/workSummary",
+        "/dossier/decision",
+        "/dossier/statutes",
+        "/dossier/inspectorWindow",
+        "/dossier/parcelUrl",
+    }
+)
+# WHY (patch, finding 5): cap nesting and CLI file size so hostile input fails
+# closed with a finding instead of RecursionError or unbounded reads.
+MAX_NESTING_DEPTH = 64
+MAX_FILE_BYTES = 4 * 1024 * 1024
 
 
 @dataclasses.dataclass(frozen=True)
@@ -212,31 +233,149 @@ def build_permit_stream(
 # Fail-Closed A2UI 1.0 Validator (Zero Untrusted DOM Escape)
 # =============================================================================
 
-def _walk_strings_and_paths(obj: Any, msg_idx: int, findings: list[ValidationFinding]) -> None:
-    if isinstance(obj, str):
-        if UNSAFE_CONTENT_RE.search(obj):
-            findings.append(
-                ValidationFinding("ERR_UNSAFE_PAYLOAD", msg_idx, f"Unsafe HTML/script/URI pattern in string: {obj[:60]!r}")
-            )
-    elif isinstance(obj, dict):
-        if "@path" in obj:
-            p_val = str(obj["@path"])
-            segs = [s for s in p_val.split("/") if s]
-            if not p_val.startswith("/") or any(s in FORBIDDEN_PATH_SEGMENTS for s in segs):
+def _is_safe_https_url(url: Any) -> bool:
+    """True only for https URLs with a valid host/port, no userinfo, and no whitespace/backslash.
+
+    Rejects credential-confusion URLs where a decoy host sits in the userinfo
+    segment before the real host (for example ``https://trusted`` + ``@evil.example/``),
+    protocol-relative //evil.example/ values, backslash host confusion,
+    control characters, and out-of-range ports.
+    """
+    if not isinstance(url, str) or not url:
+        return False
+    if "\\" in url or any(ord(c) < 0x20 or ord(c) == 0x7F or c.isspace() for c in url):
+        return False
+    try:
+        parts = urllib.parse.urlsplit(url)
+        _ = parts.port
+    except ValueError:
+        return False
+    return parts.scheme == "https" and bool(parts.hostname) and parts.username is None and parts.password is None
+
+
+def _decoded_path_segments(p_val: str) -> list[str]:
+    # WHY: iteratively unquote (up to 3 rounds) before splitting on "/" so
+    # double-encoded (%255f%255fproto%255f%255f), encoded-slash (%2f__proto__),
+    # and whitespace-padded segments cannot bypass FORBIDDEN_PATH_SEGMENTS.
+    decoded = p_val
+    for _ in range(3):
+        nxt = urllib.parse.unquote(decoded)
+        if nxt == decoded:
+            break
+        decoded = nxt
+    return [s.strip().lower() for s in decoded.replace("\\", "/").split("/") if s.strip()]
+
+
+def _has_forbidden_path_chars(p_val: str) -> bool:
+    decoded = p_val
+    for _ in range(3):
+        nxt = urllib.parse.unquote(decoded)
+        if nxt == decoded:
+            break
+        decoded = nxt
+    return "\\" in decoded or any(ord(c) < 0x20 or ord(c) == 0x7F for c in decoded)
+
+
+def _walk_strings_and_paths(
+    obj: Any,
+    msg_idx: int,
+    findings: list[ValidationFinding],
+    data_model_values: dict[tuple[str, str], list[Any]],
+    surface_id: str,
+) -> None:
+    # WHY (patch, finding 5): iterative walk with a depth cap. The recursive
+    # version raised RecursionError on deeply nested input instead of
+    # returning a finding.
+    stack: list[tuple[Any, int, bool]] = [(obj, 0, True)]  # (node, depth, is_message_root)
+    depth_reported = False
+    while stack:
+        node, depth, is_root = stack.pop()
+        if depth > MAX_NESTING_DEPTH:
+            if not depth_reported:
                 findings.append(
-                    ValidationFinding("ERR_UNSAFE_DATA_PATH", msg_idx, f"Rejected data-binding @path: {p_val!r}")
+                    ValidationFinding(
+                        "ERR_NESTING_TOO_DEEP",
+                        msg_idx,
+                        f"Input nested deeper than {MAX_NESTING_DEPTH} levels",
+                    )
                 )
-        if "@call" in obj and "args" in obj and isinstance(obj["args"], dict):
-            u = obj["args"].get("url")
-            if isinstance(u, str) and not u.startswith("https://"):
+                depth_reported = True
+            continue
+        if isinstance(node, str):
+            if UNSAFE_CONTENT_RE.search(node):
                 findings.append(
-                    ValidationFinding("ERR_UNSAFE_URL", msg_idx, f"Non-HTTPS URL in @call args: {u!r}")
+                    ValidationFinding(
+                        "ERR_UNSAFE_PAYLOAD", msg_idx, f"Unsafe HTML/script/URI pattern in string: {node[:60]!r}"
+                    )
                 )
-        for v in obj.values():
-            _walk_strings_and_paths(v, msg_idx, findings)
-    elif isinstance(obj, list):
-        for item in obj:
-            _walk_strings_and_paths(item, msg_idx, findings)
+        elif isinstance(node, dict):
+            if "@path" in node:
+                p_val = node["@path"]
+                if (
+                    not isinstance(p_val, str)
+                    or not p_val.startswith("/")
+                    or _has_forbidden_path_chars(p_val)
+                    or any(s in FORBIDDEN_PATH_SEGMENTS for s in _decoded_path_segments(p_val))
+                ):
+                    findings.append(
+                        ValidationFinding("ERR_UNSAFE_DATA_PATH", msg_idx, f"Rejected data-binding @path: {p_val!r}")
+                    )
+            if "@call" in node:
+                fn_name = node["@call"]
+                if not is_root:
+                    # WHY: nested @call is a renderer-side binding (e.g. ActionButton
+                    # onClick). Reject undeclared and agentOnly functions; rendererOnly
+                    # and rendererOrAgent remain valid because the click is activation.
+                    # Message-root @call uses the stricter agent-side ACL below.
+                    fn_spec = FUNCTION_CATALOG.get(fn_name) if isinstance(fn_name, str) else None
+                    if fn_spec is None:
+                        findings.append(
+                            ValidationFinding(
+                                "ERR_INVALID_FUNCTION_CALL", msg_idx, f"Undeclared function {fn_name!r} in @call binding"
+                            )
+                        )
+                    elif fn_spec["allowedCallers"] == "agentOnly":
+                        findings.append(
+                            ValidationFinding(
+                                "ERR_CALLER_ACL_VIOLATION",
+                                msg_idx,
+                                f"Renderer binding cannot call agentOnly function {fn_name!r}",
+                            )
+                        )
+                # WHY: validate args and URL indirection for BOTH root and nested
+                # @call nodes, checking every value ever written to (surfaceId, @path)
+                # so a later benign write cannot mask an earlier unsafe URL.
+                args = node.get("args")
+                if "args" in node and args is not None and not isinstance(args, dict):
+                    findings.append(
+                        ValidationFinding("ERR_INVALID_FUNCTION_CALL", msg_idx, "@call args must be a JSON object")
+                    )
+                elif fn_name == "openUrl" and (not isinstance(args, dict) or "url" not in args):
+                    findings.append(
+                        ValidationFinding("ERR_UNSAFE_URL", msg_idx, "openUrl @call requires an args.url value")
+                    )
+                elif isinstance(args, dict) and "url" in args:
+                    u = args["url"]
+                    if isinstance(u, dict) and "@path" in u:
+                        p_ref = u["@path"]
+                        vals = data_model_values.get((surface_id, p_ref)) if isinstance(p_ref, str) else None
+                        if not vals or any(not _is_safe_https_url(v) for v in vals):
+                            findings.append(
+                                ValidationFinding(
+                                    "ERR_UNSAFE_URL",
+                                    msg_idx,
+                                    f"URL bound via @path {p_ref!r} is missing or not a safe https URL",
+                                )
+                            )
+                    elif not _is_safe_https_url(u):
+                        findings.append(
+                            ValidationFinding("ERR_UNSAFE_URL", msg_idx, f"Non-HTTPS URL in @call args: {u!r}")
+                        )
+            for v in node.values():
+                stack.append((v, depth + 1, False))
+        elif isinstance(node, list):
+            for item in node:
+                stack.append((item, depth + 1, False))
 
 
 def validate_a2ui_stream(messages: list[dict[str, Any]]) -> tuple[bool, list[ValidationFinding]]:
@@ -250,15 +389,30 @@ def validate_a2ui_stream(messages: list[dict[str, Any]]) -> tuple[bool, list[Val
     if not isinstance(messages, list) or not messages:
         return False, [ValidationFinding("ERR_EMPTY_STREAM", 0, "A2UI stream must be a non-empty list")]
 
+    # WHY: collect every value written per (surfaceId, @path) before walking so
+    # @path URL bindings resolve regardless of message order without allowing
+    # cross-surface shadowing or last-write-wins masking of earlier unsafe URLs.
+    data_model_values: dict[tuple[str, str], list[Any]] = {}
+    for msg in messages:
+        if isinstance(msg, dict) and msg.get("type") == "updateDataModel":
+            msg_sid = msg.get("surfaceId") if isinstance(msg.get("surfaceId"), str) else ""
+            updates = msg.get("updates")
+            if isinstance(updates, list):
+                for upd in updates:
+                    if isinstance(upd, dict) and isinstance(upd.get("@path"), str):
+                        data_model_values.setdefault((msg_sid, upd["@path"]), []).append(upd.get("value"))
+
     for idx, msg in enumerate(messages):
         if not isinstance(msg, dict):
             findings.append(ValidationFinding("ERR_MALFORMED_MSG", idx, "Message is not a JSON object"))
             continue
 
-        _walk_strings_and_paths(msg, idx, findings)
+        raw_mtype = msg.get("type")
+        raw_sid = msg.get("surfaceId")
+        mtype = raw_mtype if isinstance(raw_mtype, str) else ""
+        sid = raw_sid if isinstance(raw_sid, str) else ""
+        _walk_strings_and_paths(msg, idx, findings, data_model_values, sid)
 
-        mtype = str(msg.get("type") or "")
-        sid = str(msg.get("surfaceId") or "")
         if not SURFACE_ID_RE.match(sid):
             findings.append(ValidationFinding("ERR_INVALID_SURFACE_ID", idx, f"Invalid surfaceId: {sid!r}"))
 
@@ -278,6 +432,13 @@ def validate_a2ui_stream(messages: list[dict[str, Any]]) -> tuple[bool, list[Val
                 findings.append(ValidationFinding("ERR_EMPTY_COMPONENTS", idx, "components must be a non-empty list"))
                 continue
             for comp in comps:
+                # WHY (patch, finding 5): a non-dict component used to raise
+                # AttributeError on comp.get; fail closed with a finding.
+                if not isinstance(comp, dict):
+                    findings.append(
+                        ValidationFinding("ERR_MALFORMED_COMPONENT", idx, "Component is not a JSON object")
+                    )
+                    continue
                 ctype = str(comp.get("type") or "")
                 # WHY: Strict allowlist blocks agents from emitting raw HTML/iframe/script nodes.
                 if ctype not in ALLOWED_COMPONENTS:
@@ -291,9 +452,46 @@ def validate_a2ui_stream(messages: list[dict[str, Any]]) -> tuple[bool, list[Val
         elif mtype == "updateDataModel":
             if sid not in created_surfaces:
                 findings.append(ValidationFinding("ERR_UNCREATED_SURFACE", idx, f"Surface {sid!r} data updated before createSurface"))
-            for upd in msg.get("updates") or []:
-                p = str(upd.get("@path") or "")
+            updates = msg.get("updates")
+            # WHY (patch, finding 5): non-list updates / non-dict update used
+            # to raise AttributeError; fail closed with a finding instead.
+            if not isinstance(updates, list):
+                findings.append(
+                    ValidationFinding("ERR_MALFORMED_UPDATES", idx, "updates must be a list of JSON objects")
+                )
+                continue
+            for upd in updates:
+                if not isinstance(upd, dict):
+                    findings.append(
+                        ValidationFinding("ERR_MALFORMED_UPDATE", idx, "Update is not a JSON object")
+                    )
+                    continue
+                p = upd.get("@path")
                 val = upd.get("value")
+                # WHY (patch, finding 4): only allowlisted data paths may be
+                # written; /admin/role, encoded-proto and array-index paths
+                # are rejected here even if they pass the segment check.
+                if not isinstance(p, str) or p not in WRITABLE_DATA_PATHS:
+                    findings.append(
+                        ValidationFinding("ERR_UNSAFE_DATA_PATH", idx, f"Rejected non-allowlisted write @path: {p!r}")
+                    )
+                    continue
+                # WHY (patch, finding 5): value types are part of the typed
+                # boundary; a string statutes value would otherwise be
+                # iterated character-by-character by the renderer.
+                if p == "/dossier/statutes":
+                    if not isinstance(val, list) or not all(isinstance(s, str) for s in val):
+                        findings.append(
+                            ValidationFinding(
+                                "ERR_MALFORMED_UPDATE", idx, "/dossier/statutes must be a list of strings"
+                            )
+                        )
+                        continue
+                elif not isinstance(val, str):
+                    findings.append(
+                        ValidationFinding("ERR_MALFORMED_UPDATE", idx, f"{p} must be a string")
+                    )
+                    continue
                 if p == "/dossier/decision":
                     decision_seen = str(val)
                     if decision_seen not in ALLOWED_DECISIONS:
@@ -307,13 +505,16 @@ def validate_a2ui_stream(messages: list[dict[str, Any]]) -> tuple[bool, list[Val
                             ValidationFinding("ERR_INVALID_DOSSIER_REF", idx, f"Dossier ref {ref_seen!r} fails ^BXL-2026-\\d{{4}}$")
                         )
                 elif p == "/dossier/parcelUrl":
-                    if not isinstance(val, str) or not val.startswith("https://"):
+                    # WHY (patch, finding 2): https alone is not enough;
+                    # reject userinfo credential-confusion URLs too.
+                    if not _is_safe_https_url(val):
                         findings.append(
-                            ValidationFinding("ERR_UNSAFE_URL", idx, f"parcelUrl must use https:// (got {val!r})")
+                            ValidationFinding("ERR_UNSAFE_URL", idx, f"parcelUrl must be a safe https:// URL (got {val!r})")
                         )
 
         elif mtype == "callRendererFunction":
-            fn_name = str(msg.get("@call") or "")
+            raw_fn = msg.get("@call")
+            fn_name = raw_fn if isinstance(raw_fn, str) else ""
             fn_spec = FUNCTION_CATALOG.get(fn_name)
             if not fn_spec:
                 findings.append(
@@ -486,7 +687,7 @@ def _equivalent_raw_html_payload(statute_count: int) -> str:
 
 
 # =============================================================================
-# Built-In Self-Test (14 Adversarial & Functional Checks) + Benchmark
+# Built-In Self-Test (26 Adversarial & Functional Checks) + Benchmark
 # =============================================================================
 
 def _adversarial_streams() -> dict[str, tuple[list[dict[str, Any]], str]]:
@@ -585,6 +786,215 @@ def run_self_test() -> dict[str, Any]:
     except ValueError:
         refused = True
     _rec("renderer_refuses_invalid_stream", refused, "raised ValueError")
+
+    # Checks 15-22: mutation-probe regressions (2026-12-31 review, findings 1-5).
+    # Each hostile stream must be rejected fail-closed with the named code.
+    def _mutated(mutate: Any) -> tuple[bool, list[str]]:
+        stream = json.loads(json.dumps(build_permit_stream()))
+        mutate(stream)
+        ok_m, f_m = validate_a2ui_stream(stream)
+        return ok_m, [x.code for x in f_m]
+
+    # Check 15 (finding 1): ActionButton bound to undeclared @call function
+    ok15, codes15 = _mutated(
+        lambda s: s[1]["components"][4]["props"].__setitem__(
+            "onClick", {"@call": "deleteEverything", "args": {"url": "https://evil.example/"}}
+        )
+    )
+    _rec("button_call_undeclared_function", (not ok15) and "ERR_INVALID_FUNCTION_CALL" in codes15, f"codes={codes15}")
+
+    # Check 16 (finding 1): ActionButton bound to agentOnly function.
+    # (rendererOnly bindings such as openUrl/submitInspectionSlot stay valid:
+    # the click is the user activation.)
+    ok16, codes16 = _mutated(
+        lambda s: s[1]["components"][4]["props"].__setitem__("onClick", {"@call": "recordAuditView", "args": {}})
+    )
+    _rec("button_call_agentonly_function", (not ok16) and "ERR_CALLER_ACL_VIOLATION" in codes16, f"codes={codes16}")
+
+    # Check 17 (finding 2): openUrl URL bound via @path to an unchecked field
+    # holding an http metadata URL (and protocol-relative variant) is resolved
+    # and rejected.
+    def _path_url(value: str) -> Any:
+        def mutate(s: Any) -> None:
+            s[2]["updates"][1]["value"] = value  # /dossier/zone
+            s[1]["components"][4]["props"]["onClick"]["args"]["url"] = {"@path": "/dossier/zone"}
+
+        return mutate
+
+    ok17a, codes17a = _mutated(_path_url("http://169.254.169.254/latest/meta-data/"))
+    ok17b, codes17b = _mutated(_path_url("//evil.example/"))
+    _rec(
+        "openurl_url_via_path_indirection",
+        (not ok17a) and (not ok17b) and "ERR_UNSAFE_URL" in codes17a and "ERR_UNSAFE_URL" in codes17b,
+        f"codes={codes17a}/{codes17b}",
+    )
+
+    # Check 18 (finding 2): parcelUrl credential-confusion (userinfo) URL
+    ok18, codes18 = _mutated(
+        lambda s: s[2]["updates"].__setitem__(
+            6, {"@path": "/dossier/parcelUrl", "value": "https://urbanisme.brussels.example" + "@evil.example/"}
+        )
+    )
+    _rec("parcelurl_userinfo_confusion", (not ok18) and "ERR_UNSAFE_URL" in codes18, f"codes={codes18}")
+
+    # Check 19 (finding 4): @path write outside the allowlist
+    ok19, codes19 = _mutated(lambda s: s[2]["updates"].append({"@path": "/admin/role", "value": "admin"}))
+    _rec("path_write_not_allowlisted", (not ok19) and "ERR_UNSAFE_DATA_PATH" in codes19, f"codes={codes19}")
+
+    # Check 20 (finding 4): encoded/whitespace forbidden segments and
+    # array-index overwrite are all rejected.
+    ok20a, codes20a = _mutated(
+        lambda s: s[2]["updates"].append({"@path": "/dossier/%5f%5fproto%5f%5f/isAdmin", "value": "true"})
+    )
+    ok20b, codes20b = _mutated(
+        lambda s: s[2]["updates"].append({"@path": "/dossier/ constructor/prototype", "value": "x"})
+    )
+    ok20c, codes20c = _mutated(lambda s: s[2]["updates"].append({"@path": "/dossier/statutes/0", "value": "x"}))
+    _rec(
+        "path_encoded_proto_and_array_index",
+        (not ok20a)
+        and (not ok20b)
+        and (not ok20c)
+        and all("ERR_UNSAFE_DATA_PATH" in c for c in (codes20a, codes20b, codes20c)),
+        f"codes={codes20a}/{codes20b}/{codes20c}",
+    )
+
+    # Check 21 (finding 5): type confusion fails closed, never crashes.
+    ok21a, codes21a = _mutated(lambda s: s[1]["components"].append("not-a-component"))
+    ok21b, codes21b = _mutated(lambda s: s[2]["updates"].append("not-an-update"))
+    ok21c, codes21c = _mutated(lambda s: s[2].__setitem__("updates", {"@path": "/dossier/ref"}))
+    _rec(
+        "type_confusion_fails_closed",
+        (not ok21a)
+        and (not ok21b)
+        and (not ok21c)
+        and "ERR_MALFORMED_COMPONENT" in codes21a
+        and "ERR_MALFORMED_UPDATE" in codes21b
+        and "ERR_MALFORMED_UPDATES" in codes21c,
+        f"codes={codes21a}/{codes21b}/{codes21c}",
+    )
+
+    # Check 22 (finding 5): deep nesting and garbage JSONL fail closed.
+    deep: dict[str, Any] = {}
+    cursor = deep
+    for _ in range(5000):
+        cursor["a"] = {}
+        cursor = cursor["a"]
+    deep_stream = build_permit_stream()
+    deep_stream[2]["updates"].append({"@path": "/dossier/zone", "value": deep})
+    ok22a, f22a = validate_a2ui_stream(deep_stream)
+    codes22a = [x.code for x in f22a]
+    _msgs22, parse_findings22 = _parse_jsonl('{"type": "createSurface"}\nnot json at all\n')
+    _rec(
+        "deep_nesting_and_garbage_jsonl_fail_closed",
+        (not ok22a)
+        and "ERR_NESTING_TOO_DEEP" in codes22a
+        and [x.code for x in parse_findings22] == ["ERR_MALFORMED_JSONL"],
+        f"codes={codes22a} parse={[x.code for x in parse_findings22]}",
+    )
+
+    # Check 23: root callRendererFunction URLs (literal & @path) and malformed openUrl args fail closed.
+    ok23a, codes23a = _mutated(
+        lambda s: s.append(
+            {
+                "envelope": "agent_to_renderer",
+                "type": "callRendererFunction",
+                "surfaceId": "cymbal-public-treasury.permit-v1",
+                "@call": "fetchParcelZoning",
+                "args": {"url": "http://169.254.169.254/latest/meta-data/"},
+            }
+        )
+    )
+
+    def _root_path_url(s: Any) -> None:
+        s[2]["updates"][1]["value"] = "http://169.254.169.254/"
+        s.append(
+            {
+                "envelope": "agent_to_renderer",
+                "type": "callRendererFunction",
+                "surfaceId": "cymbal-public-treasury.permit-v1",
+                "@call": "fetchParcelZoning",
+                "args": {"url": {"@path": "/dossier/zone"}},
+            }
+        )
+
+    ok23b, codes23b = _mutated(_root_path_url)
+    ok23c, codes23c = _mutated(
+        lambda s: s[1]["components"][4]["props"].__setitem__("onClick", {"@call": "openUrl", "args": {}})
+    )
+    ok23d, codes23d = _mutated(
+        lambda s: s[1]["components"][4]["props"].__setitem__("onClick", {"@call": "openUrl", "args": "bad"})
+    )
+    _rec(
+        "root_call_url_and_openurl_args_enforced",
+        (not any((ok23a, ok23b, ok23c, ok23d)))
+        and "ERR_UNSAFE_URL" in codes23a
+        and "ERR_UNSAFE_URL" in codes23b
+        and "ERR_UNSAFE_URL" in codes23c
+        and "ERR_INVALID_FUNCTION_CALL" in codes23d,
+        f"codes={codes23a}/{codes23b}/{codes23c}/{codes23d}",
+    )
+
+    # Check 24: earlier unsafe URL cannot be masked by a later benign updateDataModel write.
+    def _lww_mask(s: Any) -> None:
+        s[2]["updates"][1]["value"] = "http://169.254.169.254/"
+        s[1]["components"][4]["props"]["onClick"]["args"]["url"] = {"@path": "/dossier/zone"}
+        s.append(
+            {
+                "envelope": "agent_to_renderer",
+                "type": "updateDataModel",
+                "surfaceId": "cymbal-public-treasury.permit-v1",
+                "updates": [{"@path": "/dossier/zone", "value": "https://safe.example/"}],
+            }
+        )
+
+    ok24, codes24 = _mutated(_lww_mask)
+    _rec("url_indirection_blocks_last_write_wins_masking", (not ok24) and "ERR_UNSAFE_URL" in codes24, f"codes={codes24}")
+
+    # Check 25: invalid port, backslash URL, and double-encoded / encoded-slash read paths rejected.
+    ok25a, codes25a = _mutated(
+        lambda s: s[2]["updates"].__setitem__(
+            6, {"@path": "/dossier/parcelUrl", "value": "https://evil.example:99999/"}
+        )
+    )
+    ok25b, codes25b = _mutated(
+        lambda s: s[2]["updates"].__setitem__(
+            6, {"@path": "/dossier/parcelUrl", "value": "https://urbanisme.brussels.example\\evil.example/"}
+        )
+    )
+    ok25c, codes25c = _mutated(
+        lambda s: s[1]["components"][0]["props"].__setitem__("title", {"@path": "/dossier/%255f%255fproto%255f%255f"})
+    )
+    ok25d, codes25d = _mutated(
+        lambda s: s[1]["components"][0]["props"].__setitem__("title", {"@path": "/dossier%2f__proto__"})
+    )
+    _rec(
+        "url_port_backslash_and_encoded_slash_paths_rejected",
+        (not any((ok25a, ok25b, ok25c, ok25d)))
+        and "ERR_UNSAFE_URL" in codes25a
+        and "ERR_UNSAFE_URL" in codes25b
+        and "ERR_UNSAFE_DATA_PATH" in codes25c
+        and "ERR_UNSAFE_DATA_PATH" in codes25d,
+        f"codes={codes25a}/{codes25b}/{codes25c}/{codes25d}",
+    )
+
+    # Check 26: bounded CLI read rejects missing, invalid UTF-8, and oversized files cleanly.
+    cap_ok = False
+    utf8_ok = False
+    with tempfile.TemporaryDirectory(prefix="a2ui-cap-") as td:
+        big_p = pathlib.Path(td) / "big.jsonl"
+        big_p.write_bytes(b"a" * 128)
+        try:
+            _read_bounded_text(big_p, max_bytes=64)
+        except ValueError:
+            cap_ok = True
+        bad_utf8 = pathlib.Path(td) / "bad.bin"
+        bad_utf8.write_bytes(b"\xff\xfe\x00")
+        try:
+            _read_bounded_text(bad_utf8)
+        except UnicodeDecodeError:
+            utf8_ok = True
+    _rec("bounded_file_read_rejects_oversized_and_bad_utf8", cap_ok and utf8_ok, f"cap={cap_ok} utf8={utf8_ok}")
 
     passed = sum(1 for c in checks if c["passed"])
     return {"passed": passed, "total": len(checks), "all_passed": passed == len(checks), "checks": checks}
@@ -765,11 +1175,43 @@ def serve_preview(port: int) -> int:
     return 0
 
 
+def _read_bounded_text(path: pathlib.Path, max_bytes: int = MAX_FILE_BYTES) -> str:
+    """Read a UTF-8 file fail-closed, rejecting inputs larger than max_bytes."""
+    size = path.stat().st_size
+    if size > max_bytes:
+        raise ValueError(f"Input exceeds {max_bytes}-byte safety cap ({size} bytes)")
+    raw = path.read_bytes()
+    if len(raw) > max_bytes:
+        raise ValueError(f"Input exceeds {max_bytes}-byte safety cap ({len(raw)} bytes)")
+    return raw.decode("utf-8")
+
+
+def _parse_jsonl(text: str) -> tuple[list[Any], list[ValidationFinding]]:
+    """Parse JSONL fail-closed (patch, finding 5).
+
+    Unparseable lines produce ERR_MALFORMED_JSONL findings (and the caller
+    exits 2) instead of a json.JSONDecodeError traceback with exit 1.
+    """
+    messages: list[Any] = []
+    findings: list[ValidationFinding] = []
+    for line_no, line in enumerate(text.splitlines()):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            messages.append(json.loads(line))
+        except (json.JSONDecodeError, RecursionError, ValueError):
+            findings.append(
+                ValidationFinding("ERR_MALFORMED_JSONL", line_no, f"Unparseable JSONL line {line_no + 1}")
+            )
+    return messages, findings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Typed A2UI 1.0 Permit Surface Validator, Safe Renderer & Edge/Cloud Router"
     )
-    parser.add_argument("--self-test", action="store_true", help="Run all 14 functional & adversarial checks")
+    parser.add_argument("--self-test", action="store_true", help="Run all 26 functional & adversarial checks")
     parser.add_argument("--dump-fixtures", type=pathlib.Path, default=None, help="Export sample A2UI 1.0 JSONL streams and HTML preview")
     parser.add_argument("--validate", type=pathlib.Path, default=None, help="Validate an A2UI 1.0 JSONL file (exit 0 pass / exit 2 fail)")
     parser.add_argument("--benchmark", action="store_true", help="Measure validation/render latency & payload footprint")
@@ -790,9 +1232,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.validate:
-        raw_lines = [ln.strip() for ln in args.validate.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        msgs = [json.loads(ln) for ln in raw_lines]
-        ok, findings = validate_a2ui_stream(msgs)
+        try:
+            raw_text = _read_bounded_text(args.validate)
+        except (OSError, UnicodeDecodeError):
+            ok, findings = False, [ValidationFinding("ERR_MALFORMED_JSONL", 0, "Could not read input as UTF-8 text")]
+        except ValueError:
+            ok, findings = False, [ValidationFinding("ERR_INPUT_TOO_LARGE", 0, f"Input exceeds {MAX_FILE_BYTES}-byte safety cap")]
+        else:
+            msgs, parse_findings = _parse_jsonl(raw_text)
+            if parse_findings:
+                ok, findings = False, parse_findings
+            else:
+                ok, findings = validate_a2ui_stream(msgs)
         print(
             json.dumps(
                 {
